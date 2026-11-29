@@ -37,18 +37,29 @@ const router = createRouter({
       component: () => import('@/pages/WorkspacePage.vue'),
       meta: { requiresAuth: true }
     },
-    { path: '/popular', name: 'popular', redirect: '/personal-center/popular' },
+    {
+      path: '/popular', name: 'popular',
+      component: () => import('@/pages/PopularBooksPage.vue'),
+      meta: { requiresAuth: true },
+    },
     {
       path: '/personal-center',
       component: () => import('@/pages/PersonalCenterPage.vue'),
       meta: { requiresAuth: true },
       children: [
-        { path: '', redirect: '/personal-center/basic' },
+        { path: '', redirect: '/personal-center/current-loans' },
+        { path: 'current-loans', name: 'personal-current-loans', component: () => import('@/components/Profile/BorrowingRecords.vue'), props: { tab: 'current' } },
+        { path: 'due-soon', name: 'personal-due-soon', component: () => import('@/components/Profile/BorrowingRecords.vue'), props: { tab: 'due' } },
+        { path: 'borrowing-history', name: 'personal-borrowing-history', component: () => import('@/components/Profile/BorrowingRecords.vue'), props: { tab: 'history' } },
+        {
+          path: 'borrowing', name: 'personal-borrowing',
+          redirect: to => ({ path: to.query.tab === 'history' ? '/personal-center/borrowing-history' : to.query.tab === 'due' ? '/personal-center/due-soon' : '/personal-center/current-loans', query: {} }),
+        },
         { path: 'basic', name: 'personal-basic', component: () => import('@/components/Profile/BasicInfoEditor.vue') },
         { path: 'profile', name: 'personal-profile', component: () => import('@/components/Profile/ProfileEditor.vue') },
         { path: 'paths/:id?', name: 'personal-paths', component: () => import('@/components/Profile/LearningPaths.vue') },
         { path: 'wanted', name: 'personal-wanted', component: () => import('@/components/recommendation/InterestBookList.vue'), props: { mine: true } },
-        { path: 'popular', name: 'personal-popular', component: () => import('@/pages/PopularBooksPage.vue') },
+        { path: 'popular', name: 'personal-popular', redirect: '/popular' },
         { path: 'theme', name: 'personal-theme', component: () => import('@/components/Profile/ThemeEditor.vue') }
       ]
     },

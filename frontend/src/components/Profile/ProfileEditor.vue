@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-6">
     <header class="flex flex-wrap items-start justify-between gap-4">
-      <div><h1 class="text-2xl font-semibold text-navy">我的学习画像</h1><p class="mt-2 text-sm leading-6 text-ink/60">{{ store.effectiveProfile && !store.errorMessage ? '这里展示当前用于推荐的信息。手工确认的内容需要你同意后才会更新。' : '读取画像后，你可以查看推荐使用的信息及其来源。' }}</p></div>
+      <div><h1 class="text-2xl font-semibold text-navy">阅读偏好</h1><p class="mt-2 text-sm leading-6 text-ink/60">{{ store.effectiveProfile && !store.errorMessage ? '查看和调整推荐使用的兴趣、学习目标与基础信息。手工确认的内容需要你同意后才会更新。' : '读取后，你可以查看推荐使用的信息及其来源。' }}</p></div>
       <button class="secondary" :disabled="store.loading || busy" @click="reload">{{ store.loading ? '同步中…' : '刷新画像' }}</button>
     </header>
     <div v-if="store.errorMessage" role="alert" class="rounded-xl border border-amber/30 bg-amber/10 p-4 text-sm leading-6 text-navy">{{ store.errorMessage }}。当前保留上次读取的内容，请刷新后确认。</div>

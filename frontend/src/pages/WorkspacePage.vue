@@ -23,7 +23,7 @@
         <span class="text-[10px] text-ink/35 hidden xl:inline-block">Ctrl Shift K</span>
       </button>
 
-      <RouterLink class="mt-3 flex min-h-10 items-center gap-2 rounded-xl px-3 text-sm text-ink/65 hover:bg-ink/5" to="/personal-center/popular">热门想读榜</RouterLink>
+      <RouterLink class="mt-3 flex min-h-10 items-center gap-2 rounded-xl px-3 text-sm text-ink/65 hover:bg-ink/5" to="/popular">热门想读榜</RouterLink>
       <!-- History -->
       <div class="mt-6 min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
         <p class="px-2 text-xs font-semibold text-ink/40">历史对话</p>

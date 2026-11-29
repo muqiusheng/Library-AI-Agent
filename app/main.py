@@ -13,6 +13,7 @@ from app.api.v1.admin_tags import router as admin_tags_router
 from app.api.v1.admin_users import router as admin_users_router
 from app.api.v1.auth import router as auth_router
 from app.api.v1.book_details import router as book_details_router
+from app.api.v1.borrowing import router as borrowing_router
 from app.api.v1.conversations import router as conversations_router
 from app.api.v1.courses import router as courses_router
 from app.api.v1.engagement import router as engagement_router
@@ -91,6 +92,7 @@ def create_app() -> FastAPI:
     application.include_router(recommendations_router)
     application.include_router(reading_interest_router)
     application.include_router(book_details_router)
+    application.include_router(borrowing_router)
     application.include_router(courses_router)
     application.include_router(profile_router)
     application.include_router(engagement_router)

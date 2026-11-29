@@ -1,25 +1,23 @@
 <template>
   <div>
     <div class="mb-6">
-      <h1 class="text-2xl font-semibold text-navy">基本信息</h1>
+      <h1 class="text-2xl font-semibold text-navy">个人资料</h1>
       <p class="mt-2 text-sm text-black/45">管理您的个人信息和头像。</p>
     </div>
-    <div class="rounded-3xl bg-white p-5 shadow-card sm:p-7 max-w-2xl">
+    <div class="max-w-2xl rounded-2xl border border-ink/10 bg-white p-5 sm:p-7">
       <form @submit.prevent="save">
         <div class="flex items-center gap-6">
           <div class="relative group">
-            <img v-if="auth.user?.avatar_url" :src="auth.user.avatar_url" class="h-24 w-24 rounded-full object-cover border-4 border-paper" />
+            <img v-if="auth.user?.avatar_url" :src="auth.user.avatar_url" alt="个人头像" class="h-24 w-24 rounded-full object-cover border-4 border-paper" />
             <div v-else class="grid h-24 w-24 place-items-center rounded-full bg-paper text-3xl font-bold text-navy/20 border-4 border-white shadow-sm">
               {{ auth.user?.display_name?.[0]?.toUpperCase() || auth.user?.student_no?.[0]?.toUpperCase() }}
             </div>
-            <label class="absolute inset-0 flex cursor-pointer items-center justify-center rounded-full bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
-              <span class="text-xs font-medium text-white">修改头像</span>
-              <input type="file" class="hidden" accept="image/*" @change="onAvatarChange" />
-            </label>
+            <input ref="avatarInput" type="file" class="hidden" accept="image/jpeg,image/png" aria-label="选择个人头像" @change="onAvatarChange" />
           </div>
           <div>
             <h2 class="text-lg font-semibold text-navy">个人头像</h2>
             <p class="text-sm text-black/45 mt-1">支持 JPG、PNG 格式，图片大小不超过 5MB</p>
+            <button type="button" class="mt-3 min-h-10 rounded-lg border border-ink/20 px-3 text-sm font-medium text-navy hover:bg-paper" @click="avatarInput?.click()">更换头像</button>
           </div>
         </div>
 
@@ -31,8 +29,8 @@
           </label>
           
           <label class="block">
-            <span class="block text-sm font-medium text-navy">姓名 (昵称)</span>
-            <input v-model="displayName" type="text" class="mt-2 min-h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none focus:border-navy focus:ring-4 focus:ring-navy/5 transition-all" placeholder="输入您的姓名或昵称" />
+            <span class="block text-sm font-medium text-navy">昵称</span>
+            <input v-model="displayName" type="text" class="mt-2 min-h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none focus:border-navy focus:ring-4 focus:ring-navy/5 transition-all" placeholder="输入你希望显示的昵称" />
           </label>
         </div>
 
@@ -56,6 +54,7 @@ const auth = useAuthStore()
 const displayName = ref('')
 const saving = ref(false)
 const saved = ref(false)
+const avatarInput = ref<HTMLInputElement | null>(null)
 
 onMounted(() => {
   displayName.value = auth.user?.display_name || ''

@@ -1,6 +1,7 @@
 <template>
   <section class="max-w-2xl">
-    <h2 class="text-xl font-semibold text-navy">外观设置</h2>
+    <h1 class="text-2xl font-semibold text-navy">设置</h1>
+    <h2 class="mt-7 text-base font-semibold text-navy">外观设置</h2>
     <p class="mt-2 text-sm text-black/50">选择你喜欢的主题配色，系统会即刻应用到全局。</p>
 
     <div class="mt-8 grid gap-4 sm:grid-cols-2">
