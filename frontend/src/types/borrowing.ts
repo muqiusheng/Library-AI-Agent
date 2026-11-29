@@ -8,6 +8,12 @@ export interface BorrowingRecord {
   returned_on: string | null
   collection_location: string | null
   renewal_count: number
+  source?: string
+}
+
+export interface ReaderBinding {
+  reader_id: string
+  status: 'pending_verification' | 'verified'
 }
 
 export interface BorrowingOverview {
@@ -16,6 +22,8 @@ export interface BorrowingOverview {
   due_soon_days: number
   synced_at: string | null
   records: BorrowingRecord[]
+  data_source: 'local' | 'school' | 'none'
+  binding: ReaderBinding | null
 }
 
 export type BorrowingTab = 'current' | 'due' | 'history'

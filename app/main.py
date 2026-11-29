@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.api.v1.admin_access import router as admin_access_router
+from app.api.v1.admin_borrowing import router as admin_borrowing_router
 from app.api.v1.admin_pipeline import router as admin_pipeline_router
 from app.api.v1.admin_system import router as admin_system_router
 from app.api.v1.admin_tags import router as admin_tags_router
@@ -93,6 +94,7 @@ def create_app() -> FastAPI:
     application.include_router(reading_interest_router)
     application.include_router(book_details_router)
     application.include_router(borrowing_router)
+    application.include_router(admin_borrowing_router)
     application.include_router(courses_router)
     application.include_router(profile_router)
     application.include_router(engagement_router)

@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 
 from app.api.dependencies import get_current_user
 from app.db.models import User
-from app.integrations.library.borrowing import get_borrowing_adapter
+from app.integrations.library.borrowing import UnconnectedBorrowingAdapter, get_borrowing_adapter
 from app.main import create_app
 from app.schemas.borrowing import BorrowingOverview, BorrowingRecord
 
@@ -19,6 +19,7 @@ def test_unconnected_library_does_not_claim_the_user_has_no_loans() -> None:
     app = create_app()
     user = User(id=uuid4(), student_no="borrowing-test", password_hash="test")
     app.dependency_overrides[get_current_user] = lambda: user
+    app.dependency_overrides[get_borrowing_adapter] = UnconnectedBorrowingAdapter
 
     response = TestClient(app).get("/api/v1/borrowing")
 

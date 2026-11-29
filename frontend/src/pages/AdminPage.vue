@@ -68,6 +68,7 @@
 
       <div class="p-4 sm:p-6">
         <InterestBookList v-if="section === 'popular'" admin />
+        <BorrowingManagement v-else-if="section === 'borrowing'" />
       <section v-else-if="section === 'dashboard'" class="space-y-6">
           <div
             class="rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 p-6 text-white shadow-sm"
@@ -817,6 +818,7 @@
 </template>
 
 <script setup lang="ts">
+import BorrowingManagement from "@/components/admin/BorrowingManagement.vue";
 import InterestBookList from "@/components/recommendation/InterestBookList.vue";
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
@@ -859,6 +861,7 @@ import {
 import { getApiErrorMessage } from "@/utils/apiError";
 
 type Section =
+  | "borrowing"
   | "popular"
   | "dashboard"
   | "imports"
@@ -890,6 +893,7 @@ const resetUserId = ref<string | null>(null);
 const resetPasswordValue = ref("");
 let timer: number | undefined;
 const navigation: { id: Section; label: string; icon: string }[] = [
+  { id: "borrowing", label: "借阅管理", icon: "借" },
   { id: "popular", label: "热门想读榜", icon: "♡" },
   { id: "dashboard", label: "控制台", icon: "▦" },
   { id: "imports", label: "馆藏数据管理", icon: "⇧" },

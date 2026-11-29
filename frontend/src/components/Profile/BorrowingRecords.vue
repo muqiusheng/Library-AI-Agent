@@ -11,6 +11,12 @@
       </button>
     </div>
 
+    <aside v-if="!loading && !errorMessage && localMode" class="mt-6 rounded-xl bg-paper px-5 py-4 text-sm leading-6 text-ink/75" aria-label="借阅数据来源">
+      <p class="font-medium text-navy">本地借阅记录 · 学校系统尚未接入</p>
+      <p class="mt-1">这里展示管理员登记的记录。实际借还与续借仍请前往一楼自助借还机或学校图书馆办理。</p>
+      <p class="mt-2 break-all text-xs">{{ overview?.binding ? `学校读者编号：${overview.binding.reader_id} · ${overview.binding.status === 'verified' ? '身份已验证' : '已登记，待学校身份验证'}` : '学校读者编号尚未登记，可联系管理员补充。' }}</p>
+    </aside>
+
     <div class="mt-7 overflow-hidden rounded-2xl border border-ink/10 bg-white">
       <div v-if="loading" role="status" class="space-y-5 p-7" aria-label="正在读取借阅记录">
         <p class="text-sm text-ink/65">正在读取借阅记录…</p>
@@ -23,7 +29,7 @@
         <button class="secondary mx-auto mt-6" @click="load">重新加载</button>
       </div>
 
-      <div v-else-if="!connected" class="flex min-h-[380px] flex-col items-center justify-center px-6 py-16 text-center">
+      <div v-else-if="!connected && !localMode" class="flex min-h-[380px] flex-col items-center justify-center px-6 py-16 text-center">
         <div class="mb-5 grid h-16 w-16 place-items-center rounded-2xl bg-paper text-navy/65">
           <svg class="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" d="M3 5h6a3 3 0 0 1 3 3v13a4 4 0 0 0-4-2H3V5Zm9 3a3 3 0 0 1 3-3h6v14h-5a4 4 0 0 0-4 2M6 9h3m-3 4h3m6-4h3m-3 4h3" /></svg>
         </div>
@@ -100,7 +106,7 @@
         </template>
       </template>
     </div>
-    <p v-if="connected && !loading && !errorMessage" class="mt-4 text-xs leading-6 text-ink/60">借阅信息以学校图书馆系统为准；续借请前往学校图书馆系统办理。{{ syncedText }}</p>
+    <p v-if="(connected || localMode) && !loading && !errorMessage" class="mt-4 text-xs leading-6 text-ink/60">{{ localMode ? '本地记录由管理员维护，尚未自动同步学校数据。' : '借阅信息以学校图书馆系统为准；续借请前往学校图书馆系统办理。' }}{{ syncedText }}</p>
   </section>
 </template>
 
@@ -124,6 +130,7 @@ const toDate = ref('')
 const page = ref(1)
 const pageSize = 10
 const connected = computed(() => overview.value?.connection_status === 'connected')
+const localMode = computed(() => overview.value?.data_source === 'local')
 const dueSoonDays = computed(() => overview.value?.due_soon_days ?? 7)
 const invalidDateRange = computed(() => activeTab.value === 'history' && Boolean(fromDate.value && toDate.value && fromDate.value > toDate.value))
 const hasFilters = computed(() => Boolean(search.value || (activeTab.value === 'history' && (fromDate.value || toDate.value))))

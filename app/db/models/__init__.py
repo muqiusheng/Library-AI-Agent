@@ -1,3 +1,4 @@
+from app.db.models.borrowing import LibraryLoan, LibraryReaderBinding
 from app.db.models.conversation import Conversation, ConversationConstraint, Message
 from app.db.models.enums import (
     BookUserStateValue,
@@ -36,6 +37,8 @@ from app.db.models.recommendation import (
 )
 
 __all__ = [
+    "LibraryLoan",
+    "LibraryReaderBinding",
     "ReadingInterest",
     "ReadingInterestEvent",
     "Book",
