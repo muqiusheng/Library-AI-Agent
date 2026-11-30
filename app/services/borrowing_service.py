@@ -5,13 +5,23 @@ from sqlalchemy import case, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.core.errors import AppError
-from app.db.models import LibraryLoan, LibraryReaderBinding, User
+from app.db.models import (
+    Book,
+    DataVersion,
+    DataVersionStatus,
+    Holding,
+    LibraryLoan,
+    LibraryReaderBinding,
+    User,
+)
 from app.schemas.borrowing import (
     BorrowingOverview,
     BorrowingReader,
     BorrowingRecord,
     BorrowingStats,
+    BorrowResult,
     LoanCreate,
     ManagedLoan,
     ManagedLoansPage,
@@ -28,6 +38,72 @@ class BorrowingService:
 
     def __init__(self, session: Session):
         self.session = session
+
+    def borrow_holding(self, user_id: UUID, holding_id: UUID) -> BorrowResult:
+        self.require_user(user_id)
+        version = (
+            select(DataVersion.id)
+            .where(DataVersion.status == DataVersionStatus.PUBLISHED)
+            .order_by(DataVersion.published_at.desc(), DataVersion.id)
+            .limit(1)
+            .scalar_subquery()
+        )
+        row = self.session.execute(
+            select(Holding, Book)
+            .join(Book, Book.id == Holding.book_id)
+            .where(Holding.id == holding_id, Book.data_version_id == version)
+            .with_for_update(of=Holding)
+        ).one_or_none()
+        if row is None:
+            raise AppError(
+                status_code=404, code="HOLDING_NOT_FOUND", message="该副本已不在当前馆藏中"
+            )
+        holding, book = row
+        # The imported catalog has no standardized physical barcode. Keep a clearly
+        # namespaced local copy ID; never pretend this is a school barcode.
+        copy_id = f"local-holding:{holding.id}"
+        existing = self.session.scalar(
+            select(LibraryLoan).where(
+                LibraryLoan.source == "local",
+                LibraryLoan.barcode == copy_id,
+                LibraryLoan.returned_on.is_(None),
+            )
+        )
+        if existing is not None:
+            if existing.user_id == user_id:
+                return BorrowResult(
+                    record=self.record(existing),
+                    data_source="local",
+                    message="你已借阅该副本，可在当前借阅中查看。",
+                )
+            raise AppError(
+                status_code=409,
+                code="COPY_ALREADY_BORROWED",
+                message="该副本已有本地在借记录，请选择其他副本。",
+            )
+        if holding.book_status != "available" or holding.circulation_status != "lendable":
+            raise AppError(
+                status_code=409, code="HOLDING_NOT_AVAILABLE", message="该副本当前不可借阅"
+            )
+        today = library_today()
+        # Use the same persistence/unique-copy constraint as administrator records.
+        loan = self.create(
+            LoanCreate(
+                user_id=user_id,
+                title=book.title,
+                author=book.responsible_person,
+                barcode=copy_id,
+                borrowed_on=today,
+                due_on=today + timedelta(days=get_settings().local_borrowing_days),
+                collection_location=holding.collection_location,
+            ),
+            admin_id=None,
+        )
+        return BorrowResult(
+            record=loan,
+            data_source="local",
+            message="本地借阅登记成功，实际取书请按图书馆流程办理。",
+        )
 
     def binding(self, user_id: UUID) -> ReaderBindingRead | None:
         value = self.session.get(LibraryReaderBinding, user_id)
@@ -54,6 +130,12 @@ class BorrowingService:
 
     @staticmethod
     def record(row: LibraryLoan) -> BorrowingRecord:
+        holding_id = None
+        if row.barcode.startswith("local-holding:"):
+            try:
+                holding_id = UUID(row.barcode.removeprefix("local-holding:"))
+            except ValueError:
+                pass
         return BorrowingRecord(
             id=str(row.id),
             title=row.title,
@@ -65,6 +147,7 @@ class BorrowingService:
             collection_location=row.collection_location,
             renewal_count=row.renewal_count,
             source=row.source,
+            holding_id=holding_id,
         )
 
     def require_user(self, user_id: UUID) -> User:
@@ -164,7 +247,7 @@ class BorrowingService:
             items=[self.managed(row) for row in rows], total=total, page=page, page_size=page_size
         )
 
-    def create(self, payload: LoanCreate, admin_id: UUID) -> ManagedLoan:
+    def create(self, payload: LoanCreate, admin_id: UUID | None) -> ManagedLoan:
         self.require_user(payload.user_id)
         if payload.borrowed_on > library_today():
             raise AppError(

@@ -13,7 +13,7 @@
 
     <aside v-if="!loading && !errorMessage && localMode" class="mt-6 rounded-xl bg-paper px-5 py-4 text-sm leading-6 text-ink/75" aria-label="借阅数据来源">
       <p class="font-medium text-navy">本地借阅记录 · 学校系统尚未接入</p>
-      <p class="mt-1">这里展示管理员登记的记录。实际借还与续借仍请前往一楼自助借还机或学校图书馆办理。</p>
+      <p class="mt-1">这里展示你自行借阅或管理员登记的本地记录。实际取书、归还与续借仍请按图书馆流程办理。</p>
       <p class="mt-2 break-all text-xs">{{ overview?.binding ? `学校读者编号：${overview.binding.reader_id} · ${overview.binding.status === 'verified' ? '身份已验证' : '已登记，待学校身份验证'}` : '学校读者编号尚未登记，可联系管理员补充。' }}</p>
     </aside>
 
@@ -77,7 +77,7 @@
               </tr></thead>
               <tbody class="divide-y divide-ink/10">
                 <tr v-for="record in paginatedRecords" :key="record.id" class="align-top transition-colors hover:bg-paper/40">
-                  <td class="max-w-sm px-6 py-5"><p class="font-medium leading-6 text-navy">{{ record.title }}</p><p class="mt-1 text-xs leading-5 text-ink/65">{{ record.author || '作者信息未提供' }}</p><p v-if="record.barcode" class="mt-1 text-xs tabular-nums text-ink/55">条码号 {{ record.barcode }}</p></td>
+                  <td class="max-w-sm px-6 py-5"><p class="font-medium leading-6 text-navy">{{ record.title }}</p><p class="mt-1 text-xs leading-5 text-ink/65">{{ record.author || '作者信息未提供' }}</p><p v-if="record.barcode" class="mt-1 break-all text-xs tabular-nums text-ink/55">{{ record.barcode.startsWith('local-holding:') ? '本地副本编号' : '条码号' }} {{ record.barcode }}</p></td>
                   <td class="whitespace-nowrap px-4 py-5 tabular-nums text-ink/75">{{ record.borrowed_on }}</td>
                   <td class="whitespace-nowrap px-4 py-5 tabular-nums text-ink/75">{{ activeTab === 'history' ? record.returned_on : record.due_on }}<p v-if="activeTab !== 'history' && record.renewal_count" class="mt-2 text-xs text-ink/60">已续借 {{ record.renewal_count }} 次</p></td>
                   <td class="whitespace-nowrap px-4 py-5"><span class="status-badge" :class="status(record).tone">{{ status(record).label }}</span></td>
@@ -94,7 +94,7 @@
                 <div><dt class="text-ink/55">借阅日期</dt><dd class="mt-1 tabular-nums text-ink/80">{{ record.borrowed_on }}</dd></div>
                 <div><dt class="text-ink/55">{{ activeTab === 'history' ? '归还日期' : '应还日期' }}</dt><dd class="mt-1 tabular-nums text-ink/80">{{ activeTab === 'history' ? record.returned_on : record.due_on }}</dd></div>
                 <div class="col-span-2"><dt class="text-ink/55">馆藏地</dt><dd class="mt-1 text-ink/80">{{ record.collection_location || '未提供' }}</dd></div>
-                <div v-if="record.barcode" class="col-span-2"><dt class="text-ink/55">条码号</dt><dd class="mt-1 break-all tabular-nums text-ink/80">{{ record.barcode }}</dd></div>
+                <div v-if="record.barcode" class="col-span-2"><dt class="text-ink/55">{{ record.barcode.startsWith('local-holding:') ? '本地副本编号' : '条码号' }}</dt><dd class="mt-1 break-all tabular-nums text-ink/80">{{ record.barcode }}</dd></div>
                 <div v-if="activeTab !== 'history' && record.renewal_count"><dt class="text-ink/55">续借次数</dt><dd class="mt-1 text-ink/80">{{ record.renewal_count }} 次</dd></div>
               </dl>
             </li>
@@ -106,7 +106,7 @@
         </template>
       </template>
     </div>
-    <p v-if="(connected || localMode) && !loading && !errorMessage" class="mt-4 text-xs leading-6 text-ink/60">{{ localMode ? '本地记录由管理员维护，尚未自动同步学校数据。' : '借阅信息以学校图书馆系统为准；续借请前往学校图书馆系统办理。' }}{{ syncedText }}</p>
+    <p v-if="(connected || localMode) && !loading && !errorMessage" class="mt-4 text-xs leading-6 text-ink/60">{{ localMode ? '本地记录包括学生自行登记和管理员登记，尚未自动同步学校数据。' : '借阅信息以学校图书馆系统为准；续借请前往学校图书馆系统办理。' }}{{ syncedText }}</p>
   </section>
 </template>
 
@@ -141,7 +141,7 @@ const paginatedRecords = computed(() => filteredRecords.value.slice((page.value 
 const overdueCount = computed(() => overview.value?.records.filter(record => !record.returned_on && remainingDays(record.due_on, overview.value!.as_of) < 0).length ?? 0)
 const tabDescription = computed(() => activeTab.value === 'history' ? '已归还的图书，按归还日期从近到远排列。' : activeTab.value === 'due' ? `未来 ${dueSoonDays.value} 天内到期（含今日），逾期图书请在当前借阅中查看。` : '按应还日期排列，优先展示需要尽快处理的图书。')
 const emptyTitle = computed(() => hasFilters.value ? '没有符合条件的借阅记录' : activeTab.value === 'history' ? '暂无借阅历史' : activeTab.value === 'due' ? '暂无即将到期的图书' : '当前没有在借图书')
-const emptyDescription = computed(() => activeTab.value === 'history' ? '归还图书后，可以在这里找回借阅记录。' : activeTab.value === 'due' ? `当前没有未来 ${dueSoonDays.value} 天内到期的图书。` : '借阅图书后，记录将在同步后显示在这里。')
+const emptyDescription = computed(() => activeTab.value === 'history' ? '归还图书后，可以在这里找回借阅记录。' : activeTab.value === 'due' ? `当前没有未来 ${dueSoonDays.value} 天内到期的图书。` : localMode.value ? '在图书详情中选择可借副本并点击“借书”，记录会显示在这里。' : '借阅图书后，记录将在同步后显示在这里。')
 const syncedText = computed(() => overview.value?.synced_at ? `最近同步：${new Date(overview.value.synced_at).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', hour12: false })}` : '')
 function status(record: BorrowingRecord) { return loanStatus(record, overview.value!.as_of, dueSoonDays.value) }
 function clearFilters() { search.value = ''; fromDate.value = ''; toDate.value = '' }

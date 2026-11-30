@@ -29,6 +29,8 @@ class Settings(BaseSettings):
     database_pool_size: int = 5
     database_max_overflow: int = 5
 
+    local_borrowing_days: int = Field(default=30, ge=1, le=365)
+
     chroma_persist_directory: Path = Path("data/chroma")
     chroma_collection_prefix: str = "bookpath"
     embedding_model: str = "BAAI/bge-small-zh-v1.5"

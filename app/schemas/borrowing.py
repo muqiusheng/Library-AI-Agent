@@ -16,6 +16,19 @@ class BorrowingRecord(BaseModel):
     collection_location: str | None = None
     renewal_count: int = Field(default=0, ge=0)
     source: str = "school"
+    holding_id: UUID | None = None
+
+
+class BorrowRequest(BaseModel):
+    # User identity, book metadata and loan dates are always resolved server-side.
+    model_config = ConfigDict(extra="forbid")
+    holding_id: UUID
+
+
+class BorrowResult(BaseModel):
+    record: BorrowingRecord
+    data_source: Literal["local", "school"]
+    message: str
 
 
 class ReaderBindingRead(BaseModel):

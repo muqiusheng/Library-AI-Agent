@@ -9,11 +9,18 @@ export interface BorrowingRecord {
   collection_location: string | null
   renewal_count: number
   source?: string
+  holding_id?: string | null
 }
 
 export interface ReaderBinding {
   reader_id: string
   status: 'pending_verification' | 'verified'
+}
+
+export interface BorrowResult {
+  record: BorrowingRecord
+  data_source: 'local' | 'school'
+  message: string
 }
 
 export interface BorrowingOverview {

@@ -5,13 +5,16 @@ from uuid import UUID
 from fastapi import Depends
 from sqlalchemy.orm import Session
 
+from app.core.errors import AppError
 from app.db.session import get_db
-from app.schemas.borrowing import BorrowingOverview
+from app.schemas.borrowing import BorrowingOverview, BorrowResult
 from app.services.borrowing_service import BorrowingService
 
 
 class BorrowingPort(Protocol):
     def get_for_user(self, user_id: UUID) -> BorrowingOverview: ...
+
+    def borrow(self, user_id: UUID, holding_id: UUID) -> BorrowResult: ...
 
 
 class UnconnectedBorrowingAdapter:
@@ -23,15 +26,21 @@ class UnconnectedBorrowingAdapter:
             as_of=datetime.now(timezone(timedelta(hours=8))).date(),
         )
 
+    def borrow(self, user_id: UUID, holding_id: UUID) -> BorrowResult:
+        raise AppError(status_code=503, code="BORROWING_NOT_CONNECTED", message="借阅服务尚未接入")
+
 
 class LocalBorrowingAdapter:
-    """Persisted administrator records; never claims a connection to the school."""
+    """Local registration and queries; never claims a connection to the school."""
 
     def __init__(self, session: Session):
         self.service = BorrowingService(session)
 
     def get_for_user(self, user_id: UUID) -> BorrowingOverview:
         return self.service.overview(user_id)
+
+    def borrow(self, user_id: UUID, holding_id: UUID) -> BorrowResult:
+        return self.service.borrow_holding(user_id, holding_id)
 
 
 def get_borrowing_adapter(session: Annotated[Session, Depends(get_db)]) -> BorrowingPort:
