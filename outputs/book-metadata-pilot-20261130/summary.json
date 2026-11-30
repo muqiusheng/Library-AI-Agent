@@ -1,0 +1,58 @@
+{
+  "workbook": "C:\\大学文件\\项目\\Library-AI-Agent\\resources\\knowledge_base\\books\\可借_2021-2022_外文图书清单_已标注.xlsx",
+  "population": 6621,
+  "sample": 100,
+  "seed": 20261130,
+  "sources": {
+    "aijiaocai": {
+      "counts": {
+        "cover": 22,
+        "toc": 18,
+        "both": 9
+      },
+      "rates_percent": {
+        "cover": 22.0,
+        "toc": 18.0,
+        "both": 9.0
+      },
+      "statuses": {
+        "matched": 51,
+        "not_found": 48,
+        "unverified_candidates": 1
+      }
+    },
+    "publisher": {
+      "counts": {
+        "cover": 48,
+        "toc": 48,
+        "both": 47
+      },
+      "rates_percent": {
+        "cover": 48.0,
+        "toc": 48.0,
+        "both": 47.0
+      },
+      "statuses": {
+        "no_official_url": 29,
+        "request_error": 7,
+        "matched": 49,
+        "not_found": 15
+      }
+    },
+    "combined": {
+      "counts": {
+        "cover": 52,
+        "toc": 58,
+        "both": 49
+      },
+      "rates_percent": {
+        "cover": 52.0,
+        "toc": 58.0,
+        "both": 49.0
+      },
+      "statuses": {
+        "total": 100
+      }
+    }
+  }
+}
