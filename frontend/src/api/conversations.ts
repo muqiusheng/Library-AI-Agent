@@ -1,5 +1,5 @@
 import { API_BASE_URL, apiClient, type ApiEnvelope } from '@/api/client'
-import type { ConversationConstraints, ConversationSummary, MessageDto, StreamEvent } from '@/types/conversation'
+import type { ClarificationSubmission, ConversationConstraints, ConversationSummary, MessageDto, StreamEvent } from '@/types/conversation'
 import type { RecommendationSetData } from '@/types/recommendation'
 import type { RetryStage } from '@/types/analysis'
 
@@ -42,7 +42,7 @@ export async function getRecommendation(id: string): Promise<RecommendationSetDa
 
 export async function streamMessage(
   conversationId: string,
-  payload: { content: string; only_available?: boolean },
+  payload: { content: string; only_available?: boolean; clarification_response?: ClarificationSubmission },
   onEvent: (event: StreamEvent) => void,
   signal?: AbortSignal
 ): Promise<void> {

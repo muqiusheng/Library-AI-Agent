@@ -175,6 +175,98 @@ describe('conversation constraints', () => {
   })
 })
 
+describe('dynamic clarification forms', () => {
+  const form = {
+    id: 'form-1', intro: '补充项目需求', can_recommend: true,
+    questions: [{ id: 'project_task', label: '项目要解决什么问题？', placeholder: '例如：销量预测' }]
+  }
+
+  it('receives a form during streaming and restores it with the active state', async () => {
+    vi.mocked(api.streamMessage).mockImplementation(async (_id, _payload, emit) => {
+      emit({ event: 'clarification_form', data: { ...form } })
+      emit({ event: 'message_end', data: { message_id: 'form-message' } })
+    })
+    const store = useConversationStore()
+    await store.selectConversation('conversation-a')
+    await store.send('推荐 Python 项目图书')
+    expect(store.messages[1].structured_payload?.clarification_form).toEqual(form)
+    expect(store.activeClarificationId).toBe(form.id)
+    vi.mocked(api.getConstraints).mockResolvedValue({
+      only_available: false, difficulty: null, excluded_terms: [],
+      learning_need: { pending_form: form }
+    })
+    vi.mocked(api.listMessages).mockResolvedValue([{
+      id: 'form-message', role: 'assistant', content: '请补充', message_type: 'text',
+      structured_payload: { clarification_form: form }, created_at: ''
+    }])
+    await store.selectConversation('conversation-a')
+    expect(store.activeClarificationId).toBe(form.id)
+    expect(store.messages[0].structured_payload?.clarification_form).toEqual(form)
+  })
+
+  it('submits answers with their field ids and clears the active form after recommendation', async () => {
+    vi.mocked(api.getConstraints).mockResolvedValue({
+      only_available: false, difficulty: null, excluded_terms: [], learning_need: { pending_form: form }
+    })
+    vi.mocked(api.listMessages).mockResolvedValue([{
+      id: 'form-message', role: 'assistant', content: '请补充', message_type: 'text',
+      structured_payload: { clarification_form: form }, created_at: ''
+    }])
+    const store = useConversationStore()
+    await store.selectConversation('conversation-a')
+    const submission = {
+      form_id: form.id, answers: { project_task: '销量预测' }, additional_notes: '三周内完成', direct: true
+    }
+    await store.submitClarification(store.messages[0], submission)
+    const payload = vi.mocked(api.streamMessage).mock.calls[0][1]
+    expect(payload.clarification_response).toEqual(submission)
+    expect(payload.content).toContain('项目要解决什么问题？：销量预测')
+    expect(payload.content).toContain('三周内完成')
+    expect(store.activeClarificationId).toBeNull()
+    await store.submitClarification(store.messages[0], submission)
+    expect(api.streamMessage).toHaveBeenCalledTimes(1)
+  })
+
+  it('preserves the form draft and structured submission when a request fails and is retried', async () => {
+    vi.mocked(api.getConstraints).mockResolvedValue({
+      only_available: false, difficulty: null, excluded_terms: [], learning_need: { pending_form: form }
+    })
+    vi.mocked(api.listMessages).mockResolvedValue([{
+      id: 'form-message', role: 'assistant', content: '请补充', message_type: 'text',
+      structured_payload: { clarification_form: form }, created_at: ''
+    }])
+    vi.mocked(api.streamMessage).mockRejectedValueOnce(new Error('断开连接'))
+    const store = useConversationStore()
+    await store.selectConversation('conversation-a')
+    const submission = {
+      form_id: form.id, answers: { project_task: '' }, additional_notes: '', direct: false
+    }
+    await store.submitClarification(store.messages[0], submission)
+    expect(store.activeClarificationId).toBe(form.id)
+    await store.retry()
+    expect(vi.mocked(api.streamMessage).mock.calls[1][1].clarification_response).toEqual(submission)
+    expect(vi.mocked(api.streamMessage).mock.calls[0][1].content).toContain('跳过')
+  })
+
+  it('only enables the latest message when an explanatory reply repeats the pending form', async () => {
+    vi.mocked(api.getConstraints).mockResolvedValue({
+      only_available: false, difficulty: null, excluded_terms: [], learning_need: { pending_form: form }
+    })
+    vi.mocked(api.listMessages).mockResolvedValue(['old-form', 'continued-form'].map(id => ({
+      id, role: 'assistant' as const, content: '请补充', message_type: 'text' as const,
+      structured_payload: { clarification_form: form }, created_at: ''
+    })))
+    const store = useConversationStore()
+    await store.selectConversation('conversation-a')
+    expect(store.isActiveClarification(store.messages[0])).toBe(false)
+    expect(store.isActiveClarification(store.messages[1])).toBe(true)
+    await store.submitClarification(store.messages[0], {
+      form_id: form.id, answers: {}, additional_notes: '', direct: false
+    })
+    expect(api.streamMessage).not.toHaveBeenCalled()
+  })
+})
+
 
 async function savedTurn() {
   const saved: AnalysisTrace = { ...trace('complete'), turn_id: 'turn-1', retry_stages: ['retrieving', 'comparing', 'generating'] }

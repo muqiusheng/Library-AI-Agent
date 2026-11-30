@@ -34,15 +34,6 @@ class ConversationSummary(BaseModel):
     archived_at: datetime | None
 
 
-class MessageCreate(BaseModel):
-    content: str = Field(min_length=1, max_length=4000)
-
-    # None：保持原条件
-    # True：只看可借
-    # False：取消可借限制
-    only_available: bool | None = None
-
-
 NeedField = Literal[
     "topic",
     "learning_goal",
@@ -69,6 +60,52 @@ PREFERENCE_FIELDS: tuple[NeedField, ...] = (
 )
 
 
+class ClarificationQuestion(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    id: str = Field(pattern=r"^[a-z][a-z0-9_]{0,63}$")
+    label: str = Field(min_length=1, max_length=160)
+    placeholder: str = Field(default="", max_length=240)
+
+
+class ClarificationForm(BaseModel):
+    id: UUID
+    intro: str = Field(default="", max_length=2000)
+    questions: list[ClarificationQuestion] = Field(min_length=1, max_length=3)
+    can_recommend: bool = False
+
+
+class ClarificationSubmission(BaseModel):
+    form_id: UUID
+    answers: dict[str, str] = Field(default_factory=dict, max_length=3)
+    additional_notes: str = Field(default="", max_length=700)
+    direct: bool = False
+
+    @model_validator(mode="after")
+    def validate_answers(self) -> "ClarificationSubmission":
+        if any(len(value) > 700 for value in self.answers.values()):
+            raise ValueError("每项回答最多 700 字")
+        return self
+
+
+class MessageCreate(BaseModel):
+    content: str = Field(default="", max_length=4000)
+    only_available: bool | None = None
+    clarification_response: ClarificationSubmission | None = None
+
+    @model_validator(mode="after")
+    def require_message(self) -> "MessageCreate":
+        if not self.content.strip() and self.clarification_response is None:
+            raise ValueError("消息不能为空")
+        return self
+
+
+class NeedAnswer(BaseModel):
+    label: str
+    value: str = ""
+    status: NeedStatus = "confirmed"
+
+
 class LearningNeedState(BaseModel):
     preferred_terms: list[str] = Field(default_factory=list, max_length=12)
     scenario: NeedScenario = "general"
@@ -89,7 +126,12 @@ class LearningNeedState(BaseModel):
     pending_fields: list[NeedField] = Field(default_factory=list)
     asked_fields: list[NeedField] = Field(default_factory=list)
 
-    clarification_rounds: int = Field(default=0, ge=0, le=2)
+    clarification_rounds: int = Field(default=0, ge=0)
+    pending_form: ClarificationForm | None = None
+    question_history: list[ClarificationQuestion] = Field(default_factory=list)
+    answers: dict[str, NeedAnswer] = Field(default_factory=dict)
+    stalled_rounds: int = Field(default=0, ge=0)
+    decision_reason: str = ""
 
     @model_validator(mode="after")
     def normalize_status(self) -> "LearningNeedState":
@@ -182,4 +224,5 @@ class TurnResolution(BaseModel):
     keep_constraints: bool = False
     target_rank: int | None = Field(default=None, ge=1)
     clarification: str = ""
+    clarify_need: bool = False
     constraints: ConstraintUpdate = Field(default_factory=ConstraintUpdate)

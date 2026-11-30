@@ -1,6 +1,26 @@
 import type { RecommendationSetData } from './recommendation'
 import type { AnalysisTrace } from './analysis'
 
+export interface ClarificationQuestion {
+  id: string
+  label: string
+  placeholder: string
+}
+
+export interface ClarificationFormData {
+  id: string
+  intro: string
+  questions: ClarificationQuestion[]
+  can_recommend: boolean
+}
+
+export interface ClarificationSubmission {
+  form_id: string
+  answers: Record<string, string>
+  additional_notes: string
+  direct: boolean
+}
+
 export interface ConversationSummary {
   id: string
   title: string
@@ -14,7 +34,11 @@ export interface MessageDto {
   role: 'user' | 'assistant' | 'system'
   content: string
   message_type: 'text' | 'recommendation' | 'path' | 'system'
-  structured_payload: { recommendation_set_id?: string; analysis?: AnalysisTrace } | null
+  structured_payload: {
+    recommendation_set_id?: string
+    analysis?: AnalysisTrace
+    clarification_form?: ClarificationFormData
+  } | null
   created_at: string
 }
 
@@ -27,6 +51,7 @@ export interface WorkspaceMessage extends MessageDto {
   analysis?: AnalysisTrace
   analysisReceivedAt?: number
   recommendation?: RecommendationSetData
+  clarificationResponse?: ClarificationSubmission
 }
 
 export type StreamStatus = 'idle' | 'understanding' | 'retrieving' | 'organizing' | 'complete' | 'error'
@@ -40,4 +65,5 @@ export interface ConversationConstraints {
   only_available: boolean
   difficulty: string | null
   excluded_terms: string[]
+  learning_need?: { pending_form?: ClarificationFormData | null }
 }

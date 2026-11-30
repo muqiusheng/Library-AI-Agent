@@ -12,6 +12,7 @@
 | 新手按场景拉取更新、切换分支、提交修改与处理冲突 | [Git 协作与分支操作指南](./development/GIT_COLLABORATION_GUIDE.md) · [Word 版](./Git协作与分支操作指南.docx) |
 | 排查文件没同步、提交遗漏、分支异常与更新后无法运行等问题 | [Git 协作常见问题与排障指南](./development/GIT_TROUBLESHOOTING.md) · [Word 版](./Git协作常见问题与排障指南.docx) |
 | 开发下一项功能、测试、发布及回滚 | [迭代指南](./development/ITERATION.md) |
+| 了解模型动态追问、填空表单与消息接口 | [动态需求澄清](./development/DYNAMIC_CLARIFICATION.md) |
 | 查找启停、备份和网络脚本 | [脚本说明](../scripts/README.md) |
 | 了解试用的数据与隐私边界 | [隐私说明](./policies/PRIVACY.md) |
 | 查找示例馆藏、规则和问答样本 | [资源说明](../resources/README.md) |

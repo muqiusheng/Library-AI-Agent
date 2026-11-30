@@ -3,6 +3,9 @@ import { computed, reactive, ref, watch } from 'vue'
 
 import * as api from '@/api/conversations'
 import type {
+  ClarificationFormData,
+  ClarificationSubmission,
+  ConversationConstraints,
   ConversationSummary,
   StreamEvent,
   StreamStatus,
@@ -21,6 +24,7 @@ export const useConversationStore = defineStore('conversation', () => {
   const errorMessage = ref('')
   const onlyAvailable = ref(false)
   const savedOnlyAvailable = ref(false)
+  const activeClarificationId = ref<string | null>(null)
   const controller = ref<AbortController | null>(null)
   const activeConversation = computed(() => conversations.value.find((item) => item.id === activeId.value) ?? null)
   const isStreaming = computed(() => !['idle', 'complete', 'error'].includes(streamStatus.value))
@@ -45,6 +49,7 @@ export const useConversationStore = defineStore('conversation', () => {
     conversations.value.unshift(created)
     activeId.value = created.id
     messages.value = []
+    activeClarificationId.value = null
     onlyAvailable.value = false
     savedOnlyAvailable.value = false
   }
@@ -52,9 +57,11 @@ export const useConversationStore = defineStore('conversation', () => {
   async function selectConversation(id: string): Promise<void> {
     if (isStreaming.value) stop()
     activeId.value = id
+    activeClarificationId.value = null
     const [values, constraints] = await Promise.all([api.listMessages(id), api.getConstraints(id)])
     onlyAvailable.value = constraints.only_available
     savedOnlyAvailable.value = constraints.only_available
+    activeClarificationId.value = constraints.learning_need?.pending_form?.id ?? null
     messages.value = values.map((value) => ({
       ...value, analysis: value.structured_payload?.analysis,
       failed: value.structured_payload?.analysis?.status === 'error',
@@ -74,12 +81,13 @@ export const useConversationStore = defineStore('conversation', () => {
     conversations.value = conversations.value.filter((item) => item.id !== id)
     if (activeId.value === id) {
       activeId.value = null
+      activeClarificationId.value = null
       messages.value = []
       if (conversations.value.length) await selectConversation(conversations.value[0].id)
     }
   }
 
-  async function send(content: string): Promise<void> {
+  async function send(content: string, clarificationResponse?: ClarificationSubmission): Promise<void> {
     const cleanContent = content.trim()
     if (!cleanContent || isStreaming.value) return
     if (!activeId.value) {
@@ -91,7 +99,7 @@ export const useConversationStore = defineStore('conversation', () => {
     const timestamp = new Date().toISOString()
     messages.value.push({
       id: crypto.randomUUID(), role: 'user', content: cleanContent, message_type: 'text',
-      structured_payload: null, created_at: timestamp
+      structured_payload: null, created_at: timestamp, clarificationResponse
     })
     const assistant = reactive<WorkspaceMessage>({
       id: crypto.randomUUID(), role: 'assistant', content: '', message_type: 'recommendation',
@@ -102,10 +110,29 @@ export const useConversationStore = defineStore('conversation', () => {
       conversationId,
       {
         content: cleanContent,
+        ...(clarificationResponse ? { clarification_response: clarificationResponse } : {}),
         ...(onlyAvailable.value !== savedOnlyAvailable.value
           ? { only_available: onlyAvailable.value } : {})
       }, onEvent, signal
     ))
+  }
+
+  async function submitClarification(message: WorkspaceMessage, submission: ClarificationSubmission): Promise<void> {
+    const form = message.structured_payload?.clarification_form
+    if (!form || !isActiveClarification(message) || isStreaming.value || loading.value) return
+    const content = form.questions.map(item =>
+      `${item.label}：${submission.answers[item.id]?.trim() || '跳过'}`
+    )
+    if (submission.additional_notes.trim()) content.push(`其他补充：${submission.additional_notes.trim()}`)
+    if (submission.direct) content.push('请根据以上回答直接推荐。')
+    await send(content.join('\n'), submission)
+  }
+
+  function isActiveClarification(message: WorkspaceMessage): boolean {
+    if (!activeClarificationId.value) return false
+    return [...messages.value].reverse().find(item =>
+      item.structured_payload?.clarification_form?.id === activeClarificationId.value
+    )?.id === message.id
   }
 
   async function streamReply(
@@ -200,6 +227,12 @@ export const useConversationStore = defineStore('conversation', () => {
     } else if (event.event === 'constraints_updated') {
       onlyAvailable.value = Boolean(event.data.only_available)
       savedOnlyAvailable.value = onlyAvailable.value
+      const need = event.data.learning_need as ConversationConstraints['learning_need']
+      activeClarificationId.value = need?.pending_form?.id ?? null
+    } else if (event.event === 'clarification_form') {
+      const form = event.data as unknown as ClarificationFormData
+      assistant.structured_payload = { ...assistant.structured_payload, clarification_form: form }
+      activeClarificationId.value = form.id
     } else if (event.event === 'message_start' && typeof event.data.status === 'string') {
       streamStatus.value = event.data.status as StreamStatus
     } else if (event.event === 'text_delta') {
@@ -250,7 +283,7 @@ export const useConversationStore = defineStore('conversation', () => {
     const lastUser = [...messages.value].reverse().find((message) => message.role === 'user')
     if (lastUser) {
       messages.value = messages.value.filter((message) => !message.failed)
-      await send(lastUser.content)
+      await send(lastUser.content, lastUser.clarificationResponse)
     }
   }
 
@@ -263,11 +296,13 @@ export const useConversationStore = defineStore('conversation', () => {
     errorMessage.value = ''
     onlyAvailable.value = false
     savedOnlyAvailable.value = false
+    activeClarificationId.value = null
   }
 
   return {
     conversations, activeId, activeConversation, messages, streamStatus, loading,
-    errorMessage, onlyAvailable, isStreaming, loadConversations, newConversation,
-    selectConversation, removeConversation, send, stop, retry, retryStage, canOperate, clear
+    errorMessage, onlyAvailable, activeClarificationId, isStreaming, loadConversations, newConversation,
+    selectConversation, removeConversation, send, submitClarification, isActiveClarification,
+    stop, retry, retryStage, canOperate, clear
   }
 })

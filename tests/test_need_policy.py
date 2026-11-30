@@ -19,12 +19,24 @@ def test_dynamic_high_impact_question(values, expected):
 @pytest.mark.parametrize("values", [
     {"topic": "Python", "foundation": "会编程", "learning_goal": "Excel 数据处理"},
     {"topic": "科幻小说", "scenario": "interest"},
-    {"topic": "机器学习", "clarification_rounds": 2},
     {"topic": "Python", "asked_fields": ["learning_goal", "foundation", "content_preference",
                                           "language_preference"]},
 ])
 def test_recommend_without_filling_every_preference(values):
     assert NeedPolicyService().decide(LearningNeedState(**values)).action == "recommend"
+
+
+def test_round_count_does_not_override_model_decision():
+    from app.schemas.conversation import ClarificationQuestion
+
+    state = LearningNeedState(topic="机器学习", clarification_rounds=5)
+    decision = NeedPolicyService().decide(
+        state, next_action="ask",
+        questions=[ClarificationQuestion(id="project_task", label="项目要解决什么问题？")],
+    )
+    assert decision.action == "ask"
+    assert decision.questions[0].id == "project_task"
+    assert NeedPolicyService().decide(state, next_action="recommend").action == "recommend"
 
 
 @pytest.mark.parametrize("status", ["unknown", "skipped", "not_applicable"])

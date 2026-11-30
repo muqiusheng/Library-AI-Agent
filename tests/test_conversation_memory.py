@@ -332,26 +332,27 @@ async def test_model_resolution_reaches_search_with_inherited_topic(memory_sessi
 
 @pytest.mark.asyncio
 async def test_clarification_reply_resumes_pending_task(memory_session, monkeypatch):
+    from app.schemas.conversation import ClarificationQuestion
+
+    extraction = AsyncMock(side_effect=[
+        NeedExtraction(topic="Agent", next_action="ask", questions=[
+            ClarificationQuestion(id="learning_goal", label="你想了解哪个方向的 Agent？"),
+        ]),
+        NeedExtraction(topic="人工智能 Agent", learning_goal="开发人工智能 Agent",
+                       next_action="recommend"),
+    ])
+    monkeypatch.setattr(
+        "app.services.need_clarification_service.NeedClarificationService._extract", extraction,
+    )
     events = await send(memory_session, "Agent")
     assert not any(event == "recommendation_ready" for event, _ in events)
-    provider = SimpleNamespace(
-        available=True,
-        structured=AsyncMock(
-            return_value=TurnResolution(
-                action="recommend",
-                topic="人工智能 Agent",
-                standalone_query="人工智能 Agent 开发图书",
-            )
-        ),
-    )
-    monkeypatch.setattr(
-        "app.services.conversation_turn_service.DeepSeekProvider",
-        lambda: provider,
-    )
-    await send(memory_session, "人工智能方向，想找书")
-    prompt = provider.structured.call_args.args[0][0]["content"]
-    assert '"pending_question": "Agent"' in prompt
     session, user, conversation = memory_session
+    task = ConversationContextService(session).build(conversation, user).task
+    assert "哪个方向" in task.pending_question
+    assert "人工智能 Agent" in recommendation(
+        await send(memory_session, "人工智能方向，想找开发参考书")
+    )["query"]
+    assert extraction.await_count == 2
     assert not ConversationContextService(session).build(conversation, user).task.pending_question
 
 

@@ -2,10 +2,12 @@ import json
 import re
 from dataclasses import dataclass
 from typing import Literal
+from uuid import uuid4
 
 from pydantic import BaseModel, Field, model_validator
 from sqlalchemy.orm import Session
 
+from app.core.errors import AppError
 from app.db.models import Conversation, User
 from app.integrations.llm.deepseek import (
     DeepSeekError,
@@ -17,7 +19,11 @@ from app.repositories.conversation_repository import (
 from app.schemas.conversation import (
     NEED_FIELDS,
     PREFERENCE_FIELDS,
+    ClarificationForm,
+    ClarificationQuestion,
+    ClarificationSubmission,
     LearningNeedState,
+    NeedAnswer,
     NeedField,
     NeedScenario,
     NeedStatus,
@@ -26,10 +32,14 @@ from app.services.conversation_constraint_service import (
     ConversationConstraintService,
 )
 from app.services.conversation_turn_service import ConversationTurnService
-from app.services.need_policy_service import NeedPolicyService
+from app.services.need_policy_service import GENERIC_TOPICS, NeedPolicyService
 
 
 class NeedExtraction(BaseModel):
+    next_action: Literal["ask", "recommend"] | None = None
+    questions: list[ClarificationQuestion] = Field(default_factory=list, max_length=3)
+    decision_reason: str = Field(default="", max_length=500)
+    answer_updates: dict[str, str] = Field(default_factory=dict)
     preferred_terms: list[str] | None = Field(default=None, max_length=12)
     scenario: NeedScenario | None = None
     field_status: dict[NeedField, NeedStatus] = Field(default_factory=dict)
@@ -81,6 +91,7 @@ class ClarificationResult:
     guidance: str | None = None
     requested_count: int | None = None
     pending_question: str = ""
+    form: ClarificationForm | None = None
 
 
 QUESTIONS: dict[str, str] = {
@@ -92,6 +103,15 @@ QUESTIONS: dict[str, str] = {
     "language_preference": (
         "你希望包含 Python 示例，还是偏向不依赖 Python 的内容？也可以回答“不限”。"
     ),
+}
+
+EXAMPLES: dict[str, str] = {
+    "topic": "例如：机器学习、历史、科幻小说",
+    "learning_goal": "例如：准备课程考试、完成毕业设计，或兴趣阅读",
+    "foundation": "例如：会 Python，学过高等数学；也可以填写零基础",
+    "basics_preference": "例如：先补基础，或直接从案例开始",
+    "content_preference": "例如：理论原理、项目实践，或两者兼顾",
+    "language_preference": "例如：包含 Python 示例、不依赖 Python，或不限",
 }
 
 DIRECT_REQUESTS = {
@@ -130,7 +150,36 @@ class NeedClarificationService:
     ) -> bool:
         state = self.constraints.get(conversation).learning_need
 
-        return bool(state.pending_fields)
+        return bool(state.pending_fields or state.pending_form)
+
+    def submission_text(
+        self,
+        conversation: Conversation,
+        submission: ClarificationSubmission,
+    ) -> str:
+        form = self.constraints.get(conversation).learning_need.pending_form
+        if form is None or form.id != submission.form_id:
+            raise AppError(
+                code="CLARIFICATION_EXPIRED",
+                message="这份问题已失效，请使用最新的问题。",
+                status_code=409,
+            )
+        ids = {item.id for item in form.questions}
+        if set(submission.answers) - ids:
+            raise AppError(
+                code="INVALID_CLARIFICATION",
+                message="回答包含不属于当前表单的字段。",
+                status_code=422,
+            )
+        lines = [
+            f"{item.label}：{submission.answers.get(item.id, '').strip() or '跳过'}"
+            for item in form.questions
+        ]
+        if submission.additional_notes.strip():
+            lines.append("其他补充：" + submission.additional_notes.strip())
+        if submission.direct:
+            lines.append("请根据以上回答直接推荐。")
+        return "\n".join(lines)
 
     async def process(
         self,
@@ -139,12 +188,18 @@ class NeedClarificationService:
         text: str,
         *,
         refine: bool = False,
+        submission: ClarificationSubmission | None = None,
     ) -> ClarificationResult:
         state = self.constraints.get(conversation).learning_need
+        before = self._progress_signature(state)
+        was_waiting = bool(state.pending_form or state.pending_fields)
+        if submission is not None:
+            self.submission_text(conversation, submission)
+            self._apply_submission(state, submission)
 
         normalized = text.strip().rstrip("。！!？? ")
 
-        direct = normalized in DIRECT_REQUESTS
+        direct = normalized in DIRECT_REQUESTS or bool(submission and submission.direct)
         if normalized in CANCEL_REQUESTS:
             self.constraints.save_learning_need(
                 conversation,
@@ -158,12 +213,29 @@ class NeedClarificationService:
             )
 
         # Explicit controls work even when the model is temporarily unavailable.
-        if direct:
+        if (
+            direct
+            and submission
+            and (
+                any(value.strip() for value in submission.answers.values())
+                or submission.additional_notes.strip()
+            )
+        ):
+            extracted = await self._extract(conversation, user, state, text)
+            extracted = extracted or NeedExtraction(action="recommend")
+        elif direct:
             extracted = NeedExtraction(action="recommend")
         else:
             extracted = self._control_update(state, normalized)
             if extracted is None:
                 extracted = await self._extract(conversation, user, state, text)
+
+        if extracted is None and not state.topic and not was_waiting:
+            # A failed model call still leaves a usable direction form for a new task.
+            extracted = NeedExtraction(topic=ConversationTurnService.explicit_topic(text))
+        elif extracted is None and submission is not None:
+            # Submitted answers are authoritative even if their model interpretation failed.
+            extracted = NeedExtraction()
 
         if extracted is not None:
             direct = direct or (extracted.action == "recommend")
@@ -188,15 +260,19 @@ class NeedClarificationService:
         if extracted is None:
             # 不拼接历史消息，避免混入旧主题。
             # 不清除 pending_fields，也不保存不确定的新状态。
+            error_text = (
+                "暂时无法准确理解本次需求，本轮尚未执行图书推荐。"
+                "请稍后重新发送本次完整的选书需求，包含学习主题和希望补充的条件。"
+            )
             return ClarificationResult(
-                question=(
-                    "暂时无法准确理解本次需求，"
-                    "本轮尚未执行图书推荐。"
-                    "请稍后重新发送本次完整的选书需求，"
-                    "包含学习主题和希望补充的条件。"
-                ),
+                question=error_text,
                 query=self._build_query(state),
                 action="error",
+                form=(
+                    state.pending_form.model_copy(update={"intro": error_text})
+                    if state.pending_form
+                    else None
+                ),
             )
 
         guidance = (extracted.guidance or "").strip()
@@ -206,6 +282,20 @@ class NeedClarificationService:
                 for name in state.pending_fields
                 if state.field_status.get(name, "unset") == "unset"
             ]
+            if state.pending_form:
+                remaining = [
+                    item
+                    for item in state.pending_form.questions
+                    if item.id not in state.answers
+                    and state.field_status.get(item.id, "unset") == "unset"
+                ]
+                state.pending_form = (
+                    state.pending_form.model_copy(
+                        update={"questions": remaining, "intro": guidance},
+                    )
+                    if remaining
+                    else None
+                )
             self.constraints.save_learning_need(conversation, state)
             return ClarificationResult(
                 question=guidance,
@@ -213,28 +303,69 @@ class NeedClarificationService:
                 action="reply",
                 new_topic=extracted.new_topic,
                 pending_question=(
-                    self._question(state, state.pending_fields) if state.pending_fields else ""
+                    "\n".join(item.label for item in state.pending_form.questions)
+                    if state.pending_form
+                    else self._question(state, state.pending_fields)
+                    if state.pending_fields
+                    else ""
                 ),
+                form=state.pending_form,
             )
 
+        if extracted.new_topic:
+            state.stalled_rounds = 0
+        elif was_waiting:
+            state.stalled_rounds = (
+                state.stalled_rounds + 1 if before == self._progress_signature(state) else 0
+            )
         decision = self.policy.decide(
             state,
             direct=direct,
             refine=refine and not extracted.new_topic,
+            next_action=extracted.next_action,
+            questions=extracted.questions,
+        )
+        state.decision_reason = (
+            extracted.decision_reason or decision.reason
+            if decision.reason in {"model_selected_questions", "model_has_actionable_need"}
+            else decision.reason
         )
         question = None
         if decision.action == "ask":
             selected = decision.question_fields
+            questions = decision.questions or [
+                ClarificationQuestion(
+                    id=name,
+                    label=self._question(state, [name]).split("\n\n")[0],
+                    placeholder=EXAMPLES[name],
+                )
+                for name in selected
+            ]
+            selected = [item.id for item in questions if item.id in NEED_FIELDS]
             state.pending_fields = selected
             state.asked_fields = list(dict.fromkeys([*state.asked_fields, *selected]))
+            state.question_history.extend(
+                item
+                for item in questions
+                if item.id not in {previous.id for previous in state.question_history}
+            )
             # Identifying a topic is required to search, not an optional preference round.
             if "topic" not in selected:
                 state.clarification_rounds += 1
-            question = self._question(state, selected)
+            question = "\n\n".join(item.label for item in questions)
             if guidance:
                 question = f"{guidance}\n\n{question}"
+            state.pending_form = ClarificationForm(
+                id=uuid4(),
+                intro=guidance or "补充你愿意分享的信息，帮你找到更合适的书。",
+                questions=questions,
+                can_recommend=bool(
+                    state.topic and state.topic.strip().strip("。！？?! ") not in GENERIC_TOPICS
+                ),
+            )
         else:
             state.pending_fields = []
+            state.pending_form = None
 
         self.constraints.save_learning_need(
             conversation,
@@ -248,10 +379,74 @@ class NeedClarificationService:
             new_topic=extracted.new_topic,
             guidance=guidance or None,
             requested_count=extracted.requested_count,
+            form=state.pending_form,
         )
 
     @staticmethod
+    def _progress_signature(state: LearningNeedState) -> tuple:
+        return (
+            *(getattr(state, name) for name in NEED_FIELDS),
+            tuple(state.preferred_terms),
+            tuple(
+                sorted(
+                    (key, value.value)
+                    for key, value in state.answers.items()
+                    if value.status == "confirmed" and value.value
+                )
+            ),
+        )
+
+    @staticmethod
+    def _apply_submission(state: LearningNeedState, submission: ClarificationSubmission) -> None:
+        assert state.pending_form is not None
+        for item in state.pending_form.questions:
+            value = submission.answers.get(item.id, "").strip()
+            status = "confirmed"
+            if not value or value in {"跳过", "不想回答", "先不回答"}:
+                status = "skipped"
+            elif value in {"不知道", "不清楚", "不确定"}:
+                status = "unknown"
+            state.answers[item.id] = NeedAnswer(
+                label=item.label,
+                value=value if status == "confirmed" else "",
+                status=status,
+            )
+            if item.id in NEED_FIELDS:
+                if status != "confirmed":
+                    state.field_status[item.id] = status
+                    setattr(state, item.id, None)
+                elif item.id in {"topic", "foundation", "learning_goal"}:
+                    setattr(state, item.id, value)
+                    state.field_status[item.id] = "confirmed"
+        if submission.additional_notes.strip():
+            previous = state.answers.get("additional_notes")
+            state.answers["additional_notes"] = NeedAnswer(
+                label="其他补充",
+                value="\n".join(
+                    filter(
+                        None,
+                        [
+                            previous.value if previous else "",
+                            submission.additional_notes.strip(),
+                        ],
+                    )
+                ),
+            )
+
+    @staticmethod
     def _control_update(state: LearningNeedState, text: str) -> NeedExtraction | None:
+        if state.pending_form and text in {
+            "跳过",
+            "不想回答",
+            "先不回答",
+            "不知道",
+            "不清楚",
+            "不确定",
+        }:
+            status = "skipped" if text in {"跳过", "不想回答", "先不回答"} else "unknown"
+            for item in state.pending_form.questions:
+                state.answers[item.id] = NeedAnswer(label=item.label, status=status)
+            return NeedExtraction(field_status={name: status for name in state.pending_fields})
         if not state.pending_fields:
             return None
         if text in {"跳过", "不想回答", "先不回答"}:
@@ -266,6 +461,21 @@ class NeedClarificationService:
 
     @staticmethod
     def _merge(state: LearningNeedState, extracted: NeedExtraction) -> LearningNeedState:
+        labels = {item.id: item.label for item in state.question_history}
+        for key, value in extracted.answer_updates.items():
+            if key in labels and value.strip():
+                status = (
+                    "skipped"
+                    if value.strip() == "跳过"
+                    else "unknown"
+                    if value.strip() in {"不知道", "不清楚", "不确定"}
+                    else "confirmed"
+                )
+                state.answers[key] = NeedAnswer(
+                    label=labels[key],
+                    value=value.strip() if status == "confirmed" else "",
+                    status=status,
+                )
         if extracted.orientation_required is not None:
             state.orientation_required = extracted.orientation_required
         if extracted.preferred_terms is not None:
@@ -343,8 +553,10 @@ class NeedClarificationService:
                     ],
                 )
             topic = ConversationTurnService.explicit_topic(text)
-            if not topic or state.pending_fields:
+            if state.pending_fields or state.pending_form:
                 return None
+            if not topic:
+                return NeedExtraction()
             goals = re.findall(r"项目|考试|考研|练习|实践|原理|理论|案例", text)
             preferred = re.findall(r"最好(?:用|包含)?\s*([A-Za-z][\w+#.-]*)", text)
             return NeedExtraction(
@@ -379,7 +591,7 @@ class NeedClarificationService:
         }
 
         system_prompt = (
-            "你负责提取图书推荐需求，"
+            "你负责提取图书推荐需求，并动态决定是否需要澄清以及具体问什么，"
             "同时处理选书澄清期间的学习咨询，不编造书目或馆藏。"
             "scenario 按用途选择 learning=学习入门、exam=课程考试、research=项目论文、"
             "interest=兴趣阅读、general=尚不明确；本轮未提供场景信息时返回 null。"
@@ -462,6 +674,28 @@ class NeedClarificationService:
             "本轮没有涉及目标时返回 null，由程序保留原值。"
             "切换主题时只提取新主题的目标，不沿用旧主题的用途。"
             "不要凭空推测目标，也不要把本次任务当作长期兴趣。"
+            "\n动态决策：在同一次输出里填写 next_action、questions 和 decision_reason。"
+            "结合本轮新增信息和 current_state，判断是否已经能给出有针对性的书单。"
+            "信息足够时 next_action=recommend，questions=[]，不要为了填满字段而追问。"
+            "只有答案会明显改变书单时才 next_action=ask；没有固定问题顺序或总轮数限制。"
+            "questions 最多3项，通常1至2项，每项只问一个核心信息，使用自然中文填空题。"
+            "每项包含 id、label、placeholder，placeholder 给贴合当前需求的简短填写示例。"
+            "id 是稳定的英文下划线标识；属于已有字段时必须沿用 topic、learning_goal、"
+            "foundation、basics_preference、language_preference、content_preference。"
+            "其他有价值的问题可用 project_task、reading_obstacle、exam_scope 等新标识。"
+            "不重复询问 question_history 里已经问过的含义相同的问题，即使换一个id也不可以；"
+            "answers 和 field_status 中已确认、不知道、跳过或不限的内容都不要重问。"
+            "例如用户做毕设可先问项目解决什么问题；用户说理论懂但不会用可问实践卡在哪里；"
+            "用户已说明会Python、做销量预测、偏实践时可以直接推荐，不必再问基础和风格。"
+            "缺少选书方向时先澄清方向，不能将“推荐几本书”等泛泛描述当作有效主题。"
+            "用户明确停止追问、要求直接推荐时 next_action=recommend。"
+            "连续问答没有新增有效信息时使用现有信息推荐，用户主动咨询则继续用reply回答，"
+            "不把咨询当作一次无效作答。decision_reason 简短说明本次决策依据，供程序记录。"
+            "填空提交中的空白表示跳过；只记录用户实际填写的内容，不能把示例当成答案。"
+            "用户用聊天回答动态问题时，将已问问题对应的明确答案写入 answer_updates，"
+            "键为该问题id，值为本轮答案；不知道或跳过也可按原词返回。"
+            "answer_updates 不得包含未问过的问题，也不能凭空补全答案；"
+            "相关信息同时写入标准字段，项目任务和阅读障碍等也应反映在learning_goal。"
         )
 
         try:
@@ -527,5 +761,13 @@ class NeedClarificationService:
 
             if value in mapping:
                 lines.append(mapping[value])
+
+        for key, answer in state.answers.items():
+            if answer.status != "confirmed" or not answer.value:
+                continue
+            # Standard fields already represented above need not be repeated.
+            if key in NEED_FIELDS and getattr(state, key):
+                continue
+            lines.append(f"{answer.label}：{answer.value}")
 
         return "\n".join(lines)

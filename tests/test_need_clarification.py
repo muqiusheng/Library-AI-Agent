@@ -138,7 +138,7 @@ async def test_any_only_applies_to_current_preference(memory_session, monkeypatc
     ))
     extract = extraction_sequence(monkeypatch)
     events = await send(memory_session, "都可以")
-    assert recommendation(events)
+    assert "Python 示例" in answer(events)
     state = need(memory_session)
     assert state.content_preference == "any"
     assert state.foundation is None

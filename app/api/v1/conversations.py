@@ -195,9 +195,14 @@ async def stream_message(
     )
 
     service = ConversationService(session)
+    clarifier = NeedClarificationService(session)
+    message_content = (
+        clarifier.submission_text(conversation, payload.clarification_response)
+        if payload.clarification_response else payload.content
+    )
     user_message = service.add_user_message(
         conversation,
-        payload.content,
+        message_content,
     )
     request_id = request.state.request_id
 
@@ -232,10 +237,9 @@ async def stream_message(
             constraints_service = ConversationConstraintService(
                 session
             )
-            clarifier = NeedClarificationService(session)
             profiles = ProfileMemoryService(session)
 
-            text = payload.content
+            text = message_content
             confirmation = text.strip(" 。！!\n")
             pending = context.task.pending_profile_updates
             previous = (
@@ -459,6 +463,8 @@ async def stream_message(
                 )
 
             turns.apply(context, resolution, text)
+            if resolution.action == "clarify" and resolution.clarify_need:
+                resolution.action = "recommend"
             contexts.save(
                 conversation,
                 context,
@@ -626,7 +632,8 @@ async def stream_message(
                     conversation=conversation,
                     user=current_user,
                     text=text,
-                    refine=next_action.action == "refine",
+                    refine=next_action.action == "refine" and not resolution.need_changed,
+                    submission=payload.clarification_response,
                 )
 
                 # process() 会保存状态，重新读取防止
@@ -664,6 +671,8 @@ async def stream_message(
                         "text_delta",
                         {"content": result.question},
                     )
+                    if result.form:
+                        yield _event("clarification_form", result.form.model_dump(mode="json"))
 
                     analysis = progress.finish()
                     assistant_message = (
@@ -671,6 +680,9 @@ async def stream_message(
                             conversation,
                             result.question,
                             analysis=analysis,
+                            clarification_form=(
+                                result.form.model_dump(mode="json") if result.form else None
+                            ),
                         )
                     )
 

@@ -24,7 +24,7 @@ class ConversationContext:
         return json.dumps(
             {
                 "task": self.task.model_dump(mode="json"),
-                "constraints": self.constraints.model_dump(),
+                "constraints": self.constraints.model_dump(mode="json"),
                 "profile": self.profile,
                 "books": [item.model_dump(mode="json") for item in self.recommendation.items]
                 if self.recommendation
@@ -76,7 +76,7 @@ class ConversationContextService:
         self, conversation: Conversation, context: ConversationContext, *, commit: bool = True
     ) -> None:
         values = dict(conversation.constraints.constraints_json) if conversation.constraints else {}
-        values.update(context.constraints.model_dump())
+        values.update(context.constraints.model_dump(mode="json"))
         values["_task"] = context.task.model_dump(mode="json")
         if conversation.constraints is None:
             conversation.constraints = ConversationConstraint(constraints_json=values)

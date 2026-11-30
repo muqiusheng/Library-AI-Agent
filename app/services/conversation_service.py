@@ -80,14 +80,18 @@ class ConversationService:
         return message
 
     def add_assistant_message(
-        self, conversation: Conversation, content: str, *, analysis: dict | None = None
+        self, conversation: Conversation, content: str, *, analysis: dict | None = None,
+        clarification_form: dict | None = None,
     ) -> Message:
         message = Message(
             conversation_id=conversation.id,
             role=MessageRole.ASSISTANT,
             content=content,
             message_type=MessageType.TEXT,
-            structured_payload={"analysis": analysis} if analysis else None,
+            structured_payload={
+                **({"analysis": analysis} if analysis else {}),
+                **({"clarification_form": clarification_form} if clarification_form else {}),
+            } or None,
             created_at=self._message_time(conversation),
         )
         self.session.add(message)

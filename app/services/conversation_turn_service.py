@@ -18,6 +18,8 @@ _PROMPT = """你负责解析图书馆连续对话，只返回符合结构的结�
 action: recommend=首次或新主题荐书；refine=调整、换书、补充条件；
 explain=解释已推荐图书；availability=查询指定图书可借状态；chat=普通知识问答；
 clarify=缺少任务主题或指代不明确，需要澄清。
+选书需求缺少主题或关键信息时 clarify_need=true，由需求澄清模块生成填空表单；
+仅书目指代、序号不明确时 clarify_need=false，保留普通澄清。
 结合当前任务、历史和本轮输入，补全 standalone_query，保留原主题及用户仍有效的要求。
 “简单一点、换一批、不要第一本”等属于 refine，不能因省略书名而转为闲聊。
 只有确实切换主题才设 new_topic；“其他要求不变”设 keep_constraints。
@@ -41,6 +43,7 @@ class ConversationTurnService:
             return TurnResolution(
                 action="clarify", new_topic=True,
                 clarification=_STARTER_QUESTIONS[text.strip()],
+                clarify_need=True,
             )
         result = self.fallback(context, text)
         if self.provider.available:
@@ -124,6 +127,7 @@ class ConversationTurnService:
         if result.action == "refine" and not (context.task.request or result.topic):
             result.action = "clarify"
             result.clarification = "你想调整哪个主题的图书推荐？"
+            result.clarify_need = True
         if result.action == "refine" and not result.new_topic and context.task.topic:
             result.topic = context.task.topic
         return result
@@ -162,6 +166,7 @@ class ConversationTurnService:
         if text.strip() in _STARTER_QUESTIONS:
             return TurnResolution(
                 action="clarify", new_topic=True, clarification=_STARTER_QUESTIONS[text.strip()],
+                clarify_need=True,
             )
         action = "chat"
         rank = ConversationTurnService.rank(text)
@@ -262,6 +267,7 @@ class ConversationTurnService:
             keep_constraints="其他要求不变" in text,
             standalone_query=request,
             clarification="你希望了解这个概念，还是查找相关馆藏图书？",
+            clarify_need=action == "clarify",
         )
 
     @staticmethod
