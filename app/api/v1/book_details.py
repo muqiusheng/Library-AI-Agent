@@ -1,7 +1,7 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Query, Request
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_current_user
@@ -9,10 +9,29 @@ from app.core.errors import AppError
 from app.db.models import User
 from app.db.session import get_db
 from app.integrations.library.local import LocalLibraryAdapter
+from app.schemas.catalog import CatalogSearchField, CatalogSearchResult
 from app.schemas.common import ApiResponse, success_response
+from app.services.catalog_service import CatalogService
 from app.services.reading_interest_service import ReadingInterestService
 
 router = APIRouter(prefix="/api/v1/books", tags=["books"])
+
+
+@router.get("", response_model=ApiResponse[CatalogSearchResult])
+def search_books(
+    request: Request,
+    user: Annotated[User, Depends(get_current_user)],
+    session: Annotated[Session, Depends(get_db)],
+    q: Annotated[str, Query(min_length=1, max_length=200)],
+    field: CatalogSearchField = "all",
+    only_available: bool = False,
+    page: Annotated[int, Query(ge=1)] = 1,
+    page_size: Annotated[int, Query(ge=1, le=50)] = 20,
+) -> dict:
+    result = CatalogService(session).search(
+        q, field=field, only_available=only_available, page=page, page_size=page_size
+    )
+    return success_response(request.state.request_id, result)
 
 
 @router.get("/{book_id}", response_model=ApiResponse[dict])
