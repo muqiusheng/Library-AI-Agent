@@ -7,7 +7,7 @@
       </div>
       <span class="rounded-md bg-amber/15 px-3 py-2 text-xs font-medium text-slate-700">本地记录 · 学校系统未接入</span>
     </div>
-    <p class="text-sm leading-6 text-slate-500">此处操作仅更新本地记录。实际借还、续借仍须在学校图书馆办理；学校读者编号登记后需另行验证。</p>
+    <p class="text-sm leading-6 text-slate-500">此处操作仅更新本地记录。每条借阅记录可续借一次，延长 30 天；实际借还及学校系统中的续借仍须按图书馆流程办理。</p>
     <p v-if="message" role="status" class="rounded-lg bg-emerald-50 p-4 text-sm text-emerald-700">{{ message }}</p>
     <p v-if="errorMessage" role="alert" class="rounded-lg bg-red-50 p-4 text-sm text-red-700">{{ errorMessage }}</p>
 
@@ -78,13 +78,14 @@
             <td class="whitespace-nowrap tabular-nums">{{ loan.borrowed_on }}</td>
             <td class="whitespace-nowrap tabular-nums">{{ loan.due_on }}<p class="mt-1 text-xs text-slate-500">续借 {{ loan.renewal_count }} 次</p></td>
             <td class="whitespace-nowrap"><span :class="loanStatus(loan, today, 7).tone === 'overdue' ? 'text-red-700' : 'text-slate-600'">{{ loanStatus(loan, today, 7).label }}</span><p v-if="loan.returned_on" class="mt-1 text-xs tabular-nums text-slate-500">{{ loan.returned_on }}</p></td>
-            <td><div v-if="!loan.returned_on" class="flex gap-3 whitespace-nowrap"><button class="action" :disabled="busy" @click="startAction(loan, 'return')">登记归还</button><button class="action" :disabled="busy" @click="startAction(loan, 'renew')">登记续借</button></div><span v-else class="text-xs text-slate-500">已完成</span></td>
+            <td><div v-if="!loan.returned_on" class="flex gap-3 whitespace-nowrap"><button class="action" :disabled="busy" @click="startAction(loan, 'return')">登记归还</button><button class="action" :disabled="busy || loan.renewal_count >= 1" @click="startAction(loan, 'renew')">{{ loan.renewal_count >= 1 ? '已续借' : '续借 30 天' }}</button></div><span v-else class="text-xs text-slate-500">已完成</span></td>
           </tr></tbody>
         </table>
       </div>
       <form v-if="actionLoan" class="space-y-3 border-t border-slate-100 bg-slate-50 p-5" @submit.prevent="submitAction">
         <p class="text-sm font-medium text-slate-800">{{ actionKind === 'return' ? '登记归还' : '登记续借' }}：{{ actionLoan.title }} · {{ actionLoan.student_no }}</p>
-        <div class="flex flex-wrap items-end gap-3"><label class="form-label">{{ actionKind === 'return' ? '实际归还日期' : '新的应还日期' }}<input ref="actionDateInput" v-model="actionDate" class="field mt-2" type="date" required :min="actionKind === 'return' ? actionLoan.borrowed_on : nextRenewalDate" :max="actionKind === 'return' ? today : undefined" /></label><button class="primary" :disabled="busy">保存登记</button><button type="button" class="secondary" :disabled="busy" @click="actionLoan = null">取消</button></div>
+        <p v-if="actionKind === 'renew'" class="text-sm leading-6 text-slate-500">未逾期从原应还日延长 30 天；已逾期从今天延长 30 天。</p>
+        <div class="flex flex-wrap items-end gap-3"><label class="form-label">{{ actionKind === 'return' ? '实际归还日期' : '新的应还日期' }}<input ref="actionDateInput" v-model="actionDate" class="field mt-2" type="date" required :readonly="actionKind === 'renew'" :min="actionKind === 'return' ? actionLoan.borrowed_on : undefined" :max="actionKind === 'return' ? today : undefined" /></label><button class="primary" :disabled="busy">保存登记</button><button type="button" class="secondary" :disabled="busy" @click="actionLoan = null">取消</button></div>
       </form>
       <nav class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-5 py-4 text-xs text-slate-500" aria-label="管理端借阅分页"><p class="tabular-nums">共 {{ loans.total }} 条 · 第 {{ page }} / {{ totalPages }} 页</p><div class="flex gap-2"><button class="secondary" :disabled="page <= 1 || loading || busy" @click="changePage(-1)">上一页</button><button class="secondary" :disabled="page >= totalPages || loading || busy" @click="changePage(1)">下一页</button></div></nav>
     </article>
@@ -95,7 +96,7 @@
 import { computed, nextTick, onMounted, reactive, ref } from 'vue'
 import { createLoan, findBorrowingReaders, getBorrowingStats, listLoans, recordRenewal, recordReturn, saveReaderBinding, type BorrowingReader, type BorrowingStats, type LoansPage, type ManagedLoan } from '@/api/adminBorrowing'
 import { getApiErrorMessage } from '@/utils/apiError'
-import { loanStatus } from '@/utils/borrowing'
+import { loanStatus, renewalDueDate } from '@/utils/borrowing'
 
 const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
 const query = ref(''), state = ref('all'), page = ref(1)
@@ -110,12 +111,6 @@ const form = reactive({ title: '', barcode: '', author: '', collection_location:
 const actionLoan = ref<ManagedLoan | null>(null), actionKind = ref<'return' | 'renew'>('return'), actionDate = ref('')
 const actionDateInput = ref<HTMLInputElement | null>(null)
 const totalPages = computed(() => Math.max(1, Math.ceil(loans.value.total / loans.value.page_size)))
-const nextRenewalDate = computed(() => {
-  if (!actionLoan.value) return today
-  const date = new Date(`${actionLoan.value.due_on}T00:00:00Z`)
-  date.setUTCDate(date.getUTCDate() + 1)
-  return [today, date.toISOString().slice(0, 10)].sort()[1]
-})
 const metrics = computed(() => [
   { label: '期间借出次数', value: stats.value?.borrowed_count ?? 0 },
   { label: '期间借阅人数', value: stats.value?.borrower_count ?? 0 },
@@ -163,7 +158,7 @@ async function submitLoan() {
   finally { busy.value = false }
 }
 async function startAction(loan: ManagedLoan, kind: 'return' | 'renew') {
-  actionLoan.value = loan; actionKind.value = kind; actionDate.value = kind === 'return' ? today : ''
+  actionLoan.value = loan; actionKind.value = kind; actionDate.value = kind === 'return' ? today : renewalDueDate(loan.due_on, today)
   message.value = ''; errorMessage.value = ''; await nextTick(); actionDateInput.value?.focus()
 }
 async function submitAction() {

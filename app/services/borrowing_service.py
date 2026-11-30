@@ -1,7 +1,7 @@
 from datetime import date, datetime, timedelta, timezone
 from uuid import UUID, uuid4
 
-from sqlalchemy import case, func, or_, select
+from sqlalchemy import case, func, or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -112,6 +112,25 @@ class BorrowingService:
         return ReaderBindingRead(
             reader_id=value.reader_id,
             status="verified" if value.verified_at else "pending_verification",
+        )
+
+    def renew_for_user(self, user_id: UUID, loan_id: UUID) -> BorrowResult:
+        row = self.session.scalar(
+            select(LibraryLoan)
+            .where(
+                LibraryLoan.id == loan_id,
+                LibraryLoan.user_id == user_id,
+                LibraryLoan.source == "local",
+            )
+            .with_for_update()
+        )
+        if row is None:
+            raise AppError(status_code=404, code="LOAN_NOT_FOUND", message="本地借阅记录不存在")
+        self.apply_renewal(row, max(row.due_on, library_today()) + timedelta(days=30))
+        return BorrowResult(
+            record=self.record(row),
+            data_source="local",
+            message=f"《{row.title}》续借成功，应还日期已延长至 {row.due_on}。本次续借机会已使用。",
         )
 
     def overview(self, user_id: UUID) -> BorrowingOverview:
@@ -306,16 +325,41 @@ class BorrowingService:
             )
         if due_on == row.due_on:
             return self.managed(row)  # A retry must not count a second renewal.
-        if due_on < row.due_on or due_on < library_today():
+        if row.renewal_count >= 1:
+            raise AppError(
+                status_code=409, code="RENEWAL_LIMIT_REACHED", message="每条借阅记录只能续借一次"
+            )
+        if due_on != max(row.due_on, library_today()) + timedelta(days=30):
             raise AppError(
                 status_code=422,
                 code="INVALID_RENEWAL_DATE",
-                message="新应还日期须晚于原应还日期且不早于今天",
+                message="续借须延长 30 天；未逾期从原应还日计算，已逾期从今天计算",
             )
-        row.due_on = due_on
-        row.renewal_count += 1
-        self.session.commit()
+        self.apply_renewal(row, due_on)
         return self.managed(row)
+
+    def apply_renewal(self, row: LibraryLoan, due_on: date) -> None:
+        if row.returned_on:
+            raise AppError(
+                status_code=409, code="LOAN_ALREADY_RETURNED", message="已归还记录不能续借"
+            )
+        # The conditional update also enforces the limit for concurrent requests.
+        renewed_id = self.session.scalar(
+            update(LibraryLoan)
+            .where(
+                LibraryLoan.id == row.id,
+                LibraryLoan.source == "local",
+                LibraryLoan.returned_on.is_(None),
+                LibraryLoan.renewal_count == 0,
+            )
+            .values(due_on=due_on, renewal_count=LibraryLoan.renewal_count + 1)
+            .returning(LibraryLoan.id)
+        )
+        if renewed_id is None:
+            raise AppError(
+                status_code=409, code="RENEWAL_LIMIT_REACHED", message="每条借阅记录只能续借一次"
+            )
+        self.session.commit()
 
     def stats(self, from_date: date | None, to_date: date | None) -> BorrowingStats:
         if from_date and to_date and from_date > to_date:

@@ -5,6 +5,27 @@ export function remainingDays(dueOn: string, asOf: string): number {
   return Math.round((Date.parse(`${dueOn}T00:00:00Z`) - Date.parse(`${asOf}T00:00:00Z`)) / 86_400_000)
 }
 
+export function libraryDate(now = new Date()): string {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(now)
+  const value = (type: string) => parts.find(part => part.type === type)!.value
+  return `${value('year')}-${value('month')}-${value('day')}`
+}
+
+export function renewalDueDate(dueOn: string, asOf: string): string {
+  const date = new Date(`${dueOn > asOf ? dueOn : asOf}T00:00:00Z`)
+  date.setUTCDate(date.getUTCDate() + 30)
+  return date.toISOString().slice(0, 10)
+}
+
+export function reminderRecords(overview: {
+  records: BorrowingRecord[]; as_of: string; due_soon_days: number
+}): BorrowingRecord[] {
+  return selectBorrowingRecords(overview.records, 'current', overview.as_of, overview.due_soon_days)
+    .filter(record => remainingDays(record.due_on, overview.as_of) <= overview.due_soon_days)
+}
+
 export function loanStatus(record: BorrowingRecord, asOf: string, dueSoonDays: number) {
   if (record.returned_on) return { label: '已归还', tone: 'returned' as const }
   const days = remainingDays(record.due_on, asOf)

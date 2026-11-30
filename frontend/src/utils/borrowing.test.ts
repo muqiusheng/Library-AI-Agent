@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { BorrowingRecord } from '@/types/borrowing'
-import { loanStatus, remainingDays, selectBorrowingRecords } from './borrowing'
+import { libraryDate, loanStatus, remainingDays, reminderRecords, renewalDueDate, selectBorrowingRecords } from './borrowing'
 
 const asOf = '2026-11-29'
 function record(id: string, dueOn: string, extra: Partial<BorrowingRecord> = {}): BorrowingRecord {
@@ -17,6 +17,22 @@ const records = [
 ]
 
 describe('borrowing categories and calendar days', () => {
+  it('reminds about overdue loans, today and exactly seven days, including already renewed books', () => {
+    const loans = [...records, record('renewed', '2026-12-01', { renewal_count: 1 })]
+    expect(reminderRecords({ records: loans, as_of: asOf, due_soon_days: 7 }).map(r => r.id))
+      .toEqual(['overdue', 'today', 'renewed', 'boundary'])
+  })
+
+  it('extends the original due date before expiry and today after expiry, across years', () => {
+    expect(renewalDueDate('2026-12-07', '2026-11-30')).toBe('2027-01-06')
+    expect(renewalDueDate('2026-11-30', '2026-11-30')).toBe('2026-12-30')
+    expect(renewalDueDate('2026-10-01', '2026-11-30')).toBe('2026-12-30')
+  })
+
+  it('uses the Shanghai calendar day for the daily reminder even in another browser time zone', () => {
+    expect(libraryDate(new Date('2026-11-30T15:59:59Z'))).toBe('2026-11-30')
+    expect(libraryDate(new Date('2026-11-30T16:00:00Z'))).toBe('2026-12-01')
+  })
   it('includes today and the last reminder day, excluding overdue and returned books', () => {
     expect(selectBorrowingRecords(records, 'due', asOf, 7).map(r => r.id)).toEqual(['today', 'boundary'])
     expect(selectBorrowingRecords(records, 'current', asOf, 7).map(r => r.id)).toEqual(['overdue', 'today', 'boundary', 'later'])

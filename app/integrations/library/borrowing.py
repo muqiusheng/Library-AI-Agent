@@ -16,6 +16,8 @@ class BorrowingPort(Protocol):
 
     def borrow(self, user_id: UUID, holding_id: UUID) -> BorrowResult: ...
 
+    def renew(self, user_id: UUID, loan_id: UUID) -> BorrowResult: ...
+
 
 class UnconnectedBorrowingAdapter:
     """The local catalog has no reader circulation data; never fabricate loans."""
@@ -27,6 +29,9 @@ class UnconnectedBorrowingAdapter:
         )
 
     def borrow(self, user_id: UUID, holding_id: UUID) -> BorrowResult:
+        raise AppError(status_code=503, code="BORROWING_NOT_CONNECTED", message="借阅服务尚未接入")
+
+    def renew(self, user_id: UUID, loan_id: UUID) -> BorrowResult:
         raise AppError(status_code=503, code="BORROWING_NOT_CONNECTED", message="借阅服务尚未接入")
 
 
@@ -41,6 +46,9 @@ class LocalBorrowingAdapter:
 
     def borrow(self, user_id: UUID, holding_id: UUID) -> BorrowResult:
         return self.service.borrow_holding(user_id, holding_id)
+
+    def renew(self, user_id: UUID, loan_id: UUID) -> BorrowResult:
+        return self.service.renew_for_user(user_id, loan_id)
 
 
 def get_borrowing_adapter(session: Annotated[Session, Depends(get_db)]) -> BorrowingPort:

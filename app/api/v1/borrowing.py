@@ -1,4 +1,5 @@
 from typing import Annotated
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, Request
 
@@ -33,3 +34,15 @@ def borrow(
     return success_response(
         request.state.request_id, adapter.borrow(current_user.id, payload.holding_id)
     )
+
+
+@router.post("/{loan_id}/renew", response_model=ApiResponse[BorrowResult])
+def renew(
+    loan_id: UUID,
+    request: Request,
+    current_user: Annotated[User, Depends(get_current_user)],
+    adapter: Annotated[BorrowingPort, Depends(get_borrowing_adapter)],
+) -> dict:
+    if current_user.role != UserRole.STUDENT:
+        raise AppError(status_code=403, code="STUDENT_REQUIRED", message="请使用学生账号续借")
+    return success_response(request.state.request_id, adapter.renew(current_user.id, loan_id))

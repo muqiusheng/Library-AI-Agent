@@ -1,5 +1,15 @@
 # 借阅模块与学校系统接入
 
+## 到期提醒与一次续借
+
+- 尚未归还的图书在距离应还日 0～7 天（含首尾）时进入到期提醒；已逾期图书单独展示逾期天数。
+- 学生进入系统时检查借阅记录，有待处理图书则弹出“逾期提醒”。弹窗按北京时间、学生账号和当前浏览器每天展示一次，刷新或切换页面不重复弹出；借阅页面持续展示提醒。
+- 当前借阅、即将到期和提醒弹窗均提供“续借 30 天”。每条借阅记录可随时续借一次，不同图书独立计次，归还后重新借阅重新计次。
+- 未逾期（含应还当天）从原应还日延长 30 个自然日；已逾期从办理续借当天延长 30 个自然日。
+- 学生通过 `POST /api/v1/borrowing/{loan_id}/renew` 办理，无须提交日期或用户编号。后端校验登录身份、记录归属、归还状态和续借次数，并通过条件更新保证重复或并发请求不会再次延期。管理员登记续借遵循相同的次数和日期规则。
+- 本地续借只修改本地记录，不代表学校系统操作成功；学校数据须由后续学校适配器办理。
+- 当前不增加逾期罚金、停借或其他处罚。知识库借阅规则同步采用此口径。
+
 ## 当前基础版本
 
 无需学校接口即可使用本地借阅记录：
@@ -47,7 +57,8 @@
 | `GET /admin/borrowing/loans` | 管理员 | `query`、`state=all/current/overdue/returned`、`page`、`page_size` |
 | `POST /admin/borrowing/loans` | 管理员 | `user_id`、`title`、`barcode`、`borrowed_on`、`due_on`，可附作者和馆藏地 |
 | `POST /admin/borrowing/loans/{id}/return` | 管理员 | 登记 `returned_on` |
-| `POST /admin/borrowing/loans/{id}/renew` | 管理员 | 登记新的 `due_on`，累加续借次数 |
+| `POST /borrowing/{id}/renew` | 学生 | 为自己的未归还本地记录续借一次，后端计算新的应还日期 |
+| `POST /admin/borrowing/loans/{id}/renew` | 管理员 | 登记续借一次，`due_on` 须符合延长 30 天的规则 |
 | `GET /admin/borrowing/stats` | 管理员 | 可选 `from_date`、`to_date`，按借出日期包含两端 |
 
 `BorrowingOverview` 保留原字段并增加：

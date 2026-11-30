@@ -144,9 +144,10 @@ def test_renewal_updates_dates_without_inflating_borrow_count(borrowing_env):
     url = f"/api/v1/admin/borrowing/loans/{loan['id']}/renew"
     assert client.post(url, json={"due_on": "2026-11-27"}).status_code == 422
     for _ in range(2):
-        response = client.post(url, json={"due_on": "2026-12-15"})
+        response = client.post(url, json={"due_on": "2026-12-29"})
         assert response.status_code == 200
         assert response.json()["data"]["renewal_count"] == 1
+    assert client.post(url, json={"due_on": "2027-01-28"}).status_code == 409
     stats = client.get("/api/v1/admin/borrowing/stats").json()["data"]
     assert stats["borrowed_count"] == 1
     assert stats["overdue_count"] == 0

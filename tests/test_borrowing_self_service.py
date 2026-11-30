@@ -1,6 +1,6 @@
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from types import SimpleNamespace
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 from fastapi.testclient import TestClient
@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
 from app.api.dependencies import get_current_user
+from app.core.errors import AppError
 from app.db.models import (
     Book,
     DataVersion,
@@ -250,3 +251,128 @@ def test_unconnected_adapter_never_reports_success(student_env):
     response = client.post("/api/v1/borrowing", json={"holding_id": str(holding.id)})
     assert response.status_code == 503
     assert response.json()["success"] is False
+
+
+@pytest.mark.parametrize(
+    "due_on,expected",
+    [
+        (date(2026, 12, 21), "2027-01-20"),  # Renewal is available before the reminder window.
+        (date(2026, 12, 7), "2027-01-06"),
+        (date(2026, 11, 30), "2026-12-30"),
+        (date(2026, 11, 29), "2026-12-30"),
+        (date(2026, 10, 1), "2026-12-30"),  # A long-overdue loan still gets 30 future days.
+    ],
+)
+def test_student_renews_once_from_due_date_or_today(student_env, due_on, expected):
+    client, session, _, _, _, holding, _, _ = student_env
+    record = client.post("/api/v1/borrowing", json={"holding_id": str(holding.id)}).json()[
+        "data"
+    ]["record"]
+    stored = session.get(LibraryLoan, UUID(record["id"]))
+    stored.borrowed_on = date(2026, 9, 1)
+    stored.due_on = due_on
+    session.commit()
+    url = f"/api/v1/borrowing/{record['id']}/renew"
+    response = client.post(url)
+    assert response.status_code == 200, response.text
+    result = response.json()["data"]
+    assert result["record"]["due_on"] == expected
+    assert result["record"]["renewal_count"] == 1
+    assert result["data_source"] == "local"
+    assert expected in result["message"]
+    again = client.post(url)
+    assert again.status_code == 409
+    assert again.json()["error"]["code"] == "RENEWAL_LIMIT_REACHED"
+    session.expire_all()
+    assert session.get(LibraryLoan, stored.id).due_on.isoformat() == expected
+    assert session.scalar(select(func.count()).select_from(LibraryLoan)) == 1
+
+
+def test_each_loan_has_its_own_renewal_and_reborrowing_resets_it(student_env):
+    client, session, _, alice, _, holding, _, _ = student_env
+    first = client.post("/api/v1/borrowing", json={"holding_id": str(holding.id)}).json()[
+        "data"
+    ]["record"]
+    second = LibraryLoan(
+        user_id=alice.id, source="local", source_record_id=str(uuid4()),
+        title="另一册图书", barcode="SECOND-COPY", borrowed_on=date(2026, 11, 1),
+        due_on=date(2026, 12, 1),
+    )
+    session.add(second)
+    session.commit()
+    for loan_id in [first["id"], str(second.id)]:
+        assert client.post(f"/api/v1/borrowing/{loan_id}/renew").status_code == 200
+    old = session.get(LibraryLoan, UUID(first["id"]))
+    old.returned_on = date(2026, 11, 30)
+    session.commit()
+    assert client.post(f"/api/v1/borrowing/{first['id']}/renew").status_code == 409
+    new = client.post("/api/v1/borrowing", json={"holding_id": str(holding.id)}).json()[
+        "data"
+    ]["record"]
+    assert new["id"] != first["id"]
+    assert new["renewal_count"] == 0
+    assert client.post(f"/api/v1/borrowing/{new['id']}/renew").status_code == 200
+
+
+def test_renewal_is_scoped_to_reader_and_local_records(student_env):
+    client, session, app, alice, bob, holding, _, _ = student_env
+    record = client.post("/api/v1/borrowing", json={"holding_id": str(holding.id)}).json()[
+        "data"
+    ]["record"]
+    url = f"/api/v1/borrowing/{record['id']}/renew"
+    app.dependency_overrides[get_current_user] = lambda: bob
+    assert client.post(url).status_code == 404
+    app.dependency_overrides[get_current_user] = lambda: alice
+    stored = session.get(LibraryLoan, UUID(record["id"]))
+    stored.source = "school"
+    session.commit()
+    assert client.post(url).status_code == 404
+    assert stored.renewal_count == 0
+
+
+def test_renewal_requires_login_student_and_connected_adapter(student_env):
+    client, session, app, alice, _, holding, _, _ = student_env
+    record = client.post("/api/v1/borrowing", json={"holding_id": str(holding.id)}).json()[
+        "data"
+    ]["record"]
+    url = f"/api/v1/borrowing/{record['id']}/renew"
+    alice.role = UserRole.ADMIN
+    session.commit()
+    assert client.post(url).status_code == 403
+    alice.role = UserRole.STUDENT
+    session.commit()
+    app.dependency_overrides[get_borrowing_adapter] = UnconnectedBorrowingAdapter
+    assert client.post(url).status_code == 503
+    assert client.post(f"/api/v1/borrowing/{uuid4()}/renew").status_code == 503
+    assert TestClient(create_app()).post(url).status_code == 401
+
+
+def test_overdue_does_not_block_new_borrowing(student_env):
+    client, session, _, alice, _, holding, _, _ = student_env
+    session.add(LibraryLoan(
+        user_id=alice.id, source="local", source_record_id=str(uuid4()),
+        title="已逾期图书", barcode="OVERDUE-COPY", borrowed_on=date(2026, 11, 1),
+        due_on=date(2026, 11, 30) - timedelta(days=1),
+    ))
+    session.commit()
+    assert client.post("/api/v1/borrowing", json={"holding_id": str(holding.id)}).status_code == 201
+
+
+def test_stale_session_cannot_consume_a_second_renewal(student_env):
+    client, session, _, _, _, holding, _, _ = student_env
+    record = client.post("/api/v1/borrowing", json={"holding_id": str(holding.id)}).json()[
+        "data"
+    ]["record"]
+    with Session(session.get_bind(), expire_on_commit=False) as stale_session:
+        stale = stale_session.get(LibraryLoan, UUID(record["id"]))
+        assert stale.renewal_count == 0
+        assert client.post(f"/api/v1/borrowing/{record['id']}/renew").status_code == 200
+        with pytest.raises(AppError) as error:
+            borrowing_service.BorrowingService(stale_session).apply_renewal(
+                stale, stale.due_on + timedelta(days=30)
+            )
+        assert error.value.code == "RENEWAL_LIMIT_REACHED"
+    session.expire_all()
+    stored = session.get(LibraryLoan, UUID(record["id"]))
+    assert stored.renewal_count == 1
+    assert stored.due_on == date(2027, 1, 20)
