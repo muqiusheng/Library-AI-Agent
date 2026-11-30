@@ -34,7 +34,8 @@ data/
 uploads/
 
 # Local book metadata pilot artifacts
-/outputs/book-metadata-pilot-20261130/covers/
-/outputs/book-metadata-pilot-20261130/metadata.jsonl
-/outputs/book-metadata-pilot-20261130/results.csv
-/outputs/book-metadata-pilot-20261130/*.log
+/outputs/book-metadata-pilot-*/covers/
+/outputs/book-metadata-pilot-*/cache/
+/outputs/book-metadata-pilot-*/metadata.jsonl
+/outputs/book-metadata-pilot-*/results.csv
+/outputs/book-metadata-pilot-*/*.log

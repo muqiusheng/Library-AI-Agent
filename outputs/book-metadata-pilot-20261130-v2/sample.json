@@ -1,0 +1,1002 @@
+[
+  {
+    "row": 6234,
+    "catalog_id": "42875",
+    "title": "嵌入式系统技术与应用:基于国产龙芯SoC",
+    "publisher": "东南大学出版社",
+    "year": "2025.7",
+    "volume": "",
+    "isbn": "9787576617931",
+    "isbn10": null
+  },
+  {
+    "row": 1141,
+    "catalog_id": "32558",
+    "title": "Python+Excel办公自动化一本通",
+    "publisher": "电子工业出版社",
+    "year": "2021",
+    "volume": "",
+    "isbn": "9787121418051",
+    "isbn10": null
+  },
+  {
+    "row": 4786,
+    "catalog_id": "39930",
+    "title": "物联网安全:理论与技术",
+    "publisher": "清华大学出版社",
+    "year": "2024",
+    "volume": "",
+    "isbn": "9787302659105",
+    "isbn10": null
+  },
+  {
+    "row": 469,
+    "catalog_id": "30935",
+    "title": "Access 2016数据库技术与应用:微课版",
+    "publisher": "人民邮电出版社",
+    "year": "2021",
+    "volume": "",
+    "isbn": "9787115557223",
+    "isbn10": null
+  },
+  {
+    "row": 2724,
+    "catalog_id": "35784",
+    "title": "换个姿势学C语言",
+    "publisher": "清华大学出版社",
+    "year": "2022",
+    "volume": "",
+    "isbn": "9787302613244",
+    "isbn10": null
+  },
+  {
+    "row": 2862,
+    "catalog_id": "36060",
+    "title": "Photoshop平面设计实用教程:微课视频版",
+    "publisher": "清华大学出版社",
+    "year": "2023",
+    "volume": "",
+    "isbn": "9787302609544",
+    "isbn10": null
+  },
+  {
+    "row": 2455,
+    "catalog_id": "35242",
+    "title": "嵌入式系统原理与实践:基于ARM Cortex-M3内核的STM32微控制器",
+    "publisher": "汕头大学出版社",
+    "year": "2022-04-01",
+    "volume": "",
+    "isbn": "9787565846557",
+    "isbn10": null
+  },
+  {
+    "row": 742,
+    "catalog_id": "31661",
+    "title": "After Effects CC核心应用案例教程:全彩慕课版",
+    "publisher": "人民邮电出版社",
+    "year": "2021",
+    "volume": "",
+    "isbn": "9787115556707",
+    "isbn10": null
+  },
+  {
+    "row": 5946,
+    "catalog_id": "42296",
+    "title": "Python数据结构与算法",
+    "publisher": "北京航空航天大学出版社",
+    "year": "2025",
+    "volume": "",
+    "isbn": "9787512443198",
+    "isbn10": null
+  },
+  {
+    "row": 5440,
+    "catalog_id": "41267",
+    "title": "算力网络技术详解与最佳实践",
+    "publisher": "电子工业出版社",
+    "year": "2025",
+    "volume": "",
+    "isbn": "9787121493454",
+    "isbn10": null
+  },
+  {
+    "row": 6027,
+    "catalog_id": "42459",
+    "title": "计算机视觉:原理算法与实践",
+    "publisher": "清华大学出版社",
+    "year": "2025",
+    "volume": "",
+    "isbn": "9787302686767",
+    "isbn10": null
+  },
+  {
+    "row": 5385,
+    "catalog_id": "41156",
+    "title": "单片机原理及应用系统设计",
+    "publisher": "国防工业出版社",
+    "year": "2024",
+    "volume": "",
+    "isbn": "9787118133752",
+    "isbn10": null
+  },
+  {
+    "row": 5236,
+    "catalog_id": "40857",
+    "title": "Python编程基础:项目式微课版",
+    "publisher": "人民邮电出版社",
+    "year": "2024",
+    "volume": "",
+    "isbn": "9787115648464",
+    "isbn10": null
+  },
+  {
+    "row": 6589,
+    "catalog_id": "43589",
+    "title": "数字逻辑与数字系统设计",
+    "publisher": "清华大学出版社",
+    "year": "2024",
+    "volume": "",
+    "isbn": "9787302673897",
+    "isbn10": null
+  },
+  {
+    "row": 5535,
+    "catalog_id": "41457",
+    "title": "一本书讲透Python编程:software development, Flask Web apps, and beginning data science with Python",
+    "publisher": "机械工业出版社",
+    "year": "2025",
+    "volume": "",
+    "isbn": "9787111770282",
+    "isbn10": null
+  },
+  {
+    "row": 1389,
+    "catalog_id": "33084",
+    "title": "CSS新世界",
+    "publisher": "人民邮电出版社",
+    "year": "2021",
+    "volume": "",
+    "isbn": "9787115562845",
+    "isbn10": null
+  },
+  {
+    "row": 2558,
+    "catalog_id": "35451",
+    "title": "物联网技术基础",
+    "publisher": "清华大学出版社",
+    "year": "2022",
+    "volume": "",
+    "isbn": "9787302552628",
+    "isbn10": null
+  },
+  {
+    "row": 14,
+    "catalog_id": "132",
+    "title": "Software architecture in practice",
+    "publisher": "机械工业出版社",
+    "year": "2022",
+    "volume": "",
+    "isbn": "9787111699156",
+    "isbn10": null
+  },
+  {
+    "row": 5429,
+    "catalog_id": "41245",
+    "title": "Java程序设计教程:任务驱动式",
+    "publisher": "人民邮电出版社",
+    "year": "2025",
+    "volume": "",
+    "isbn": "9787115649713",
+    "isbn10": null
+  },
+  {
+    "row": 1690,
+    "catalog_id": "33704",
+    "title": "数据可视化原理与实战:基于Power BI",
+    "publisher": "清华大学出版社",
+    "year": "2022",
+    "volume": "",
+    "isbn": "9787302595762",
+    "isbn10": null
+  },
+  {
+    "row": 810,
+    "catalog_id": "31811",
+    "title": "HTML5 Web开发:全案例微课版",
+    "publisher": "清华大学出版社",
+    "year": "2021",
+    "volume": "",
+    "isbn": "9787302568933",
+    "isbn10": null
+  },
+  {
+    "row": 6096,
+    "catalog_id": "42598",
+    "title": "码农野蛮生长:Java源码阅读方法论",
+    "publisher": "电子工业出版社",
+    "year": "2025",
+    "volume": "",
+    "isbn": "9787121506154",
+    "isbn10": null
+  },
+  {
+    "row": 5319,
+    "catalog_id": "41024",
+    "title": "计算机软件基础:MOOC版",
+    "publisher": "机械工业出版社",
+    "year": "2024",
+    "volume": "",
+    "isbn": "9787111761419",
+    "isbn10": null
+  },
+  {
+    "row": 1925,
+    "catalog_id": "34174",
+    "title": "工业以太网与现场总线",
+    "publisher": "机械工业出版社",
+    "year": "2022",
+    "volume": "",
+    "isbn": "9787111703358",
+    "isbn10": null
+  },
+  {
+    "row": 2806,
+    "catalog_id": "35948",
+    "title": "嵌入式系统设计:基于STM32F103+Proteus仿真",
+    "publisher": "北京理工大学出版社",
+    "year": "2022",
+    "volume": "",
+    "isbn": "9787576316438",
+    "isbn10": null
+  },
+  {
+    "row": 5157,
+    "catalog_id": "40675",
+    "title": "编译方法、技术与实践",
+    "publisher": "机械工业出版社",
+    "year": "2024",
+    "volume": "",
+    "isbn": "9787111745310",
+    "isbn10": null
+  },
+  {
+    "row": 3095,
+    "catalog_id": "36534",
+    "title": "元宇宙商业变革",
+    "publisher": "中国科学技术出版社",
+    "year": "2023",
+    "volume": "",
+    "isbn": "9787504699688",
+    "isbn10": null
+  },
+  {
+    "row": 2172,
+    "catalog_id": "34672",
+    "title": "PPT达人炼成记:人人都能学会的100个幻灯片秘诀",
+    "publisher": "人民邮电出版社",
+    "year": "2022",
+    "volume": "",
+    "isbn": "9787115587749",
+    "isbn10": null
+  },
+  {
+    "row": 608,
+    "catalog_id": "31339",
+    "title": "用Python编程和实践! 深度学习教科书:从机器学习基础到深度学习",
+    "publisher": "中国水利水电出版社",
+    "year": "2021",
+    "volume": "",
+    "isbn": "9787517092780",
+    "isbn10": null
+  },
+  {
+    "row": 4751,
+    "catalog_id": "39860",
+    "title": "边缘计算实践:内容分发网络技术与前沿.上册",
+    "publisher": "科学出版社",
+    "year": "2024",
+    "volume": "",
+    "isbn": "9787030783660",
+    "isbn10": null
+  },
+  {
+    "row": 4221,
+    "catalog_id": "38795",
+    "title": "Python深度元学习算法",
+    "publisher": "清华大学出版社",
+    "year": "2023",
+    "volume": "",
+    "isbn": "9787302649519",
+    "isbn10": null
+  },
+  {
+    "row": 4681,
+    "catalog_id": "39720",
+    "title": "Python程序设计与应用",
+    "publisher": "中国水利水电出版社",
+    "year": "2024",
+    "volume": "",
+    "isbn": "9787522623689",
+    "isbn10": null
+  },
+  {
+    "row": 5104,
+    "catalog_id": "40569",
+    "title": "隐私保护计算实战",
+    "publisher": "人民邮电出版社",
+    "year": "2024",
+    "volume": "",
+    "isbn": "9787115639479",
+    "isbn10": null
+  },
+  {
+    "row": 211,
+    "catalog_id": "30047",
+    "title": "Word Excel PPT高效办公应用:案例视频教程",
+    "publisher": "中国水利水电出版社",
+    "year": "2021",
+    "volume": "",
+    "isbn": "9787517090571",
+    "isbn10": null
+  },
+  {
+    "row": 594,
+    "catalog_id": "31299",
+    "title": "Microsoft Power BI数据建模与可视化快速上手",
+    "publisher": "清华大学出版社",
+    "year": "2021",
+    "volume": "",
+    "isbn": "9787302567615",
+    "isbn10": null
+  },
+  {
+    "row": 1649,
+    "catalog_id": "33622",
+    "title": "接口自动化测试项目实战:Python 3.8+Requests+PyMySQL+pytest+Jenkins实现",
+    "publisher": "清华大学出版社",
+    "year": "2021",
+    "volume": "",
+    "isbn": "9787302593751",
+    "isbn10": null
+  },
+  {
+    "row": 3242,
+    "catalog_id": "36829",
+    "title": "数据结构",
+    "publisher": "科学出版社",
+    "year": "2023",
+    "volume": "",
+    "isbn": "9787030753762",
+    "isbn10": null
+  },
+  {
+    "row": 6413,
+    "catalog_id": "43234",
+    "title": "自然语言处理:大模型理论与实践",
+    "publisher": "机械工业出版社",
+    "year": "2025",
+    "volume": "",
+    "isbn": "9787111780380",
+    "isbn10": null
+  },
+  {
+    "row": 2683,
+    "catalog_id": "35702",
+    "title": "C++程序设计:思想与方法",
+    "publisher": "人民邮电出版社",
+    "year": "2022",
+    "volume": "",
+    "isbn": "9787115587558",
+    "isbn10": null
+  },
+  {
+    "row": 1657,
+    "catalog_id": "33638",
+    "title": "物联网安全实战:a practical guide to hacking the internet of things",
+    "publisher": "机械工业出版社",
+    "year": "2022",
+    "volume": "",
+    "isbn": "9787111695233",
+    "isbn10": null
+  },
+  {
+    "row": 1528,
+    "catalog_id": "33376",
+    "title": "二进制分析实战",
+    "publisher": "人民邮电出版社",
+    "year": "2021",
+    "volume": "",
+    "isbn": "9787115556936",
+    "isbn10": null
+  },
+  {
+    "row": 539,
+    "catalog_id": "31161",
+    "title": "持久内存架构与工程实践",
+    "publisher": "电子工业出版社",
+    "year": "2021",
+    "volume": "",
+    "isbn": "9787121401268",
+    "isbn10": null
+  },
+  {
+    "row": 1762,
+    "catalog_id": "33848",
+    "title": "C#程序设计教程",
+    "publisher": "机械工业出版社",
+    "year": "2022",
+    "volume": "",
+    "isbn": "9787111694540",
+    "isbn10": null
+  },
+  {
+    "row": 1641,
+    "catalog_id": "33606",
+    "title": "Python编程案例教程",
+    "publisher": "航空工业出版社",
+    "year": "2021",
+    "volume": "",
+    "isbn": "9787516527863",
+    "isbn10": null
+  },
+  {
+    "row": 2833,
+    "catalog_id": "36002",
+    "title": "虚拟现实技术与应用",
+    "publisher": "电子工业出版社",
+    "year": "2023",
+    "volume": "",
+    "isbn": "9787121450075",
+    "isbn10": null
+  },
+  {
+    "row": 6484,
+    "catalog_id": "43376",
+    "title": "MATLAB程序设计与实战:微课视频版",
+    "publisher": "清华大学出版社",
+    "year": "2025",
+    "volume": "",
+    "isbn": "9787302702634",
+    "isbn10": null
+  },
+  {
+    "row": 761,
+    "catalog_id": "31707",
+    "title": "LAMP+LNMP网站架构与运维实战",
+    "publisher": "清华大学出版社",
+    "year": "2021",
+    "volume": "",
+    "isbn": "9787302579892",
+    "isbn10": null
+  },
+  {
+    "row": 2118,
+    "catalog_id": "34564",
+    "title": "Python工程应用:机器学习方法与实践",
+    "publisher": "西安电子科技大学出版社",
+    "year": "2022",
+    "volume": "",
+    "isbn": "9787560664644",
+    "isbn10": null
+  },
+  {
+    "row": 6353,
+    "catalog_id": "43113",
+    "title": "传感云与边缘计算",
+    "publisher": "人民邮电出版社",
+    "year": "2025",
+    "volume": "",
+    "isbn": "9787115661562",
+    "isbn10": null
+  },
+  {
+    "row": 6565,
+    "catalog_id": "43541",
+    "title": "STM32CubeIDE嵌入式开发教程",
+    "publisher": "机械工业出版社",
+    "year": "2025",
+    "volume": "",
+    "isbn": "9787111782629",
+    "isbn10": null
+  },
+  {
+    "row": 4819,
+    "catalog_id": "39996",
+    "title": "Python人工智能编程实践",
+    "publisher": "清华大学出版社",
+    "year": "2024",
+    "volume": "",
+    "isbn": "9787302661788",
+    "isbn10": null
+  },
+  {
+    "row": 5763,
+    "catalog_id": "41917",
+    "title": "树莓派趣学100例",
+    "publisher": "清华大学出版社",
+    "year": "2025",
+    "volume": "",
+    "isbn": "9787302685081",
+    "isbn10": null
+  },
+  {
+    "row": 2549,
+    "catalog_id": "35433",
+    "title": "中文版Photoshop 2022完全自学教程",
+    "publisher": "人民邮电出版社",
+    "year": "2022",
+    "volume": "",
+    "isbn": "9787115588449",
+    "isbn10": null
+  },
+  {
+    "row": 2253,
+    "catalog_id": "34834",
+    "title": "Excel VBA与宏最强教科书",
+    "publisher": "中国青年出版社",
+    "year": "2022",
+    "volume": "",
+    "isbn": "9787515365053",
+    "isbn10": null
+  },
+  {
+    "row": 4633,
+    "catalog_id": "39624",
+    "title": "深入浅出Spring Boot 3.x",
+    "publisher": "人民邮电出版社",
+    "year": "2024",
+    "volume": "",
+    "isbn": "9787115632821",
+    "isbn10": null
+  },
+  {
+    "row": 1068,
+    "catalog_id": "32404",
+    "title": "Bootstrap技术教程",
+    "publisher": "湖南大学出版社",
+    "year": "2021",
+    "volume": "",
+    "isbn": "9787566720610",
+    "isbn10": null
+  },
+  {
+    "row": 556,
+    "catalog_id": "31217",
+    "title": "软件体系结构原理、方法与实践",
+    "publisher": "清华大学出版社",
+    "year": "2021",
+    "volume": "",
+    "isbn": "9787302567684",
+    "isbn10": null
+  },
+  {
+    "row": 5117,
+    "catalog_id": "40595",
+    "title": "大模型时代的基础架构:大模型算力中心建设指南",
+    "publisher": "电子工业出版社",
+    "year": "2024",
+    "volume": "",
+    "isbn": "9787121481239",
+    "isbn10": null
+  },
+  {
+    "row": 5468,
+    "catalog_id": "41323",
+    "title": "架构现代化:方法与实践",
+    "publisher": "机械工业出版社",
+    "year": "2025",
+    "volume": "",
+    "isbn": "9787111770343",
+    "isbn10": null
+  },
+  {
+    "row": 2242,
+    "catalog_id": "34812",
+    "title": "Python数据可视化实战",
+    "publisher": "人民邮电出版社",
+    "year": "2022",
+    "volume": "",
+    "isbn": "9787115578921",
+    "isbn10": null
+  },
+  {
+    "row": 3677,
+    "catalog_id": "37701",
+    "title": "R数据科学",
+    "publisher": "河海大学出版社",
+    "year": "2022",
+    "volume": "",
+    "isbn": "9787563075621",
+    "isbn10": null
+  },
+  {
+    "row": 4409,
+    "catalog_id": "39173",
+    "title": "Premiere非线性编辑:Premiere Pro 2020",
+    "publisher": "人民邮电出版社",
+    "year": "2024",
+    "volume": "",
+    "isbn": "9787115629678",
+    "isbn10": null
+  },
+  {
+    "row": 2652,
+    "catalog_id": "35640",
+    "title": "Go编程进阶实战:开发命令行应用、HTTP应用和gRPC应用",
+    "publisher": "清华大学出版社",
+    "year": "2022",
+    "volume": "",
+    "isbn": "9787302615897",
+    "isbn10": null
+  },
+  {
+    "row": 1029,
+    "catalog_id": "32322",
+    "title": "3ds Max 2021从入门到精通",
+    "publisher": "中国铁道出版社有限公司",
+    "year": "2021",
+    "volume": "",
+    "isbn": "9787113278847",
+    "isbn10": null
+  },
+  {
+    "row": 2328,
+    "catalog_id": "34989",
+    "title": "Web编程基础（HTML+CSS）项目实战教程",
+    "publisher": "电子工业出版社",
+    "year": "2022",
+    "volume": "",
+    "isbn": "9787121438288",
+    "isbn10": null
+  },
+  {
+    "row": 346,
+    "catalog_id": "30431",
+    "title": "Java Web应用开发",
+    "publisher": "电子工业出版社",
+    "year": "2021",
+    "volume": "",
+    "isbn": "9787121406935",
+    "isbn10": null
+  },
+  {
+    "row": 6013,
+    "catalog_id": "42431",
+    "title": "达芬奇视频调色+剪辑+特效+合成",
+    "publisher": "清华大学出版社",
+    "year": "2025",
+    "volume": "",
+    "isbn": "9787302683773",
+    "isbn10": null
+  },
+  {
+    "row": 3000,
+    "catalog_id": "36338",
+    "title": "Python超能学习手册",
+    "publisher": "清华大学出版社",
+    "year": "2022",
+    "volume": "",
+    "isbn": "9787302608127",
+    "isbn10": null
+  },
+  {
+    "row": 441,
+    "catalog_id": "30827",
+    "title": "Power BI建模权威指南",
+    "publisher": "电子工业出版社",
+    "year": "2021",
+    "volume": "",
+    "isbn": "9787121399916",
+    "isbn10": null
+  },
+  {
+    "row": 4503,
+    "catalog_id": "39362",
+    "title": "数据结构与算法:大数据与AI版",
+    "publisher": "北京邮电大学出版社",
+    "year": "2024",
+    "volume": "",
+    "isbn": "9787563571635",
+    "isbn10": null
+  },
+  {
+    "row": 3795,
+    "catalog_id": "37937",
+    "title": "案例式程序设计基础:C语言版",
+    "publisher": "科学出版社",
+    "year": "2023",
+    "volume": "",
+    "isbn": "9787030755384",
+    "isbn10": null
+  },
+  {
+    "row": 4539,
+    "catalog_id": "39435",
+    "title": "单片机原理及应用",
+    "publisher": "机械工业出版社",
+    "year": "2024",
+    "volume": "",
+    "isbn": "9787111743910",
+    "isbn10": null
+  },
+  {
+    "row": 1662,
+    "catalog_id": "33648",
+    "title": "数据库系统原理及应用:基于达梦8",
+    "publisher": "机械工业出版社",
+    "year": "2022",
+    "volume": "",
+    "isbn": "9787111695585",
+    "isbn10": null
+  },
+  {
+    "row": 3405,
+    "catalog_id": "37156",
+    "title": "Python数据科学项目实战",
+    "publisher": "清华大学出版社",
+    "year": "2022",
+    "volume": "",
+    "isbn": "9787302618140",
+    "isbn10": null
+  },
+  {
+    "row": 5818,
+    "catalog_id": "42041",
+    "title": "Effective软件架构:更快地构建更好的软件",
+    "publisher": "机械工业出版社",
+    "year": "2025",
+    "volume": "",
+    "isbn": "9787111780632",
+    "isbn10": null
+  },
+  {
+    "row": 1493,
+    "catalog_id": "33304",
+    "title": "单片机C语言程序设计实训100例:基于STC8051+Proteus仿真与实战",
+    "publisher": "电子工业出版社",
+    "year": "2022",
+    "volume": "",
+    "isbn": "9787121425530",
+    "isbn10": null
+  },
+  {
+    "row": 4165,
+    "catalog_id": "38681",
+    "title": "开源RISC-V处理器架构分析与验证",
+    "publisher": "清华大学出版社",
+    "year": "2024",
+    "volume": "",
+    "isbn": "9787302626497",
+    "isbn10": null
+  },
+  {
+    "row": 1227,
+    "catalog_id": "32749",
+    "title": "手机短视频后期处理必修课:剪映+Premiere+达芬奇",
+    "publisher": "清华大学出版社",
+    "year": "2021",
+    "volume": "",
+    "isbn": "9787302581925",
+    "isbn10": null
+  },
+  {
+    "row": 5908,
+    "catalog_id": "42220",
+    "title": "计算机操作系统",
+    "publisher": "清华大学出版社",
+    "year": "2025",
+    "volume": "",
+    "isbn": "9787302683445",
+    "isbn10": null
+  },
+  {
+    "row": 5489,
+    "catalog_id": "41365",
+    "title": "Python程序设计:微课版",
+    "publisher": "人民邮电出版社",
+    "year": "2025",
+    "volume": "",
+    "isbn": "9787115644855",
+    "isbn10": null
+  },
+  {
+    "row": 847,
+    "catalog_id": "31885",
+    "title": "OpenCV 4.5计算机视觉开发实战:基于VC++",
+    "publisher": "清华大学出版社",
+    "year": "2021",
+    "volume": "",
+    "isbn": "9787302580935",
+    "isbn10": null
+  },
+  {
+    "row": 3418,
+    "catalog_id": "37182",
+    "title": "静态网页设计与制作",
+    "publisher": "电子工业出版社",
+    "year": "2023",
+    "volume": "",
+    "isbn": "9787121457814",
+    "isbn10": null
+  },
+  {
+    "row": 1900,
+    "catalog_id": "34124",
+    "title": "数据结构:C语言版",
+    "publisher": "人民邮电出版社",
+    "year": "2022",
+    "volume": "",
+    "isbn": "9787115576668",
+    "isbn10": null
+  },
+  {
+    "row": 641,
+    "catalog_id": "31413",
+    "title": "MongoDB进阶与实战:微服务整合、性能优化、架构管理",
+    "publisher": "电子工业出版社",
+    "year": "2021",
+    "volume": "",
+    "isbn": "9787121408274",
+    "isbn10": null
+  },
+  {
+    "row": 34,
+    "catalog_id": "155",
+    "title": "Data structures & algorithms in Python = Python 数据结构与算法  / John Canning, Alan Broder, Robert Lafore.",
+    "publisher": "东南大学出版社,",
+    "year": "2024.",
+    "volume": "下",
+    "isbn": "9787576612226",
+    "isbn10": null
+  },
+  {
+    "row": 5757,
+    "catalog_id": "41905",
+    "title": "深入C#函数式编程",
+    "publisher": "清华大学出版社",
+    "year": "2025",
+    "volume": "",
+    "isbn": "9787302680154",
+    "isbn10": null
+  },
+  {
+    "row": 6475,
+    "catalog_id": "43358",
+    "title": "AutoLISP编程实战教程",
+    "publisher": "化学工业出版社",
+    "year": "2025",
+    "volume": "",
+    "isbn": "9787122488008",
+    "isbn10": null
+  },
+  {
+    "row": 519,
+    "catalog_id": "31119",
+    "title": "Animate CC 2017动画制作案例教程",
+    "publisher": "电子工业出版社",
+    "year": "2021",
+    "volume": "",
+    "isbn": "9787121407420",
+    "isbn10": null
+  },
+  {
+    "row": 5955,
+    "catalog_id": "42315",
+    "title": "TypeScript从入门到项目实践",
+    "publisher": "清华大学出版社",
+    "year": "2025",
+    "volume": "",
+    "isbn": "9787302690009",
+    "isbn10": null
+  },
+  {
+    "row": 6309,
+    "catalog_id": "43025",
+    "title": "压电驱动技术及其在机器人系统中应用",
+    "publisher": "中国矿业大学出版社",
+    "year": "2025",
+    "volume": "",
+    "isbn": "9787564665524",
+    "isbn10": null
+  },
+  {
+    "row": 3287,
+    "catalog_id": "36918",
+    "title": "Python从入门到精通",
+    "publisher": "清华大学出版社",
+    "year": "2023",
+    "volume": "",
+    "isbn": "9787302634904",
+    "isbn10": null
+  },
+  {
+    "row": 3910,
+    "catalog_id": "38170",
+    "title": "基于深度学习的中文商品评论情感分析研究",
+    "publisher": "中国矿业大学出版社有限责任公司",
+    "year": "2022",
+    "volume": "",
+    "isbn": "9787564653798",
+    "isbn10": null
+  },
+  {
+    "row": 5101,
+    "catalog_id": "40563",
+    "title": "数字逻辑原理与FPGA设计",
+    "publisher": "清华大学出版社",
+    "year": "2024",
+    "volume": "",
+    "isbn": "9787302664291",
+    "isbn10": null
+  },
+  {
+    "row": 5185,
+    "catalog_id": "40759",
+    "title": "机器视觉检测与识别技术及应用:基于深度学习",
+    "publisher": "化学工业出版社",
+    "year": "2024",
+    "volume": "",
+    "isbn": "9787122456830",
+    "isbn10": null
+  },
+  {
+    "row": 1216,
+    "catalog_id": "32727",
+    "title": "数据结构与算法分析:C++版",
+    "publisher": "电子工业出版社",
+    "year": "2021",
+    "volume": "",
+    "isbn": "9787121417887",
+    "isbn10": null
+  },
+  {
+    "row": 2158,
+    "catalog_id": "34644",
+    "title": "单片机原理与应用",
+    "publisher": "中国铁道出版社有限公司",
+    "year": "2022",
+    "volume": "",
+    "isbn": "9787113288457",
+    "isbn10": null
+  },
+  {
+    "row": 1735,
+    "catalog_id": "33794",
+    "title": "软件工程案例教程",
+    "publisher": "清华大学出版社",
+    "year": "2022",
+    "volume": "",
+    "isbn": "9787302565079",
+    "isbn10": null
+  },
+  {
+    "row": 4981,
+    "catalog_id": "40319",
+    "title": "Python程序设计基础与案例实战",
+    "publisher": "人民邮电出版社",
+    "year": "2024",
+    "volume": "",
+    "isbn": "9787115636744",
+    "isbn10": null
+  },
+  {
+    "row": 3783,
+    "catalog_id": "37913",
+    "title": "Python编程及网络安全实践:微课视频版",
+    "publisher": "清华大学出版社",
+    "year": "2023",
+    "volume": "",
+    "isbn": "9787302639282",
+    "isbn10": null
+  },
+  {
+    "row": 2741,
+    "catalog_id": "35818",
+    "title": "网络空间测绘技术与实践:让互联网情报服务于网络安全",
+    "publisher": "机械工业出版社",
+    "year": "2022",
+    "volume": "",
+    "isbn": "9787111716051",
+    "isbn10": null
+  }
+]
