@@ -1,0 +1,78 @@
+6,621条图书封面与章节目录采集：最终交付与验收记录
+验收时间：2026-12-01T13:31:54+08:00（Asia/Shanghai）
+
+唯一馆藏输入：C:\大学文件\项目\Library-AI-Agent\resources\knowledge_base\books\可借_2021-2022_外文图书清单_已标注.xlsx
+输入SHA-256：7c9b88ca6dbc140d94e3a35f7f7fab42b1e71543db6555ac5f9552bcc07df36e
+输入及处理总数：6,621；JSONL 6,621行；CSV 6,621条数据记录（另有表头）。
+17条重复ISBN馆藏记录均按各自Excel行号保留，未合并或丢弃。
+
+最终结果（比例均以全部6,621条为分母）：
+有效封面：2,903本，43.85%；目录文字：3,507本，52.97%；两项齐全：2,771本，41.85%。
+缺封面：3,718本；缺目录：3,114本。两项齐全记录2,771条，其余3,850条均保留查询结果和明确终止原因。
+目录分级：detailed 3,308，chapter_only 199，unknown 0。
+目录完整度：verified_full 0，excerpt 50，unchecked 3,457。
+详细目录没有自动视为完整目录，未使用模型生成或补写章节。
+
+复用与本轮新增：
+原100本全部映射到指定Excel；保留原两轮历史目录。
+复用84本有效封面、70本目录；本轮新增所选封面2,819本、目录3,437本。
+按来源资产计，原102个封面记录、79个目录记录均保留。
+
+修复及质量检查：
+修复全量入口、增量进度日志、原子写入与Windows文件占用重试、按字段补缺、缓存和每站点顺序限速。
+清华表单按会话更新，ISBN搜索响应可跨会话复用；网络恢复后补采3,078条连接拒绝记录。
+Excel行1659的机工官网封面与另一ISBN误共用，人工确认错图后移到cache，并由爱教材补齐正确第4版封面。
+从本地缓存恢复15条目录中误删的真实技术标题，清理3条印刷页脚及1条截断格式标记，合计19条来源目录记录；不新增网络请求。
+最终排除11张历史占位图及1张错书图片；有效来源封面文件2,921个，逐个解码、校验尺寸及SHA-256通过。
+跨ISBN重复图片组为0。逐本选择结果按书目计为2,903本封面，区别于来源资产数量。
+检查全部3,516个来源目录记录；分层样本160条，涉及43个原始出版社名称。
+人工复核51条来源目录记录与9本封面书目，覆盖2021至2026年及5类目录来源。
+人工目录检查范围包括起止段、编号、版本/分册、疑似截断及被标记的章节标题；没有据此声称全书目录完整。
+21处自动污染提示均核实为带编号的真实技术标题，待处理污染提示为0。
+9项针对性测试通过；git diff --check通过。
+实测--resume：网络请求日志、进度日志大小不变，书目标识不变，正式记录仍为6,621条。
+输入指纹、逐本记录、CSV映射、summary统计及Git忽略规则均核对通过。
+采集模块未导入数据库客户端或调用数据库写入接口；未写项目数据库，未自动提交或推送Git。
+
+剩余缺项原因：
+部分来源未找到对应书目或未公开可提取目录；部分候选主书目ISBN/版本未核实；部分出版社尚无可用公开检索适配。
+三民持续连接失败后停止；天瓏及人邮图片CDN的403/验证限制已保留，不作绕过。
+本次连接拒绝故障已恢复，缺项书目中不存在尚未回补的WinError 10061终止记录。
+采用本机Python、现有依赖与免费公开数据；未调用大模型API、付费ISBN/代理/OCR服务或创建计费资源。
+
+请求统计口径：
+采集计数器：20820次；缓存命中1193次；重试39次。
+请求日志中可解析记录20815条；中断留下的损坏日志行[3874, 15016]已保留，并与逐本进度分开处理。
+表单会话诊断请求5次，网络恢复预检1次，均单独记录。
+
+输出文件：
+C:\大学文件\项目\Library-AI-Agent\outputs\book-metadata-full-6621-20261130\metadata.jsonl
+C:\大学文件\项目\Library-AI-Agent\outputs\book-metadata-full-6621-20261130\results.csv
+C:\大学文件\项目\Library-AI-Agent\outputs\book-metadata-full-6621-20261130\summary.json
+C:\大学文件\项目\Library-AI-Agent\outputs\book-metadata-full-6621-20261130\progress.jsonl
+C:\大学文件\项目\Library-AI-Agent\outputs\book-metadata-full-6621-20261130\covers
+C:\大学文件\项目\Library-AI-Agent\outputs\book-metadata-full-6621-20261130\cache
+详细抽查及修复记录位于同目录audit-*.json（本地保留并忽略）。
+
+脚本与规则：
+C:\大学文件\项目\Library-AI-Agent\scripts\enrich_book_sample.py
+C:\大学文件\项目\Library-AI-Agent\scripts\book_metadata_full.py
+C:\大学文件\项目\Library-AI-Agent\scripts\validate_book_metadata_full.py
+C:\大学文件\项目\Library-AI-Agent\scripts\repair_book_metadata_quality.py
+C:\大学文件\项目\Library-AI-Agent\scripts\test_book_metadata_full.py
+C:\大学文件\项目\Library-AI-Agent\.gitignore
+
+断点续跑（PowerShell，实际已验证）：
+& 'C:\大学文件\项目\Library-AI-Agent\.venv\Scripts\python.exe' -X utf8 -u 'C:\大学文件\项目\Library-AI-Agent\scripts\enrich_book_sample.py' 'C:\大学文件\项目\Library-AI-Agent\resources\knowledge_base\books\可借_2021-2022_外文图书清单_已标注.xlsx' 'C:\大学文件\项目\Library-AI-Agent\outputs\book-metadata-full-6621-20261130' --all --reuse-from 'C:\大学文件\项目\Library-AI-Agent\outputs\book-metadata-pilot-20261130-v2' --interval 2.5 --workers 8 --resume
+
+续跑后重新刷新全量验收统计：
+& 'C:\大学文件\项目\Library-AI-Agent\.venv\Scripts\python.exe' -X utf8 'C:\大学文件\项目\Library-AI-Agent\scripts\validate_book_metadata_full.py'
+
+若将来发生WinError 10061，确认原网络恢复后可在续跑命令追加--recover-connection-refused。
+该选项只重开连接拒绝失败，不清除401/403/429等访问限制。
+
+正式文件SHA-256：
+metadata.jsonl cdb83ef0238065aa8854040f195da3baf917a09c1f932cc0a6c70b376787dfd6
+results.csv 51fa08c1bdd0483112dc3487d429bb33a22f13f677ebab4e8bca98159b8decdc
+
+使用技能：context-mode，用于交接信息、批量日志、结构化数据和验收统计处理。

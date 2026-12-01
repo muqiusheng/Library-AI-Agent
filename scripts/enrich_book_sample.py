@@ -10,6 +10,7 @@ import re
 import shutil
 import sys
 import time
+import threading
 import unicodedata
 from collections import Counter
 from datetime import UTC, datetime
@@ -64,7 +65,19 @@ def now():
 def write_json(path, value):
     temporary = path.with_suffix(path.suffix + ".tmp")
     temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    temporary.replace(path)
+    atomic_replace(temporary, path)
+
+
+def atomic_replace(temporary, destination):
+    """Windows readers/indexers can briefly deny replacement of an open file."""
+    for attempt in range(10):
+        try:
+            temporary.replace(destination)
+            return
+        except PermissionError:
+            if attempt == 9:
+                raise
+            time.sleep(0.05 * (attempt + 1))
 
 
 class SourceUnavailable(Exception):
@@ -85,6 +98,9 @@ class CachedClient:
         self.stopped_hosts = {}
         self.robots = {}
         self.counts = Counter()
+        self.response_times = {}
+        self.host_locks = {}
+        self.session_forms = {}
         self.client = httpx.Client(
             timeout=httpx.Timeout(20, connect=12),
             follow_redirects=True,
@@ -125,14 +141,26 @@ class CachedClient:
         return response
 
     def request(self, method, url, **kwargs):
-        key = hashlib.sha256(json.dumps([method, url, kwargs], sort_keys=True).encode()).hexdigest()
+        # Books may run concurrently, but every host remains strictly sequential.
+        lock = self.host_locks.setdefault(urlsplit(url).netloc, threading.RLock())
+        with lock:
+            return self._request_locked(method, url, **kwargs)
+
+    def _request_locked(self, method, url, **kwargs):
+        refresh_cache = kwargs.pop("refresh_cache", False)
+        cache_kwargs = dict(kwargs)
+        if "headers" in cache_kwargs:
+            cache_kwargs["headers"] = {k: v for k, v in cache_kwargs["headers"].items()
+                                       if k.casefold() not in {"requestverificationtoken", "cookie"}}
+        key = hashlib.sha256(json.dumps([method, url, cache_kwargs], sort_keys=True).encode()).hexdigest()
         metadata = self.cache / (key + ".json")
         body = self.cache / (key + ".bin")
-        if metadata.exists() and body.exists():
+        if not refresh_cache and metadata.exists() and body.exists():
             cached = json.loads(metadata.read_text(encoding="utf-8"))
+            self.response_times[cached["url"]] = cached.get("fetched_at")
             self.counts["cache_hits"] += 1
             return httpx.Response(
-                200,
+                cached.get("status_code", 200),
                 content=body.read_bytes(),
                 headers=cached["headers"],
                 request=httpx.Request(method, cached["url"]),
@@ -163,6 +191,9 @@ class CachedClient:
             self.robots[host] = rules
         if not self.robots[host].can_fetch("BookPath-metadata-pilot", url):
             raise SourceUnavailable("robots_disallowed", "URL disallowed by robots.txt")
+        crawl_delay = self.robots[host].crawl_delay("BookPath-metadata-pilot") or self.robots[host].crawl_delay("*")
+        if crawl_delay:
+            self.interval = max(self.interval, crawl_delay)
         for attempt in range(2):
             try:
                 response = self._send(method, url, **kwargs)
@@ -180,6 +211,9 @@ class CachedClient:
                 self.counts["retries"] += 1
                 time.sleep(3)
                 continue
+            if response.status_code >= 500:
+                self.stopped_hosts[host] = ("server_unavailable", f"HTTP {response.status_code} after bounded retry")
+                raise SourceUnavailable(*self.stopped_hosts[host])
             response.raise_for_status()
             if "html" in response.headers.get("content-type", ""):
                 title = BeautifulSoup(response.content, "lxml").title
@@ -188,12 +222,18 @@ class CachedClient:
                 ):
                     self.stopped_hosts[host] = ("access_restricted", "verification page")
                     raise SourceUnavailable(*self.stopped_hosts[host])
-            body.write_bytes(response.content)
+                if urlsplit(str(response.url)).path.casefold() == "/error":
+                    raise SourceUnavailable("server_unavailable", "Source returned its application error page")
+            temporary_body = body.with_suffix(".bin.tmp")
+            temporary_body.write_bytes(response.content)
+            atomic_replace(temporary_body, body)
+            fetched_at = now()
+            self.response_times[str(response.url)] = fetched_at
             write_json(
                 metadata,
                 {
                     "url": str(response.url),
-                    "fetched_at": now(),
+                    "fetched_at": fetched_at,
                     "headers": {"content-type": response.headers.get("content-type", "")},
                 },
             )
@@ -219,7 +259,8 @@ def read_sample(path, size, seed):
     finally:
         workbook.close()
     books = []
-    for line, row in random.Random(seed).sample(book_rows, size):
+    chosen = book_rows if size is None else random.Random(seed).sample(book_rows, size)
+    for line, row in chosen:
         isbn10, isbn13, _ = normalize_isbn(row.get("ISBN"))
         if isbn10 and not isbn13:
             prefix = "978" + isbn10[:9]
@@ -235,6 +276,8 @@ def read_sample(path, size, seed):
                 "volume": str(row.get("卷期") or ""),
                 "isbn": isbn13,
                 "isbn10": isbn10,
+                "isbn_raw": str(row.get("ISBN")) if row.get("ISBN") is not None else None,
+                "isbn_invalid": normalize_isbn(row.get("ISBN"))[2],
                 "author": str(row.get("责任者") or ""),
             }
         )
@@ -243,8 +286,19 @@ def read_sample(path, size, seed):
 
 def publisher_domains(book):
     return next(
-        (domains for name, domains in PUBLISHERS.items() if name in book["publisher"]), set()
+        (domains for name, domains in PUBLISHERS.items() if name in publisher_key(book)), set()
     )
+
+
+def publisher_key(book):
+    value = book.get("publisher_name") or book["publisher"]
+    if "china machine press" in value.casefold():
+        return "机械工业出版社"
+    if "tsinghua university press" in value.casefold():
+        return "清华大学出版社"
+    if "publishing house of electronics industry" in value.casefold():
+        return "电子工业出版社"
+    return value
 
 
 def allowed(url, domains):
@@ -423,8 +477,9 @@ def toc_record(text, url):
         "url": url,
         "fetched_at": now(),
         "method": "published_text",
+        "level": "detailed" if re.search(r"\b\d+[.．\ue010]\d+|(?:条目|條目|\bitem)\s*\d+", text, re.I) else "chapter_only" if TOC_NUMBER.search(text) else "unknown",
         "completeness": "excerpt"
-        if re.search(r"(?:\.{3,}|…+)\s*$|目录节选|目錄節選|部分目录|查看完整目录|完整目錄請", text)
+        if re.search(r"(?:\.{3,}|…+)\s*$|目录节选|目錄節選|部分目录|查看完整目录|完整目錄請|(?:^|\n)\s*\d+(?:[.．]\d+)+\s*$", text)
         else "unchecked",
     }
 
@@ -435,19 +490,24 @@ def aijiaocai_candidates(client, book):
 
 
 def publisher_candidates(client, book):
-    publisher = book["publisher"]
+    publisher = publisher_key(book)
     isbn = book["isbn"]
     if "清华大学出版社" in publisher:
         search = "https://www.tup.com.cn/booksCenter/booklist"
-        soup, base = page(client, search)
-        token = soup.select_one("input[name='__RequestVerificationToken']")
-        if not token:
-            raise httpx.RequestError("Tsinghua search form did not return a token")
+        lock = client.host_locks.setdefault(urlsplit(search).netloc, threading.RLock())
+        with lock:
+            if search not in client.session_forms:
+                soup, base = page(client, search, refresh_cache=True)
+                token = soup.select_one("input[name='__RequestVerificationToken']")
+                if not token:
+                    raise httpx.RequestError("Tsinghua search form did not return a token")
+                client.session_forms[search] = (base, token["value"])
+            base, token_value = client.session_forms[search]
         response = client.post(
             base,
             params={"handler": "SearchData"},
             data={"keyword": isbn, "pageIndex": 0, "pageSize": 10},
-            headers={"RequestVerificationToken": token["value"], "Referer": base},
+            headers={"RequestVerificationToken": token_value, "Referer": base},
         )
         response.raise_for_status()
         try:
@@ -464,6 +524,22 @@ def publisher_candidates(client, book):
     if "科学出版社" in publisher:
         soup, base = page(client, query("https://www.ecsponline.com/search.php", keywords=isbn))
         return links(soup, base, r"goods\.php\?id=\d+")
+    if "电子工业出版社" in publisher:
+        # Discover the current public search form instead of inventing an endpoint.
+        soup, base = page(client, "https://www.phei.com.cn/")
+        form = soup.find("form", action=re.compile(r"search", re.I))
+        if not form:
+            raise SourceUnavailable("source_unconfigured", "Official homepage has no supported public search form")
+        target = urljoin(base, form.get("action", ""))
+        field = form.select_one("input[name][type='text'], input[name][type='search']")
+        if not field or not allowed(target, {"phei.com.cn"}):
+            raise SourceUnavailable("source_unconfigured", "Official search form requires adapter review")
+        params = {e['name']:e.get('value','') for e in form.select("input[name][type='hidden']")}
+        params[field['name']] = isbn
+        if form.get('method','get').lower() != 'get':
+            raise SourceUnavailable("source_unconfigured", "Official search form requires a POST adapter")
+        detail, final = page(client, query(target, **params))
+        return links(detail, final, r"(?:book|goods|detail|wssd_index).*?(?:id|bookid)=\w+")
     return []
 
 
@@ -541,7 +617,11 @@ def toc_text(element):
     if element is None:
         return None
     lines = []
-    raw_text = element.get_text("\n", strip=True).replace("__eol__", "\n")
+    clean = BeautifulSoup(str(element), "lxml")
+    for node in clean.select("script, style, nav, footer, form, button"):
+        node.decompose()
+    raw_text = clean.get_text("\n", strip=True).replace("__eol__", "\n")
+    raw_text = re.sub(r"<br\s*/?>", "\n", raw_text, flags=re.I)
     for line in raw_text.splitlines():
         line = line.strip()
         if line and line not in ("目录", "目錄", "目次", "目錄大綱"):
@@ -625,18 +705,19 @@ def save_cover(client, url, detail_url, output, source, book):
         "sha256": hashlib.sha256(response.content).hexdigest(),
         "width": width,
         "height": height,
-        "fetched_at": now(),
+        "fetched_at": client.response_times.get(str(response.url)),
     }
 
 
 def collect(client, book, source, output, extra_urls, previous=None, needs=None):
     domains = publisher_domains(book) if source == "publisher" else SOURCE_DOMAINS[source]
-    result = {**empty_result("not_found"), **(previous or {}), "errors": [], "checked_at": now()}
-    needs = needs or {"cover", "toc"}
+    result = {**empty_result("not_found"), **(previous or {}), "errors": list((previous or {}).get("errors", [])), "checked_at": now()}
+    result["query_context"] = {"isbn": book["isbn"], "catalog_title": book["title"]}
+    needs = {"cover", "toc"} if needs is None else set(needs)
     if not book["isbn"]:
         result["status"] = "no_isbn"
         return result
-    if source in ("ituring", "epubit") and "人民邮电出版社" not in book["publisher"]:
+    if source in ("ituring", "epubit") and "人民邮电出版社" not in publisher_key(book):
         result["status"] = "not_applicable"
         return result
     manifest = extra_urls.get(book["isbn"], {})
@@ -656,11 +737,16 @@ def collect(client, book, source, output, extra_urls, previous=None, needs=None)
         except (httpx.HTTPError, SourceUnavailable, ValueError) as error:
             result["errors"].append(str(error))
             result["status"] = getattr(error, "status", "request_error")
+    result["candidate_urls"] = list(dict.fromkeys(candidates))
     for url in [url for url in candidates if allowed(url, domains)][:3]:
         try:
             soup, final = source_page(client, url, source)
             if not allowed(final, domains) or not title_agrees(soup, book["title"], book["isbn"]):
                 result["status"] = "version_unverified"
+                heading = soup.select_one("h1, #book-metadata h2")
+                result.setdefault("rejected_candidates", []).append({"url": final,
+                    "title": heading.get_text(" ", strip=True) if heading else None,
+                    "reason": "primary_isbn_or_explicit_edition_volume_not_verified"})
                 continue
         except (httpx.HTTPError, SourceUnavailable, ValueError) as error:
             result["errors"].append(str(error))
@@ -692,8 +778,10 @@ def collect(client, book, source, output, extra_urls, previous=None, needs=None)
                 text, toc_url = contents(client, soup, final)
                 if text:
                     result["toc"] = toc_record(text, toc_url)
-                result["toc_status"] = "found" if text else "no_extractable_text"
-            except (httpx.HTTPError, SourceUnavailable) as error:
+                    result["toc"]["fetched_at"] = client.response_times.get(soup.get("toc_api") or soup.get("metadata_api") or toc_url)
+                image_toc = any(node.select_one("img") for node in soup.select(".tpml, #CHAPTERLIST, .catalogue-main, #book-toc"))
+                result["toc_status"] = "found" if text else "requires_local_ocr_review" if image_toc else "no_extractable_text"
+            except (httpx.HTTPError, SourceUnavailable, ValueError, TypeError) as error:
                 result["toc_status"] = getattr(error, "status", "request_error")
                 result["errors"].append(f"toc: {error}")
         needs = {kind for kind in needs if not result[kind]}
@@ -704,7 +792,7 @@ def collect(client, book, source, output, extra_urls, previous=None, needs=None)
     elif (
         result["status"] == "not_found"
         and source == "publisher"
-        and not any(name in book["publisher"] for name in NATIVE_PUBLISHERS)
+        and not any(name in publisher_key(book) for name in NATIVE_PUBLISHERS)
     ):
         result["status"] = "no_official_url"
     return result
@@ -762,8 +850,11 @@ def validate_assets(output, rows):
     return {
         "verified_cover_files": covers,
         "excluded_placeholder_files": sum(
-            bool(row[source].get("rejected_cover")) for row in rows for source in SOURCES
+            bool(row[source].get("rejected_cover")) and row[source].get("rejected_cover_reason", "placeholder") == "placeholder"
+            for row in rows for source in SOURCES
         ),
+        "excluded_wrong_book_images": sum(row[source].get("rejected_cover_reason") == "wrong_book_image"
+                                           for row in rows for source in SOURCES),
         "same_image_multiple_isbns": [
             sorted(isbns) for isbns in fingerprints.values() if len(isbns) > 1
         ],
@@ -777,8 +868,8 @@ def emit(output, rows, workbook, population, seed, client, baseline_summary=None
     temporary.write_text(
         "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows), encoding="utf-8"
     )
-    temporary.replace(output / "metadata.jsonl")
-    fields = ["row", "catalog_id", "title", "publisher_name", "isbn"]
+    atomic_replace(temporary, output / "metadata.jsonl")
+    fields = ["row", "catalog_id", "title", "publisher_name", "isbn", "isbn_raw", "isbn10", "author", "year", "volume", "record_id", "reused", "missing_fields", "review_reasons", "termination_reason"]
     with (output / "results.csv.tmp").open("w", newline="", encoding="utf-8-sig") as file:
         writer = csv.writer(file)
         selected_fields = [
@@ -788,6 +879,8 @@ def emit(output, rows, workbook, population, seed, client, baseline_summary=None
             "toc_url",
             "toc_chars",
             "both_found",
+            "toc_level",
+            "toc_completeness",
         ]
         writer.writerow(
             fields
@@ -809,6 +902,8 @@ def emit(output, rows, workbook, population, seed, client, baseline_summary=None
                     toc.get("url"),
                     len(toc.get("text", "")),
                     bool(cover and toc),
+                    toc.get("level"),
+                    toc.get("completeness"),
                 ]
             )
             for source in SOURCES:
@@ -824,7 +919,7 @@ def emit(output, rows, workbook, population, seed, client, baseline_summary=None
                     ]
                 )
             writer.writerow(values)
-    (output / "results.csv.tmp").replace(output / "results.csv")
+    atomic_replace(output / "results.csv.tmp", output / "results.csv")
     summary = {
         "workbook": str(workbook.resolve()),
         "population": population,
@@ -844,7 +939,7 @@ def emit(output, rows, workbook, population, seed, client, baseline_summary=None
     publishers = {}
     for row in rows:
         group = publishers.setdefault(
-            row["publisher_name"].rstrip(",，"),
+            (row["publisher_name"] or "").rstrip(",，"),
             {
                 "sample": 0,
                 "cover": 0,
@@ -870,6 +965,11 @@ def main():
     parser.add_argument("--urls", type=Path, help="ISBN-keyed JSON of verified candidate URLs")
     parser.add_argument("--sample", type=Path, help="Reuse the exact saved sample")
     parser.add_argument("--baseline", type=Path, help="Prior output directory to reuse and compare")
+    parser.add_argument("--all", action="store_true", help="Process every row of the mandated catalog")
+    parser.add_argument("--reuse-from", type=Path, action="append", default=[], help="Import prior results without changing the input scope")
+    parser.add_argument("--validate-only", action="store_true", help="Rebuild and verify full outputs without network requests")
+    parser.add_argument("--workers", type=int, default=8, help="Full-run book workers; each host remains serialized")
+    parser.add_argument("--recover-connection-refused", action="store_true", help="After connectivity recovers, reopen only WinError 10061 failures; retain access restrictions")
     parser.add_argument("--sources", default=",".join(SOURCES))
     parser.add_argument("--interval", type=float, default=2.5)
     parser.add_argument("--sample-only", action="store_true")
@@ -882,8 +982,15 @@ def main():
     source_names = args.sources.split(",")
     if any(source not in SOURCES for source in source_names):
         parser.error("--sources contains an unknown source")
-    if args.interval < 2:
-        parser.error("--interval must be at least 2 seconds")
+    if args.interval < 2.5:
+        parser.error("--interval must be at least 2.5 seconds")
+    if args.all:
+        if args.baseline or args.sample:
+            parser.error("--all cannot be combined with --baseline or --sample; use --reuse-from")
+        from book_metadata_full import run_full
+        return run_full(args, sys.modules[__name__])
+    if args.reuse_from or args.validate_only or args.recover_connection_refused:
+        parser.error("--reuse-from, --validate-only, and --recover-connection-refused require --all")
     baseline_summary = None
     if args.baseline:
         if args.baseline.resolve() == args.output.resolve():

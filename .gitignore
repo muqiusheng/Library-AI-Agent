@@ -39,3 +39,18 @@ uploads/
 /outputs/book-metadata-pilot-*/metadata.jsonl
 /outputs/book-metadata-pilot-*/results.csv
 /outputs/book-metadata-pilot-*/*.log
+
+# Full catalog artifacts remain local; keep summary.json reviewable.
+/outputs/book-metadata-full-*/covers/
+/outputs/book-metadata-full-*/cache/
+/outputs/book-metadata-full-*/metadata.jsonl
+/outputs/book-metadata-full-*/results.csv
+/outputs/book-metadata-full-*/progress.jsonl
+/outputs/book-metadata-full-*/input.json
+/outputs/book-metadata-full-*/input-manifest.json
+/outputs/book-metadata-full-*/client-state.json
+/outputs/book-metadata-full-*/launcher.json
+/outputs/book-metadata-full-*/progress-summary.json
+/outputs/book-metadata-full-*/*.log
+/outputs/book-metadata-full-*/*.tmp
+/outputs/book-metadata-full-*/audit-*.json

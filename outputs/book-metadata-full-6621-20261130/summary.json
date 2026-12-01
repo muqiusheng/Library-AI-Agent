@@ -1,0 +1,1459 @@
+{
+  "workbook": "C:\\大学文件\\项目\\Library-AI-Agent\\resources\\knowledge_base\\books\\可借_2021-2022_外文图书清单_已标注.xlsx",
+  "population": 6621,
+  "sample": 6621,
+  "seed": 20261130,
+  "sources": {
+    "publisher": {
+      "counts": {
+        "cover": 2159,
+        "toc": 2479,
+        "both": 2131
+      },
+      "rates_percent": {
+        "cover": 32.61,
+        "toc": 37.44,
+        "both": 32.19
+      },
+      "statuses": {
+        "matched": 2512,
+        "source_unconfigured": 2310,
+        "not_found": 1375,
+        "no_official_url": 410,
+        "source_suspended": 7,
+        "request_error": 7
+      }
+    },
+    "ituring": {
+      "counts": {
+        "cover": 82,
+        "toc": 79,
+        "both": 76
+      },
+      "rates_percent": {
+        "cover": 1.24,
+        "toc": 1.19,
+        "both": 1.15
+      },
+      "statuses": {
+        "not_applicable": 3451,
+        "not_attempted": 1219,
+        "not_found": 637,
+        "matched": 85,
+        "source_suspended": 1227,
+        "request_error": 2
+      }
+    },
+    "epubit": {
+      "counts": {
+        "cover": 0,
+        "toc": 324,
+        "both": 0
+      },
+      "rates_percent": {
+        "cover": 0.0,
+        "toc": 4.89,
+        "both": 0.0
+      },
+      "statuses": {
+        "not_applicable": 3451,
+        "not_attempted": 1276,
+        "matched": 358,
+        "version_unverified": 280,
+        "source_suspended": 1254,
+        "request_error": 2
+      }
+    },
+    "tenlong": {
+      "counts": {
+        "cover": 0,
+        "toc": 0,
+        "both": 0
+      },
+      "rates_percent": {
+        "cover": 0.0,
+        "toc": 0.0,
+        "both": 0.0
+      },
+      "statuses": {
+        "access_restricted": 5333,
+        "not_attempted": 1288
+      }
+    },
+    "aijiaocai": {
+      "counts": {
+        "cover": 500,
+        "toc": 590,
+        "both": 156
+      },
+      "rates_percent": {
+        "cover": 7.55,
+        "toc": 8.91,
+        "both": 2.36
+      },
+      "statuses": {
+        "matched": 1502,
+        "not_found": 3140,
+        "not_attempted": 935,
+        "request_error": 7,
+        "source_suspended": 1037
+      }
+    },
+    "sanmin": {
+      "counts": {
+        "cover": 180,
+        "toc": 44,
+        "both": 44
+      },
+      "rates_percent": {
+        "cover": 2.72,
+        "toc": 0.66,
+        "both": 0.66
+      },
+      "statuses": {
+        "not_found": 52,
+        "matched": 206,
+        "not_attempted": 1049,
+        "request_error": 8,
+        "source_suspended": 5306
+      }
+    },
+    "combined": {
+      "counts": {
+        "cover": 2903,
+        "toc": 3507,
+        "both": 2771
+      },
+      "rates_percent": {
+        "cover": 43.85,
+        "toc": 52.97,
+        "both": 41.85
+      },
+      "statuses": {
+        "total": 6621
+      }
+    }
+  },
+  "network": {
+    "network_requests": 20820,
+    "downloaded_bytes": 1028761909,
+    "cache_hits": 1193,
+    "retries": 39,
+    "logged_requests": 20815,
+    "malformed_historical_request_log_lines": [
+      3874,
+      15016
+    ],
+    "diagnostic_probe_requests": 5,
+    "connectivity_recovery_probes": 1
+  },
+  "stopped_hosts": {
+    "cdn.ptpress.cn": [
+      "access_restricted",
+      "robots HTTP 403"
+    ],
+    "www.tenlong.com.tw": [
+      "access_restricted",
+      "HTTP 403"
+    ],
+    "cdn-tiny.ryjiaoyu.com": [
+      "access_restricted",
+      "robots HTTP 403"
+    ],
+    "www.sanmin.com.tw": [
+      "request_error",
+      "Server disconnected without sending a response."
+    ]
+  },
+  "updated_at": "2026-12-01T05:26:32+00:00",
+  "directory_completeness": {
+    "unchecked": 3457,
+    "excerpt": 50
+  },
+  "publishers": {
+    "China Machine Press": {
+      "sample": 11,
+      "cover": 8,
+      "toc": 8,
+      "both": 8
+    },
+    "高等教育出版社": {
+      "sample": 60,
+      "cover": 60,
+      "toc": 59,
+      "both": 59
+    },
+    "东南大学出版社": {
+      "sample": 47,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "Publishing House of Electronics Industry": {
+      "sample": 6,
+      "cover": 1,
+      "toc": 1,
+      "both": 0
+    },
+    "人民邮电出版社": {
+      "sample": 1030,
+      "cover": 430,
+      "toc": 811,
+      "both": 409
+    },
+    "机械工业出版社": {
+      "sample": 936,
+      "cover": 360,
+      "toc": 350,
+      "both": 350
+    },
+    "世界图书出版有限公司北京分公司": {
+      "sample": 2,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "Southeast University Press": {
+      "sample": 7,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "Metallurgical Industry Press": {
+      "sample": 2,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "中国科学技术大学出版社": {
+      "sample": 19,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "化学工业出版社": {
+      "sample": 152,
+      "cover": 15,
+      "toc": 15,
+      "both": 13
+    },
+    "清华大学出版社": {
+      "sample": 1703,
+      "cover": 1702,
+      "toc": 1680,
+      "both": 1680
+    },
+    "电子科技大学出版社": {
+      "sample": 17,
+      "cover": 1,
+      "toc": 1,
+      "both": 1
+    },
+    "China Electric Power Press": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "世界图书出版公司": {
+      "sample": 3,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "Tsinghua University Press": {
+      "sample": 1,
+      "cover": 1,
+      "toc": 1,
+      "both": 1
+    },
+    "South China University of Technology Press": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "北京大学出版社": {
+      "sample": 75,
+      "cover": 5,
+      "toc": 9,
+      "both": 2
+    },
+    "清华大学出版": {
+      "sample": 1,
+      "cover": 1,
+      "toc": 0,
+      "both": 0
+    },
+    "中国青年出版社": {
+      "sample": 22,
+      "cover": 6,
+      "toc": 1,
+      "both": 1
+    },
+    "电子工业出版社": {
+      "sample": 743,
+      "cover": 57,
+      "toc": 279,
+      "both": 32
+    },
+    "中国电力出版社": {
+      "sample": 93,
+      "cover": 4,
+      "toc": 2,
+      "both": 1
+    },
+    "中国水利水电出版社": {
+      "sample": 203,
+      "cover": 12,
+      "toc": 0,
+      "both": 0
+    },
+    "科学出版社": {
+      "sample": 203,
+      "cover": 168,
+      "toc": 180,
+      "both": 166
+    },
+    "北京理工大学出版社": {
+      "sample": 86,
+      "cover": 3,
+      "toc": 0,
+      "both": 0
+    },
+    "吉林大学出版社": {
+      "sample": 18,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "中国广播影视出版社": {
+      "sample": 2,
+      "cover": 1,
+      "toc": 0,
+      "both": 0
+    },
+    "中国铁道出版社有限公司": {
+      "sample": 95,
+      "cover": 16,
+      "toc": 49,
+      "both": 16
+    },
+    "中国人民大学出版社": {
+      "sample": 20,
+      "cover": 1,
+      "toc": 0,
+      "both": 0
+    },
+    "北京航空航天大学出版社": {
+      "sample": 71,
+      "cover": 3,
+      "toc": 1,
+      "both": 0
+    },
+    "西安电子科技大学出版社": {
+      "sample": 120,
+      "cover": 26,
+      "toc": 39,
+      "both": 23
+    },
+    "安徽大学出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "北京师范大学出版社": {
+      "sample": 4,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "重庆大学出版社": {
+      "sample": 11,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "冶金工业出版社": {
+      "sample": 10,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "国防工业出版社": {
+      "sample": 38,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "中国纺织出版社有限公司": {
+      "sample": 8,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "哈尔滨工业大学出版社": {
+      "sample": 26,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "北京邮电大学出版社": {
+      "sample": 49,
+      "cover": 2,
+      "toc": 0,
+      "both": 0
+    },
+    "北京时代华文书局": {
+      "sample": 2,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "科学技术文献出版社": {
+      "sample": 6,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "中国原子能出版社": {
+      "sample": 28,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "吉林科学技术出版社": {
+      "sample": 17,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "中国农业大学出版社": {
+      "sample": 1,
+      "cover": 1,
+      "toc": 0,
+      "both": 0
+    },
+    "暨南大学出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "同济大学出版社": {
+      "sample": 4,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "河北科学技术出版社": {
+      "sample": 4,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "华中科技大学出版社": {
+      "sample": 58,
+      "cover": 0,
+      "toc": 10,
+      "both": 0
+    },
+    "百花洲文艺出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "文汇出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "中国石化出版社": {
+      "sample": 7,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "北京理工大学出版社有限责任公司": {
+      "sample": 31,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "云南大学出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "新华出版社": {
+      "sample": 2,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "四川大学出版社": {
+      "sample": 7,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "中国商业出版社": {
+      "sample": 13,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "天津科学技术出版社": {
+      "sample": 9,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "哈尔滨工程大学出版社": {
+      "sample": 20,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "江苏大学出版社": {
+      "sample": 3,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "武汉大学出版社": {
+      "sample": 14,
+      "cover": 1,
+      "toc": 0,
+      "both": 0
+    },
+    "大连海事大学出版社": {
+      "sample": 2,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "经济管理出版社": {
+      "sample": 12,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "党建读物出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "北岳文艺出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "中国财政经济出版社": {
+      "sample": 6,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "民主与建设出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "上海人民美术出版社": {
+      "sample": 1,
+      "cover": 1,
+      "toc": 1,
+      "both": 1
+    },
+    "上海交通大学出版社": {
+      "sample": 32,
+      "cover": 4,
+      "toc": 4,
+      "both": 4
+    },
+    "中国农业出版社": {
+      "sample": 2,
+      "cover": 1,
+      "toc": 0,
+      "both": 0
+    },
+    "中国人民公安大学出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "中国石油大学出版社": {
+      "sample": 3,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "厦门大学出版社": {
+      "sample": 9,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "湖南大学出版社": {
+      "sample": 11,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "南京大学出版社": {
+      "sample": 9,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "中国宇航出版社": {
+      "sample": 2,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "西南交通大学出版社": {
+      "sample": 19,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "浙江大学出版社": {
+      "sample": 24,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "苏州大学出版社": {
+      "sample": 3,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "北京联合出版公司": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "经济科学出版社": {
+      "sample": 9,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "国防科技大学出版社": {
+      "sample": 4,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "郑州大学出版社": {
+      "sample": 6,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "天津大学出版社": {
+      "sample": 11,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "中国传媒大学出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "石油工业出版社": {
+      "sample": 3,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "航空工业出版社": {
+      "sample": 11,
+      "cover": 3,
+      "toc": 3,
+      "both": 3
+    },
+    "西北工业大学出版社": {
+      "sample": 29,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "中国矿业大学出版社有限责任公司": {
+      "sample": 3,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "江西高校出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "黄河水利出版社": {
+      "sample": 3,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "汕头大学出版社": {
+      "sample": 6,
+      "cover": 1,
+      "toc": 0,
+      "both": 0
+    },
+    "首都经济贸易大学出版社": {
+      "sample": 8,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "中国金融出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "复旦大学出版社有限公司": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "广东人民出版社": {
+      "sample": 3,
+      "cover": 1,
+      "toc": 0,
+      "both": 0
+    },
+    "东北林业大学出版社": {
+      "sample": 5,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "延边大学出版社": {
+      "sample": 9,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "上海科学技术文献出版社": {
+      "sample": 2,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "东北大学出版社": {
+      "sample": 6,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "中国矿业大学出版社": {
+      "sample": 8,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "北京希望电子出版社": {
+      "sample": 4,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "立信会计出版社": {
+      "sample": 3,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "北京工业大学出版社": {
+      "sample": 5,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "浙江工商大学出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "光明日报出版社": {
+      "sample": 2,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "中国经济出版社": {
+      "sample": 3,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "西南财经大学出版社": {
+      "sample": 3,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "山东友谊出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "湖南科学技术出版社": {
+      "sample": 4,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "知识产权出版社": {
+      "sample": 2,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "气象出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "吉林出版集团股份有限公司": {
+      "sample": 6,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "华南理工大学出版社": {
+      "sample": 3,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "中国人口出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "中国建筑工业出版社": {
+      "sample": 4,
+      "cover": 1,
+      "toc": 0,
+      "both": 0
+    },
+    "教育科学出版社": {
+      "sample": 2,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "中南大学出版社": {
+      "sample": 4,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "西安交通大学出版社": {
+      "sample": 16,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "中国科学技术出版社": {
+      "sample": 14,
+      "cover": 2,
+      "toc": 0,
+      "both": 0
+    },
+    "中国统计出版社有限公司": {
+      "sample": 2,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "岭南美术出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "大连理工大学出版社": {
+      "sample": 9,
+      "cover": 2,
+      "toc": 0,
+      "both": 0
+    },
+    "中国轻工业出版社": {
+      "sample": 2,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "中国地质大学出版社": {
+      "sample": 4,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "广东高等教育出版社": {
+      "sample": 2,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "北京交通大学出版社": {
+      "sample": 6,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "北京语言大学出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "中国商务出版社": {
+      "sample": 3,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "黑龙江科学技术出版社": {
+      "sample": 5,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "华龄出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "湘潭大学出版社": {
+      "sample": 4,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "中信出版集团": {
+      "sample": 3,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "合肥工业大学出版社": {
+      "sample": 9,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "上海大学出版社": {
+      "sample": 2,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "重庆出版社": {
+      "sample": 2,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "人民交通出版社股份有限公司": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 1,
+      "both": 0
+    },
+    "法律出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "大象出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "学苑出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "中国建材工业出版社": {
+      "sample": 1,
+      "cover": 1,
+      "toc": 0,
+      "both": 0
+    },
+    "东北财经大学出版社": {
+      "sample": 5,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "中译出版社": {
+      "sample": 4,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "中信出版集团有限公司": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "兰州大学出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "广东经济出版社": {
+      "sample": 3,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "中国华侨出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "河南大学出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "当代世界出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "华文出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "辽宁科学技术出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "复旦大学出版社": {
+      "sample": 2,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "研究出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "人民日报出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "河海大学出版社": {
+      "sample": 3,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "上海财经大学出版社": {
+      "sample": 2,
+      "cover": 1,
+      "toc": 1,
+      "both": 1
+    },
+    "黑龙江大学出版社": {
+      "sample": 2,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "社会科学文献出版社": {
+      "sample": 2,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "浙江人民出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "原子能出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "中山大学出版社": {
+      "sample": 3,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "湖北科学技术出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "地质出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "西南大学出版社": {
+      "sample": 2,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "九州出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "中国民主法制出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "山东科学技术出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "武汉理工大学出版社": {
+      "sample": 8,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "中国市场出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "南开大学出版社": {
+      "sample": 2,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "知识产权出版社有限责任公司": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "华东师范大学出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "云南美术出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "人民出版社": {
+      "sample": 2,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "东华大学出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "上海教育出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "北京出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "上海科技教育出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "兵器工业出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "广西科学技术出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "广西师范大学出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "化学出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "吉林文史出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "吉林人民出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "中国海洋大学出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "哈尔滨出版社": {
+      "sample": 3,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "上海科学技术出版社": {
+      "sample": 2,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "中国社会科学出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "成都电子科大出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "商务印书馆": {
+      "sample": 2,
+      "cover": 0,
+      "toc": 1,
+      "both": 0
+    },
+    "江西科学技术出版社": {
+      "sample": 2,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "山东大学出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    },
+    "企业管理出版社": {
+      "sample": 1,
+      "cover": 0,
+      "toc": 0,
+      "both": 0
+    }
+  },
+  "input_path": "C:\\大学文件\\项目\\Library-AI-Agent\\resources\\knowledge_base\\books\\可借_2021-2022_外文图书清单_已标注.xlsx",
+  "input_sha256": "7c9b88ca6dbc140d94e3a35f7f7fab42b1e71543db6555ac5f9552bcc07df36e",
+  "input_count": 6621,
+  "processed_count": 6621,
+  "denominator": 6621,
+  "schema_version": 3,
+  "started_at": "2026-11-30T09:38:31+00:00",
+  "finished_at": "2026-12-01T05:26:32+00:00",
+  "zero_budget": true,
+  "runtime_seconds": 71281.4,
+  "directory_levels": {
+    "detailed": 3308,
+    "chapter_only": 199
+  },
+  "missing_fields": {
+    "cover": 3718,
+    "toc": 3114
+  },
+  "manual_review_count": 4257,
+  "reuse": {
+    "mapped_records": 100,
+    "records_with_reused_assets": 87,
+    "selected_assets": {
+      "cover": 84,
+      "toc": 70
+    },
+    "new_selected_assets": {
+      "cover": 2819,
+      "toc": 3437
+    },
+    "any_reused_assets": {
+      "cover": 84,
+      "toc": 70
+    }
+  },
+  "connection_recovery_records": 3078,
+  "validation": {
+    "verified_cover_files": 2921,
+    "excluded_placeholder_files": 11,
+    "excluded_wrong_book_images": 1,
+    "same_image_multiple_isbns": [],
+    "jsonl_records": 6621,
+    "csv_records": 6621,
+    "unique_ids": 6621,
+    "input_path_matches": true,
+    "input_sha256_matches": true,
+    "statistics_recomputed": true,
+    "processed_all": true,
+    "full_acceptance_passed": true,
+    "resume_no_new_network_requests": true,
+    "resume_no_duplicate_progress_events": true,
+    "resume_record_ids_unchanged": true,
+    "unrecovered_connection_failures_in_missing_records": 0,
+    "database_write_calls_in_collection_modules": 0
+  },
+  "source_suspensions": {
+    "sanmin": "Three consecutive source failures: Server disconnected without sending a response."
+  },
+  "missing_reason_counts": {
+    "publisher:not_found": 1223,
+    "ituring:not_applicable": 3229,
+    "epubit:not_applicable": 3229,
+    "tenlong:access_restricted": 3850,
+    "aijiaocai:matched": 915,
+    "sanmin:not_found": 44,
+    "publisher:no_official_url": 392,
+    "aijiaocai:not_found": 2935,
+    "publisher:source_unconfigured": 2171,
+    "ituring:not_found": 620,
+    "epubit:matched": 342,
+    "sanmin:matched": 83,
+    "publisher:matched": 59,
+    "epubit:version_unverified": 279,
+    "sanmin:request_error": 2,
+    "sanmin:source_suspended": 3721,
+    "publisher:request_error": 5,
+    "ituring:matched": 1
+  },
+  "acceptance": {
+    "input_fingerprint_and_record_identity": true,
+    "csv_bom_and_row_mapping": true,
+    "image_dimensions_and_hashes_checked": 2921,
+    "source_tocs_checked": 3516,
+    "original_sample_records_mapped": 100,
+    "reused_source_assets_preserved": {
+      "cover": 102,
+      "toc": 79
+    },
+    "historical_outputs_retained": true,
+    "git_ignore_rules_verified": true,
+    "stratified_sample_size": 160,
+    "toc_contamination_flags": 21,
+    "unresolved_toc_contamination_flags": 0,
+    "different_isbn_image_groups": 0,
+    "manual_toc_reviews": 51,
+    "manual_cover_reviews": 9
+  },
+  "requests_by_host": {
+    "www.sanmin.com.tw": 391,
+    "www.aijiaocai.com": 5993,
+    "img.aijiaocai.com": 487,
+    "www.ryjiaoyu.com": 1342,
+    "api.ituring.com.cn": 1528,
+    "www.epubit.com": 2078,
+    "www.cmpedu.com": 1269,
+    "s.cmpedu.com": 322,
+    "cdnec.sanmin.com.tw": 157,
+    "www.tup.com.cn": 6613,
+    "cdn-tiny.ryjiaoyu.com": 1,
+    "file.ituring.com.cn": 88,
+    "www.phei.com.cn": 2,
+    "www.ecsponline.com": 544
+  },
+  "targeted_tests": {
+    "passed": 9,
+    "failed": 0,
+    "command": "python -m unittest discover -s scripts -p test_book_metadata_full.py"
+  },
+  "quality_repairs": {
+    "wrong_book_images_rejected": 1,
+    "replacement_cover_found": true,
+    "toc_source_records_corrected": 19,
+    "restored_heading_records": 15,
+    "printed_footer_records_cleaned": 3,
+    "truncated_format_marker_records": 1,
+    "offline_repair_network_requests": 0
+  },
+  "final_artifact_sha256": {
+    "metadata.jsonl": "cdb83ef0238065aa8854040f195da3baf917a09c1f932cc0a6c70b376787dfd6",
+    "results.csv": "51fa08c1bdd0483112dc3487d429bb33a22f13f677ebab4e8bca98159b8decdc"
+  },
+  "accepted_at": "2026-12-01T13:31:54+08:00"
+}
