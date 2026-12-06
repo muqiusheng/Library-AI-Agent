@@ -9,11 +9,32 @@ from sqlalchemy import insert, select
 from test_conversation_memory import memory_session as memory_session
 
 from app.db.models import Book, Holding, ImportIssue
+from app.integrations.library.local import LocalLibraryAdapter
 from app.pipelines.book_purposes import backfill_book_purposes
 from app.pipelines.import_excel import ExcelLibraryImporter
 from app.schemas.conversation import LearningNeedState
 from app.services.need_clarification_service import NeedClarificationService
 from app.services.recommendation_service import RecommendationService, RerankItem, RerankOutput
+
+
+def test_purpose_retrieval_adds_related_books_beyond_generic_cutoff(memory_session):
+    session, _, _ = memory_session
+    exact, matching, other = list(session.scalars(select(Book)))[:3]
+    exact.title, matching.title, other.title = "Rust", "Rust 开发实训", "不相关图书"
+    exact.purpose_tags = None
+    matching.purpose_tags = ["课程学习", "项目实践"]
+    other.purpose_tags = ["项目实践"]
+    matching.description = other.description = None
+    session.flush()
+    library = LocalLibraryAdapter(session, vector_store=SimpleNamespace(query=lambda **kwargs: []))
+
+    baseline = library.search_candidates("Rust", topic="Rust", limit=1)
+    expanded = library.search_candidates(
+        "Rust", topic="Rust", limit=1, requested_purposes=("项目实践",)
+    )
+
+    assert [book.id for book in baseline] == [exact.id]
+    assert [book.id for book in expanded] == [exact.id, matching.id]
 
 
 def test_purpose_import_and_backfill_keep_book_ids(memory_session, tmp_path):

@@ -4,6 +4,7 @@ from uuid import UUID
 from sqlalchemy import case, func, literal, or_, select
 from sqlalchemy.orm import Session, selectinload
 
+from app.core.book_purposes import PURPOSE_LABELS
 from app.core.errors import AppError
 from app.db.models import Book, DataVersion, DataVersionStatus
 from app.integrations.embeddings.bge import BGEEmbeddingProvider
@@ -53,6 +54,7 @@ class LocalLibraryAdapter:
         limit: int = 50,
         topic: str = "",
         semantic_scores: dict[UUID, float] | None = None,
+        requested_purposes: tuple[str, ...] = (),
     ) -> list[Book]:
         version_id = self.published_version_id()
         hits = self.vector_store.query(data_version_id=version_id, text=query, limit=limit)
@@ -79,7 +81,46 @@ class LocalLibraryAdapter:
                 ranks[book_id] = ranks.get(book_id, 0.0) + 1 / (60 + rank)
         exact_ids = {row.id for row in lexical if row.exact}
         ordered = sorted(ranks, key=lambda key: (key in exact_ids, ranks[key]), reverse=True)
-        return self.get_books(ordered[:limit])
+        selected = ordered[:limit]
+        if requested_purposes and topic:
+            # Reserve additional recall for relevant tagged books outside the generic shortlist.
+            # Keep the original shortlist intact for books with missing or different labels.
+            subject_hits = [
+                (
+                    Book.title.icontains(token, autoescape=True),
+                    Book.description.icontains(token, autoescape=True),
+                )
+                for token in self._tokens(topic)[:8]
+            ]
+            if subject_hits:
+                title_match = sum(
+                    (case((title, 1), else_=0) for title, _ in subject_hits), literal(0)
+                )
+                subject_match = sum(
+                    (
+                        case((or_(title, description), 1), else_=0)
+                        for title, description in subject_hits
+                    ),
+                    literal(0),
+                )
+                purpose_query = (
+                    select(Book.id)
+                    .where(
+                        Book.data_version_id == version_id,
+                        Book.id.not_in(selected),
+                        subject_match > 0,
+                        or_(
+                            *(
+                                Book.purpose_tags[i].as_string().in_(requested_purposes)
+                                for i in range(len(PURPOSE_LABELS))
+                            )
+                        ),
+                    )
+                    .order_by(exact.desc(), subject_match.desc(), title_match.desc(), Book.id)
+                    .limit(min(15, limit))
+                )
+                selected.extend(self.session.scalars(purpose_query))
+        return self.get_books(selected)
 
     @staticmethod
     def _tokens(query: str) -> list[str]:

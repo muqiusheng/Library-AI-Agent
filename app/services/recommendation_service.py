@@ -232,6 +232,10 @@ class RecommendationService:
             if str(value).strip()
         ]
         topic, search_text = self._search_need(query, constraint_values)
+        purpose = need.get("learning_goal") or ""
+        if not purpose and not need.get("topic"):
+            purpose = search_text.replace(topic, "").strip()
+        requested_purposes = requested_book_purposes(purpose)
         recent_ratings = self.session.execute(
             select(RecommendationFeedback, Book)
             .join(Book, Book.id == RecommendationFeedback.book_id)
@@ -277,6 +281,7 @@ class RecommendationService:
                     limit=limit,
                     topic=topic,
                     semantic_scores=semantic_scores,
+                    requested_purposes=requested_purposes,
                 )
                 eligible, _ = self._filter_candidates(
                     candidates,
@@ -325,12 +330,6 @@ class RecommendationService:
             "retained_from_previous": 0,
         }
         await notify(filter_stats=stats, retry_stages=["retrieving", "comparing"])
-
-        need = constraint_values.get("learning_need") or {}
-        purpose = need.get("learning_goal") or ""
-        if not purpose and not need.get("topic"):
-            purpose = search_text.replace(topic, "").strip()
-        requested_purposes = requested_book_purposes(purpose)
 
         def score(book):
             return self._score(

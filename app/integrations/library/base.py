@@ -16,6 +16,7 @@ class LibraryPort(Protocol):
         limit: int = 50,
         topic: str = "",
         semantic_scores: dict[UUID, float] | None = None,
+        requested_purposes: tuple[str, ...] = (),
     ) -> list[Book]: ...
 
     def get_book(self, book_id: UUID) -> Book | None: ...
