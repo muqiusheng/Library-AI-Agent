@@ -8,6 +8,7 @@ from sqlalchemy import desc, select
 
 from app.db.models import DataVersion, DataVersionStatus
 from app.db.session import SessionLocal
+from app.pipelines.book_purposes import backfill_book_purposes
 from app.pipelines.content_orientation import backfill_content_orientation
 from app.pipelines.import_excel import ExcelLibraryImporter, report_as_dict
 from app.pipelines.index import BookIndexService
@@ -52,6 +53,13 @@ def build_parser() -> argparse.ArgumentParser:
     )
     orientation_parser.add_argument("--version", type=UUID)
     orientation_parser.add_argument("--reindex", action="store_true")
+    purpose_parser = subparsers.add_parser(
+        "backfill-book-purposes", help="update purpose labels from the matching library Excel"
+    )
+    purpose_parser.add_argument("file", type=Path)
+    purpose_parser.add_argument(
+        "--version", type=UUID, help="data version UUID; defaults to latest published"
+    )
     demo_parser = subparsers.add_parser("seed-demo", help="create two idempotent demo students")
     demo_parser.add_argument("--password-env", default="BOOKPATH_DEMO_PASSWORD")
     subparsers.add_parser(
@@ -114,6 +122,15 @@ def main() -> int:
             if args.reindex:
                 report["indexed"] = BookIndexService(session).build(version_id)
         print(json.dumps(report, ensure_ascii=False))
+        return 0
+    if args.command == "backfill-book-purposes":
+        with SessionLocal() as session:
+            version_id = resolve_data_version(session, args.version)
+            try:
+                report = backfill_book_purposes(session, version_id, args.file)
+            except ValueError as exc:
+                raise SystemExit(str(exc)) from exc
+        print(json.dumps({"data_version_id": str(version_id), **report}, ensure_ascii=False))
         return 0
     if args.command == "seed-demo":
         password = os.getenv(args.password_env)

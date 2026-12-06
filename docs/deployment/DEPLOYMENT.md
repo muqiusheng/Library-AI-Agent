@@ -163,6 +163,16 @@ docker compose exec backend .venv/bin/python -m app.cli build-index
 
 请等待每条命令结束后再执行下一条。数据量较大时，导入和索引构建可能需要数分钟，并占用较多内存。相同 Excel 重复导入时，系统会利用 SHA-256 做幂等保护。
 
+如果当前已发布版本来自同一份馆藏表，并且仅补充了“用途”标注，更新后端并执行数据库迁移后，可以原地回填：
+
+```powershell
+docker compose cp "resources/knowledge_base/books/可借_2021-2022_外文图书清单_已标注.xlsx" backend:/tmp/library-purpose.xlsx
+docker compose exec backend .venv/bin/alembic upgrade head
+docker compose exec backend .venv/bin/python -m app.cli backfill-book-purposes /tmp/library-purpose.xlsx
+```
+
+可通过 `--version` 指定馆藏版本。回填会校验工作簿与目标版本的图书集合，保留现有图书 ID 和向量索引。新导入的 Excel 会直接读取“用途”列。用途匹配用于排序加分，空白记录仍可参与推荐。
+
 完成后即可用普通学生账号体验完整推荐。你可以在页面注册，也可以创建两个演示学生：
 
 ```powershell

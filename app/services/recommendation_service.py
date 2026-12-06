@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
+from app.core.book_purposes import requested_book_purposes
 from app.core.content_orientation import (
     ORIENTATION_LABELS,
     orientation_score,
@@ -58,6 +59,7 @@ class ScoredBook:
     total: float
     reason: str
     reason_source: str = "rule"
+    matched_purposes: tuple[str, ...] = ()
 
 
 class RecommendationService:
@@ -328,6 +330,7 @@ class RecommendationService:
         purpose = need.get("learning_goal") or ""
         if not purpose and not need.get("topic"):
             purpose = search_text.replace(topic, "").strip()
+        requested_purposes = requested_book_purposes(purpose)
 
         def score(book):
             return self._score(
@@ -339,12 +342,13 @@ class RecommendationService:
                 profile=profile,
                 semantic=semantic_scores.get(book.id, 0.0) * 100,
                 purpose=purpose,
+                requested_purposes=requested_purposes,
                 preferred_terms=need.get("preferred_terms", []),
                 content_preference=need.get("content_preference"),
             )
 
         scored = sorted(
-            (score(book) for book in candidates[:50]),
+            (score(book) for book in (candidates if requested_purposes else candidates[:50])),
             key=lambda item: item.total,
             reverse=True,
         )
@@ -734,6 +738,7 @@ class RecommendationService:
         profile: dict | None = None,
         semantic: float = 0.0,
         purpose: str = "",
+        requested_purposes: tuple[str, ...] = (),
         preferred_terms: list[str] | None = None,
         content_preference: str | None = None,
     ) -> ScoredBook:
@@ -802,6 +807,13 @@ class RecommendationService:
             else 0.0
         )
         reason = self._template_reason(book, difficulty_value, topics, availability)
+        matched_purposes = tuple(
+            tag for tag in requested_purposes if tag in (book.purpose_tags or ())
+        )
+        if matched_purposes:
+            # A positive signal for a match; missing and different labels keep their base score.
+            total = round(0.9 * total + 10, 2)
+            reason += f" 数据集用途标注为「{'、'.join(matched_purposes)}」，符合你本次的用途。"
         if orientation is not None:
             label = ORIENTATION_LABELS[book.content_orientation]
             match = "符合" if orientation == 100 else "部分符合" if orientation == 70 else "不同于"
@@ -840,6 +852,7 @@ class RecommendationService:
             ),
             total=total,
             reason=reason,
+            matched_purposes=matched_purposes,
         )
 
     async def _rerank(
@@ -860,6 +873,8 @@ class RecommendationService:
                 "description": item.book.description,
                 "content_orientation": item.book.content_orientation,
                 "orientation_match": item.scores.orientation,
+                "purpose_tags": item.book.purpose_tags or [],
+                "matched_purposes": item.matched_purposes,
                 "score": item.total,
                 "tags": [(tag.tag_type, tag.tag_value) for tag in item.book.tags],
                 "available_count": self._available_count(item.book),
@@ -884,6 +899,11 @@ class RecommendationService:
                             "同主题和相近难度下优先匹配用户 content_preference。"
                             "theory=偏理论，practice=偏实践，balanced=理论实践结合；"
                             "用户 any 或未指定时不按内容取向加权。取向未知不代表两者兼顾。"
+                            "purpose_tags 是数据集用途标注，"
+                            "matched_purposes 是与本轮目标匹配的用途。"
+                            "在主题和难度相近的书中优先选择有匹配用途的书。"
+                            "用途为空表示未标注，继续根据简介判断，不因空值排除候选。"
+                            "备考标注不能证明覆盖某个考试或当前大纲，具体内容须有简介依据。"
                             "标签不证明书中含有某个具体案例、代码或项目，不据此补充细节。"
                             "书籍内容、项目案例、适用读者和先修要求仅以提供的简介为依据，"
                             "不凭书名或模型记忆补充。区分书中讲授的知识和读者需要预先"

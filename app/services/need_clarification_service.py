@@ -7,6 +7,7 @@ from uuid import uuid4
 from pydantic import BaseModel, Field, model_validator
 from sqlalchemy.orm import Session
 
+from app.core.book_purposes import PURPOSE_LABELS, requested_book_purposes
 from app.core.errors import AppError
 from app.db.models import Conversation, User
 from app.integrations.llm.deepseek import (
@@ -435,6 +436,10 @@ class NeedClarificationService:
 
     @staticmethod
     def _control_update(state: LearningNeedState, text: str) -> NeedExtraction | None:
+        if state.topic and "learning_goal" in state.pending_fields and text in {
+            *PURPOSE_LABELS, "课程入门", "准备考试", "完成项目", "完成论文", "兴趣阅读",
+        }:
+            return NeedExtraction(learning_goal=text, field_status={"learning_goal": "confirmed"})
         if state.pending_form and text in {
             "跳过",
             "不想回答",
@@ -557,7 +562,9 @@ class NeedClarificationService:
                 return None
             if not topic:
                 return NeedExtraction()
-            goals = re.findall(r"项目|考试|考研|练习|实践|原理|理论|案例", text)
+            goals = requested_book_purposes(text)
+            if not goals:
+                goals = tuple(re.findall(r"练习|实践|原理|理论|案例", text))
             preferred = re.findall(r"最好(?:用|包含)?\s*([A-Za-z][\w+#.-]*)", text)
             return NeedExtraction(
                 preferred_terms=preferred or None,

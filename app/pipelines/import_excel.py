@@ -12,6 +12,7 @@ from psycopg.types.json import Jsonb
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.book_purposes import PURPOSE_COLUMNS, combine_book_purposes, parse_book_purposes
 from app.core.content_orientation import ORIENTATION_LABELS, parse_orientation
 from app.db.models import (
     DataVersion,
@@ -47,6 +48,7 @@ BOOK_COLUMNS = (
     "publication_year",
     "description",
     "content_orientation",
+    "purpose_tags",
     "pages",
     "price",
     "volume_issue",
@@ -123,6 +125,14 @@ def _aggregate_key(row: dict[str, Any], isbn10: str | None, isbn13: str | None) 
     return "meta:" + _fingerprint(
         [row.get("题名"), row.get("责任者"), row.get("出版社"), row.get("出版年"), row.get("卷期")]
     )
+
+
+def _book_fingerprint(key: str) -> str:
+    return hashlib.sha256(f"{CLEANING_VERSION}|{key}".encode()).hexdigest()
+
+
+def _purpose_value(row: dict[str, Any]) -> str | None:
+    return next((row[column] for column in PURPOSE_COLUMNS if column in row), None)
 
 
 def _chunks[T](items: list[T], size: int = BATCH_SIZE):
@@ -247,6 +257,20 @@ class ExcelLibraryImporter:
                 isbn_counts["missing"] += 1
 
             key = _aggregate_key(row, isbn10, isbn13)
+            raw_purpose = _purpose_value(row)
+            try:
+                purposes = parse_book_purposes(raw_purpose)
+            except ValueError as exc:
+                purposes = []
+                self._issue(
+                    issue_rows,
+                    batch.id,
+                    excel_row_no,
+                    "用途",
+                    "invalid_value",
+                    raw_purpose,
+                    str(exc),
+                )
             try:
                 orientation = parse_orientation(row.get("内容取向"))
             except ValueError:
@@ -262,7 +286,6 @@ class ExcelLibraryImporter:
                 )
             book_id = book_rows.get(key, {}).get("id") or uuid4()
             publication_year = parse_year(row.get("出版年"))
-            source_fingerprint = hashlib.sha256(f"{CLEANING_VERSION}|{key}".encode()).hexdigest()
             if key not in book_rows:
                 book_rows[key] = {
                     "id": book_id,
@@ -277,10 +300,11 @@ class ExcelLibraryImporter:
                     "publication_year": publication_year,
                     "description": row.get("简介"),
                     "content_orientation": orientation,
+                    "purpose_tags": None,
                     "pages": parse_pages(row.get("页码")),
                     "price": parse_decimal(row.get("价格")),
                     "volume_issue": row.get("卷期"),
-                    "source_fingerprint": source_fingerprint,
+                    "source_fingerprint": _book_fingerprint(key),
                     "created_at": datetime.now(UTC),
                     "updated_at": datetime.now(UTC),
                 }
@@ -300,6 +324,9 @@ class ExcelLibraryImporter:
                     )
                 else:
                     book_rows[key]["content_orientation"] = orientation
+            if purposes:
+                book = book_rows[key]
+                book["purpose_tags"] = combine_book_purposes(book["purpose_tags"] or [], purposes)
             book_status = map_book_status(row.get("书刊状态"), row.get("流通状态"))
             circulation_status = map_circulation_status(row.get("书刊状态"), row.get("流通状态"))
             status_counts[book_status] += 1
