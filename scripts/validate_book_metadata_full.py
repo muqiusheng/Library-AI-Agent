@@ -47,10 +47,16 @@ def validate():
     dimensions = 0
     toc_count = 0
     flags = []
+    toc_mix_flags = []
+    small_covers = []
+    title_identity_warnings = []
     fingerprints = defaultdict(list)
     contamination = re.compile(
         r"加入購物車|加入购物车|立即購買|立即购买|會員登入|会员登录|网站地图|網站地圖|"
         r"Copyright\s*©|ICP[备備]\s*\d+|您(?:当前|當前)的位置", re.I)
+    toc_mix_pattern = re.compile(
+        r"内容简介|编辑推荐|作者简介|本书配套资源|音视频资源|在线试读|精彩书摘", re.I
+    )
     for row in rows:
         for source in adapters.SOURCES:
             result = row[source]
@@ -65,6 +71,18 @@ def validate():
                     assert file.suffix.lower() == {"JPEG": ".jpg", "PNG": ".png", "WEBP": ".webp", "GIF": ".gif"}[image.format]
                     image.load()
                 dimensions += 1
+                size_bytes = file.stat().st_size
+                if size_bytes < 5120 or min(cover["width"], cover["height"]) < 150:
+                    small_covers.append({
+                        "row": row["row"],
+                        "isbn": row["isbn"],
+                        "source": source,
+                        "path": cover["path"],
+                        "bytes": size_bytes,
+                        "width": cover["width"],
+                        "height": cover["height"],
+                        "sha256": cover["sha256"],
+                    })
                 fingerprints[cover["sha256"]].append({"row": row["row"], "isbn": row["isbn"],
                                                         "source": source, "path": cover["path"]})
             toc = result.get("toc")
@@ -78,6 +96,45 @@ def validate():
                 if found:
                     flags.append({"row": row["row"], "source": source, "issue": "possible_toc_contamination",
                                   "evidence": toc["text"][max(0, found.start()-70):found.end()+100]})
+                mix_found = toc_mix_pattern.search(toc["text"])
+                first_line = next((ln.strip() for ln in toc["text"].splitlines() if ln.strip()), "")
+                first_compact = re.sub(r"\s+", "", first_line)
+                long_intro_head = len(first_compact) > 120 and not adapters.TOC_NUMBER.search(first_line)
+                if mix_found or long_intro_head:
+                    toc_mix_flags.append({
+                        "row": row["row"],
+                        "isbn": row["isbn"],
+                        "source": source,
+                        "issue": "toc_mix_keyword" if mix_found else "long_unnumbered_first_line",
+                        "evidence": (
+                            toc["text"][max(0, mix_found.start()-50):mix_found.end()+80]
+                            if mix_found
+                            else first_line[:180]
+                        ),
+                    })
+            match_info = result.get("match") or {}
+            if match_info.get("title_variant") and (cover or toc):
+                cat_stem = re.split(r"[：:＝=/(（]", row["title"])[0]
+                page_title = match_info.get("page_title") or ""
+                cat_cjk = set(re.findall(r"[\u4e00-\u9fff]", cat_stem))
+                page_cjk = set(re.findall(r"[\u4e00-\u9fff]", page_title))
+                is_cross_lang = (bool(cat_cjk) != bool(page_cjk))
+                if not is_cross_lang:
+                    cat_tokens = set(re.findall(r"[\u4e00-\u9fff]|[a-z0-9]{2,}", adapters.text_key(cat_stem)))
+                    page_tokens = set(re.findall(r"[\u4e00-\u9fff]|[a-z0-9]{2,}", adapters.text_key(page_title)))
+                    if cat_tokens:
+                        overlap = len(cat_tokens & page_tokens)
+                        ratio = overlap / len(cat_tokens)
+                        if overlap < 2 and ratio < 0.25:
+                            title_identity_warnings.append({
+                                "row": row["row"],
+                                "isbn": row["isbn"],
+                                "source": source,
+                                "catalog_title": row["title"],
+                                "page_title": page_title,
+                                "overlap": overlap,
+                                "ratio": round(ratio, 3),
+                            })
     duplicate_images = [items for items in fingerprints.values() if len({r["isbn"] for r in items}) > 1]
 
     old_dir = full.ROOT / "outputs/book-metadata-pilot-20261130-v2"
@@ -90,7 +147,7 @@ def validate():
         assert current.get("reuse_origins")
         for source in adapters.SOURCES:
             for kind in ("cover", "toc"):
-                original = previous[source].get(kind)
+                original = (previous.get(source) or {}).get(kind)
                 if not original:
                     continue
                 asset = current[source].get(kind)
@@ -120,7 +177,9 @@ def validate():
         for row in (fresh or items)[:2 if group[0] in {"source", "year"} else 1]:
             chosen[row["row"]] = row
     for row in rows:
-        if any("version_unverified" in r or "suspected_truncation" in r or "volume" in r for r in row["review_reasons"]):
+        has_dangdang = any(row[k] and row[k].get("source") == "dangdang" for k in ("cover", "toc"))
+        has_variant = any("title_variant" in r for r in row["review_reasons"])
+        if has_dangdang or has_variant or any("version_unverified" in r or "suspected_truncation" in r or "volume" in r for r in row["review_reasons"]):
             if row["row"] not in chosen and len(chosen) < 160:
                 chosen[row["row"]] = row
     sample = []
@@ -132,7 +191,16 @@ def validate():
             "toc_chars": len(toc.get("text", "")), "toc_start": toc.get("text", "")[:300],
             "toc_end": toc.get("text", "")[-300:]})
     adapters.write_json(output / "audit-sample.json", sample)
-    adapters.write_json(output / "audit-flags.json", {"toc_flags": flags, "shared_images": duplicate_images})
+    adapters.write_json(
+        output / "audit-flags.json",
+        {
+            "toc_flags": flags,
+            "shared_images": duplicate_images,
+            "toc_mix_flags": toc_mix_flags,
+            "small_covers": small_covers,
+            "title_identity_warnings": title_identity_warnings,
+        },
+    )
 
     paths = ["metadata.jsonl", "results.csv", "progress.jsonl", "input.json", "input-manifest.json",
              "client-state.json", "launcher.json", "run.log", "sample.tmp", "covers/probe.jpg", "cache/probe.bin"]
@@ -161,6 +229,9 @@ def validate():
         "stratified_sample_size": len(sample), "toc_contamination_flags": len(flags),
         "unresolved_toc_contamination_flags": sum((r["row"], r["source"]) not in resolved_flags for r in flags),
         "different_isbn_image_groups": len(duplicate_images),
+        "toc_mix_warning_count": len(toc_mix_flags),
+        "small_cover_warning_count": len(small_covers),
+        "title_identity_warning_count": len(title_identity_warnings),
         "manual_toc_reviews": len({(r["row"], r["source"]) for group in reviews.get("toc_reviews", []) for r in group["records"]}),
         "manual_cover_reviews": len({r["row"] for r in reviews.get("cover_reviews", [])}),
     }

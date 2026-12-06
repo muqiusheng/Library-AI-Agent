@@ -54,3 +54,5 @@ uploads/
 /outputs/book-metadata-full-*/*.log
 /outputs/book-metadata-full-*/*.tmp
 /outputs/book-metadata-full-*/audit-*.json
+/outputs/book-metadata-backfill-pilot-*/
+/outputs/book-metadata-full-*-backup-*/

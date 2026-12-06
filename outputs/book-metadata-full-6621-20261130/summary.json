@@ -6,22 +6,25 @@
   "sources": {
     "publisher": {
       "counts": {
-        "cover": 2159,
-        "toc": 2479,
-        "both": 2131
+        "cover": 2955,
+        "toc": 3015,
+        "both": 2608
       },
       "rates_percent": {
-        "cover": 32.61,
-        "toc": 37.44,
-        "both": 32.19
+        "cover": 44.63,
+        "toc": 45.54,
+        "both": 39.39
       },
       "statuses": {
-        "matched": 2512,
-        "source_unconfigured": 2310,
-        "not_found": 1375,
+        "matched": 3406,
+        "source_unconfigured": 1156,
+        "not_found": 1517,
         "no_official_url": 410,
+        "request_error": 22,
         "source_suspended": 7,
-        "request_error": 7
+        "access_restricted": 97,
+        "server_unavailable": 5,
+        "version_unverified": 1
       }
     },
     "ituring": {
@@ -46,14 +49,14 @@
     },
     "epubit": {
       "counts": {
-        "cover": 0,
+        "cover": 133,
         "toc": 324,
-        "both": 0
+        "both": 124
       },
       "rates_percent": {
-        "cover": 0.0,
+        "cover": 2.01,
         "toc": 4.89,
-        "both": 0.0
+        "both": 1.87
       },
       "statuses": {
         "not_applicable": 3451,
@@ -101,33 +104,54 @@
     },
     "sanmin": {
       "counts": {
-        "cover": 180,
-        "toc": 44,
-        "both": 44
+        "cover": 1868,
+        "toc": 319,
+        "both": 293
       },
       "rates_percent": {
-        "cover": 2.72,
-        "toc": 0.66,
-        "both": 0.66
+        "cover": 28.21,
+        "toc": 4.82,
+        "both": 4.43
       },
       "statuses": {
-        "not_found": 52,
-        "matched": 206,
+        "not_found": 493,
+        "matched": 2742,
         "not_attempted": 1049,
-        "request_error": 8,
-        "source_suspended": 5306
+        "request_error": 20,
+        "source_suspended": 2316,
+        "version_unverified": 1
+      }
+    },
+    "dangdang": {
+      "counts": {
+        "cover": 134,
+        "toc": 180,
+        "both": 56
+      },
+      "rates_percent": {
+        "cover": 2.02,
+        "toc": 2.72,
+        "both": 0.85
+      },
+      "statuses": {
+        "not_attempted": 4077,
+        "matched": 347,
+        "not_found": 8,
+        "request_error": 65,
+        "version_unverified": 11,
+        "source_suspended": 2113
       }
     },
     "combined": {
       "counts": {
-        "cover": 2903,
-        "toc": 3507,
-        "both": 2771
+        "cover": 5654,
+        "toc": 4498,
+        "both": 4464
       },
       "rates_percent": {
-        "cover": 43.85,
-        "toc": 52.97,
-        "both": 41.85
+        "cover": 85.39,
+        "toc": 67.94,
+        "both": 67.42
       },
       "statuses": {
         "total": 6621
@@ -135,47 +159,42 @@
     }
   },
   "network": {
-    "network_requests": 20820,
-    "downloaded_bytes": 1028761909,
-    "cache_hits": 1193,
-    "retries": 39,
-    "logged_requests": 20815,
+    "network_requests": 33989,
+    "downloaded_bytes": 2029818765,
+    "cache_hits": 1668,
+    "retries": 445,
+    "logged_requests": 33984,
     "malformed_historical_request_log_lines": [
       3874,
       15016
     ],
-    "diagnostic_probe_requests": 5,
-    "connectivity_recovery_probes": 1
+    "diagnostic_probe_requests": 5
   },
   "stopped_hosts": {
-    "cdn.ptpress.cn": [
-      "access_restricted",
-      "robots HTTP 403"
-    ],
     "www.tenlong.com.tw": [
       "access_restricted",
       "HTTP 403"
     ],
-    "cdn-tiny.ryjiaoyu.com": [
+    "www.sinobook.com.cn": [
       "access_restricted",
-      "robots HTTP 403"
+      "HTTP 403"
     ],
-    "www.sanmin.com.tw": [
+    "www.phei.com.cn": [
       "request_error",
-      "Server disconnected without sending a response."
+      "robots request failed"
     ]
   },
-  "updated_at": "2026-12-01T05:26:32+00:00",
+  "updated_at": "2026-12-02T13:38:28+00:00",
   "directory_completeness": {
-    "unchecked": 3457,
-    "excerpt": 50
+    "unchecked": 4428,
+    "excerpt": 70
   },
   "publishers": {
     "China Machine Press": {
       "sample": 11,
-      "cover": 8,
-      "toc": 8,
-      "both": 8
+      "cover": 11,
+      "toc": 9,
+      "both": 9
     },
     "高等教育出版社": {
       "sample": 60,
@@ -185,81 +204,81 @@
     },
     "东南大学出版社": {
       "sample": 47,
-      "cover": 0,
-      "toc": 0,
-      "both": 0
+      "cover": 25,
+      "toc": 3,
+      "both": 3
     },
     "Publishing House of Electronics Industry": {
       "sample": 6,
-      "cover": 1,
-      "toc": 1,
-      "both": 0
+      "cover": 6,
+      "toc": 5,
+      "both": 5
     },
     "人民邮电出版社": {
       "sample": 1030,
-      "cover": 430,
-      "toc": 811,
-      "both": 409
+      "cover": 1015,
+      "toc": 865,
+      "both": 863
     },
     "机械工业出版社": {
       "sample": 936,
-      "cover": 360,
-      "toc": 350,
-      "both": 350
+      "cover": 805,
+      "toc": 540,
+      "both": 525
     },
     "世界图书出版有限公司北京分公司": {
       "sample": 2,
-      "cover": 0,
+      "cover": 2,
       "toc": 0,
       "both": 0
     },
     "Southeast University Press": {
       "sample": 7,
-      "cover": 0,
-      "toc": 0,
-      "both": 0
+      "cover": 5,
+      "toc": 1,
+      "both": 1
     },
     "Metallurgical Industry Press": {
       "sample": 2,
-      "cover": 0,
-      "toc": 0,
-      "both": 0
+      "cover": 2,
+      "toc": 1,
+      "both": 1
     },
     "中国科学技术大学出版社": {
       "sample": 19,
-      "cover": 0,
-      "toc": 0,
-      "both": 0
+      "cover": 5,
+      "toc": 3,
+      "both": 3
     },
     "化学工业出版社": {
       "sample": 152,
-      "cover": 15,
-      "toc": 15,
-      "both": 13
+      "cover": 130,
+      "toc": 55,
+      "both": 55
     },
     "清华大学出版社": {
       "sample": 1703,
       "cover": 1702,
-      "toc": 1680,
-      "both": 1680
+      "toc": 1681,
+      "both": 1681
     },
     "电子科技大学出版社": {
       "sample": 17,
+      "cover": 2,
+      "toc": 2,
+      "both": 2
+    },
+    "China Electric Power Press": {
+      "sample": 1,
       "cover": 1,
       "toc": 1,
       "both": 1
     },
-    "China Electric Power Press": {
-      "sample": 1,
-      "cover": 0,
-      "toc": 0,
-      "both": 0
-    },
     "世界图书出版公司": {
       "sample": 3,
-      "cover": 0,
-      "toc": 0,
-      "both": 0
+      "cover": 3,
+      "toc": 2,
+      "both": 2
     },
     "Tsinghua University Press": {
       "sample": 1,
@@ -269,15 +288,15 @@
     },
     "South China University of Technology Press": {
       "sample": 1,
-      "cover": 0,
+      "cover": 1,
       "toc": 0,
       "both": 0
     },
     "北京大学出版社": {
       "sample": 75,
-      "cover": 5,
-      "toc": 9,
-      "both": 2
+      "cover": 74,
+      "toc": 25,
+      "both": 25
     },
     "清华大学出版": {
       "sample": 1,
@@ -287,147 +306,147 @@
     },
     "中国青年出版社": {
       "sample": 22,
-      "cover": 6,
-      "toc": 1,
-      "both": 1
+      "cover": 20,
+      "toc": 8,
+      "both": 8
     },
     "电子工业出版社": {
       "sample": 743,
-      "cover": 57,
-      "toc": 279,
-      "both": 32
+      "cover": 735,
+      "toc": 702,
+      "both": 700
     },
     "中国电力出版社": {
       "sample": 93,
-      "cover": 4,
-      "toc": 2,
-      "both": 1
+      "cover": 14,
+      "toc": 7,
+      "both": 6
     },
     "中国水利水电出版社": {
       "sample": 203,
-      "cover": 12,
-      "toc": 0,
-      "both": 0
+      "cover": 170,
+      "toc": 24,
+      "both": 24
     },
     "科学出版社": {
       "sample": 203,
-      "cover": 168,
-      "toc": 180,
-      "both": 166
+      "cover": 176,
+      "toc": 183,
+      "both": 172
     },
     "北京理工大学出版社": {
       "sample": 86,
-      "cover": 3,
-      "toc": 0,
-      "both": 0
+      "cover": 52,
+      "toc": 5,
+      "both": 5
     },
     "吉林大学出版社": {
       "sample": 18,
-      "cover": 0,
-      "toc": 0,
-      "both": 0
+      "cover": 5,
+      "toc": 1,
+      "both": 1
     },
     "中国广播影视出版社": {
       "sample": 2,
       "cover": 1,
-      "toc": 0,
-      "both": 0
+      "toc": 1,
+      "both": 1
     },
     "中国铁道出版社有限公司": {
       "sample": 95,
-      "cover": 16,
-      "toc": 49,
-      "both": 16
+      "cover": 86,
+      "toc": 65,
+      "both": 64
     },
     "中国人民大学出版社": {
       "sample": 20,
-      "cover": 1,
-      "toc": 0,
-      "both": 0
+      "cover": 13,
+      "toc": 6,
+      "both": 6
     },
     "北京航空航天大学出版社": {
       "sample": 71,
-      "cover": 3,
-      "toc": 1,
-      "both": 0
+      "cover": 60,
+      "toc": 14,
+      "both": 14
     },
     "西安电子科技大学出版社": {
       "sample": 120,
-      "cover": 26,
-      "toc": 39,
-      "both": 23
+      "cover": 120,
+      "toc": 117,
+      "both": 117
     },
     "安徽大学出版社": {
       "sample": 1,
-      "cover": 0,
+      "cover": 1,
       "toc": 0,
       "both": 0
     },
     "北京师范大学出版社": {
       "sample": 4,
-      "cover": 0,
+      "cover": 4,
       "toc": 0,
       "both": 0
     },
     "重庆大学出版社": {
       "sample": 11,
-      "cover": 0,
-      "toc": 0,
-      "both": 0
+      "cover": 6,
+      "toc": 2,
+      "both": 2
     },
     "冶金工业出版社": {
       "sample": 10,
-      "cover": 0,
-      "toc": 0,
-      "both": 0
+      "cover": 2,
+      "toc": 1,
+      "both": 1
     },
     "国防工业出版社": {
       "sample": 38,
-      "cover": 0,
-      "toc": 0,
-      "both": 0
+      "cover": 20,
+      "toc": 1,
+      "both": 1
     },
     "中国纺织出版社有限公司": {
       "sample": 8,
-      "cover": 0,
-      "toc": 0,
-      "both": 0
+      "cover": 4,
+      "toc": 1,
+      "both": 1
     },
     "哈尔滨工业大学出版社": {
       "sample": 26,
-      "cover": 0,
-      "toc": 0,
-      "both": 0
+      "cover": 5,
+      "toc": 1,
+      "both": 1
     },
     "北京邮电大学出版社": {
       "sample": 49,
-      "cover": 2,
-      "toc": 0,
-      "both": 0
+      "cover": 45,
+      "toc": 43,
+      "both": 43
     },
     "北京时代华文书局": {
       "sample": 2,
-      "cover": 0,
+      "cover": 2,
       "toc": 0,
       "both": 0
     },
     "科学技术文献出版社": {
       "sample": 6,
-      "cover": 0,
-      "toc": 0,
-      "both": 0
+      "cover": 3,
+      "toc": 1,
+      "both": 1
     },
     "中国原子能出版社": {
       "sample": 28,
-      "cover": 0,
-      "toc": 0,
-      "both": 0
+      "cover": 8,
+      "toc": 4,
+      "both": 4
     },
     "吉林科学技术出版社": {
       "sample": 17,
-      "cover": 0,
-      "toc": 0,
-      "both": 0
+      "cover": 2,
+      "toc": 1,
+      "both": 1
     },
     "中国农业大学出版社": {
       "sample": 1,
@@ -437,97 +456,97 @@
     },
     "暨南大学出版社": {
       "sample": 1,
-      "cover": 0,
+      "cover": 1,
       "toc": 0,
       "both": 0
     },
     "同济大学出版社": {
       "sample": 4,
-      "cover": 0,
+      "cover": 2,
       "toc": 0,
       "both": 0
     },
     "河北科学技术出版社": {
       "sample": 4,
-      "cover": 0,
+      "cover": 1,
       "toc": 0,
       "both": 0
     },
     "华中科技大学出版社": {
       "sample": 58,
-      "cover": 0,
-      "toc": 10,
-      "both": 0
+      "cover": 34,
+      "toc": 14,
+      "both": 13
     },
     "百花洲文艺出版社": {
       "sample": 1,
-      "cover": 0,
+      "cover": 1,
       "toc": 0,
       "both": 0
     },
     "文汇出版社": {
       "sample": 1,
-      "cover": 0,
+      "cover": 1,
       "toc": 0,
       "both": 0
     },
     "中国石化出版社": {
       "sample": 7,
-      "cover": 0,
-      "toc": 0,
-      "both": 0
+      "cover": 3,
+      "toc": 1,
+      "both": 1
     },
     "北京理工大学出版社有限责任公司": {
       "sample": 31,
-      "cover": 0,
-      "toc": 0,
-      "both": 0
+      "cover": 21,
+      "toc": 3,
+      "both": 3
     },
     "云南大学出版社": {
       "sample": 1,
-      "cover": 0,
+      "cover": 1,
       "toc": 0,
       "both": 0
     },
     "新华出版社": {
       "sample": 2,
-      "cover": 0,
-      "toc": 0,
-      "both": 0
+      "cover": 1,
+      "toc": 1,
+      "both": 1
     },
     "四川大学出版社": {
       "sample": 7,
-      "cover": 0,
+      "cover": 5,
       "toc": 0,
       "both": 0
     },
     "中国商业出版社": {
       "sample": 13,
-      "cover": 0,
+      "cover": 11,
       "toc": 0,
       "both": 0
     },
     "天津科学技术出版社": {
       "sample": 9,
-      "cover": 0,
-      "toc": 0,
-      "both": 0
+      "cover": 5,
+      "toc": 4,
+      "both": 4
     },
     "哈尔滨工程大学出版社": {
       "sample": 20,
-      "cover": 0,
-      "toc": 0,
-      "both": 0
+      "cover": 3,
+      "toc": 1,
+      "both": 1
     },
     "江苏大学出版社": {
       "sample": 3,
-      "cover": 0,
+      "cover": 1,
       "toc": 0,
       "both": 0
     },
     "武汉大学出版社": {
       "sample": 14,
-      "cover": 1,
+      "cover": 6,
       "toc": 0,
       "both": 0
     },
@@ -539,31 +558,31 @@
     },
     "经济管理出版社": {
       "sample": 12,
-      "cover": 0,
-      "toc": 0,
-      "both": 0
+      "cover": 5,
+      "toc": 2,
+      "both": 2
     },
     "党建读物出版社": {
       "sample": 1,
-      "cover": 0,
-      "toc": 0,
-      "both": 0
+      "cover": 1,
+      "toc": 1,
+      "both": 1
     },
     "北岳文艺出版社": {
       "sample": 1,
-      "cover": 0,
+      "cover": 1,
       "toc": 0,
       "both": 0
     },
     "中国财政经济出版社": {
       "sample": 6,
-      "cover": 0,
+      "cover": 3,
       "toc": 0,
       "both": 0
     },
     "民主与建设出版社": {
       "sample": 1,
-      "cover": 0,
+      "cover": 1,
       "toc": 0,
       "both": 0
     },
@@ -575,31 +594,31 @@
     },
     "上海交通大学出版社": {
       "sample": 32,
-      "cover": 4,
-      "toc": 4,
-      "both": 4
+      "cover": 8,
+      "toc": 6,
+      "both": 6
     },
     "中国农业出版社": {
       "sample": 2,
-      "cover": 1,
+      "cover": 2,
       "toc": 0,
       "both": 0
     },
     "中国人民公安大学出版社": {
       "sample": 1,
-      "cover": 0,
+      "cover": 1,
       "toc": 0,
       "both": 0
     },
     "中国石油大学出版社": {
       "sample": 3,
-      "cover": 0,
-      "toc": 0,
-      "both": 0
+      "cover": 2,
+      "toc": 1,
+      "both": 1
     },
     "厦门大学出版社": {
       "sample": 9,
-      "cover": 0,
+      "cover": 4,
       "toc": 0,
       "both": 0
     },
@@ -611,45 +630,45 @@
     },
     "南京大学出版社": {
       "sample": 9,
-      "cover": 0,
+      "cover": 2,
       "toc": 0,
       "both": 0
     },
     "中国宇航出版社": {
       "sample": 2,
-      "cover": 0,
+      "cover": 2,
       "toc": 0,
       "both": 0
     },
     "西南交通大学出版社": {
       "sample": 19,
-      "cover": 0,
-      "toc": 0,
-      "both": 0
+      "cover": 6,
+      "toc": 2,
+      "both": 2
     },
     "浙江大学出版社": {
       "sample": 24,
-      "cover": 0,
-      "toc": 0,
-      "both": 0
+      "cover": 14,
+      "toc": 1,
+      "both": 1
     },
     "苏州大学出版社": {
       "sample": 3,
-      "cover": 0,
+      "cover": 1,
       "toc": 0,
       "both": 0
     },
     "北京联合出版公司": {
       "sample": 1,
-      "cover": 0,
-      "toc": 0,
-      "both": 0
+      "cover": 1,
+      "toc": 1,
+      "both": 1
     },
     "经济科学出版社": {
       "sample": 9,
-      "cover": 0,
-      "toc": 0,
-      "both": 0
+      "cover": 2,
+      "toc": 1,
+      "both": 1
     },
     "国防科技大学出版社": {
       "sample": 4,
@@ -665,9 +684,9 @@
     },
     "天津大学出版社": {
       "sample": 11,
-      "cover": 0,
-      "toc": 0,
-      "both": 0
+      "cover": 2,
+      "toc": 1,
+      "both": 1
     },
     "中国传媒大学出版社": {
       "sample": 1,
@@ -689,7 +708,7 @@
     },
     "西北工业大学出版社": {
       "sample": 29,
-      "cover": 0,
+      "cover": 2,
       "toc": 0,
       "both": 0
     },
@@ -707,7 +726,7 @@
     },
     "黄河水利出版社": {
       "sample": 3,
-      "cover": 0,
+      "cover": 1,
       "toc": 0,
       "both": 0
     },
@@ -719,7 +738,7 @@
     },
     "首都经济贸易大学出版社": {
       "sample": 8,
-      "cover": 0,
+      "cover": 2,
       "toc": 0,
       "both": 0
     },
@@ -731,31 +750,31 @@
     },
     "复旦大学出版社有限公司": {
       "sample": 1,
-      "cover": 0,
+      "cover": 1,
       "toc": 0,
       "both": 0
     },
     "广东人民出版社": {
       "sample": 3,
-      "cover": 1,
+      "cover": 2,
       "toc": 0,
       "both": 0
     },
     "东北林业大学出版社": {
       "sample": 5,
-      "cover": 0,
+      "cover": 3,
       "toc": 0,
       "both": 0
     },
     "延边大学出版社": {
       "sample": 9,
-      "cover": 0,
+      "cover": 2,
       "toc": 0,
       "both": 0
     },
     "上海科学技术文献出版社": {
       "sample": 2,
-      "cover": 0,
+      "cover": 1,
       "toc": 0,
       "both": 0
     },
@@ -773,19 +792,19 @@
     },
     "北京希望电子出版社": {
       "sample": 4,
-      "cover": 0,
+      "cover": 1,
       "toc": 0,
       "both": 0
     },
     "立信会计出版社": {
       "sample": 3,
-      "cover": 0,
+      "cover": 2,
       "toc": 0,
       "both": 0
     },
     "北京工业大学出版社": {
       "sample": 5,
-      "cover": 0,
+      "cover": 1,
       "toc": 0,
       "both": 0
     },
@@ -797,15 +816,15 @@
     },
     "光明日报出版社": {
       "sample": 2,
-      "cover": 0,
+      "cover": 1,
       "toc": 0,
       "both": 0
     },
     "中国经济出版社": {
       "sample": 3,
-      "cover": 0,
-      "toc": 0,
-      "both": 0
+      "cover": 2,
+      "toc": 2,
+      "both": 2
     },
     "西南财经大学出版社": {
       "sample": 3,
@@ -863,33 +882,33 @@
     },
     "教育科学出版社": {
       "sample": 2,
-      "cover": 0,
+      "cover": 1,
       "toc": 0,
       "both": 0
     },
     "中南大学出版社": {
       "sample": 4,
-      "cover": 0,
+      "cover": 2,
       "toc": 0,
       "both": 0
     },
     "西安交通大学出版社": {
       "sample": 16,
-      "cover": 0,
-      "toc": 0,
-      "both": 0
+      "cover": 2,
+      "toc": 2,
+      "both": 2
     },
     "中国科学技术出版社": {
       "sample": 14,
-      "cover": 2,
-      "toc": 0,
-      "both": 0
+      "cover": 9,
+      "toc": 1,
+      "both": 1
     },
     "中国统计出版社有限公司": {
       "sample": 2,
-      "cover": 0,
-      "toc": 0,
-      "both": 0
+      "cover": 1,
+      "toc": 1,
+      "both": 1
     },
     "岭南美术出版社": {
       "sample": 1,
@@ -899,31 +918,31 @@
     },
     "大连理工大学出版社": {
       "sample": 9,
-      "cover": 2,
+      "cover": 4,
       "toc": 0,
       "both": 0
     },
     "中国轻工业出版社": {
       "sample": 2,
-      "cover": 0,
+      "cover": 1,
       "toc": 0,
       "both": 0
     },
     "中国地质大学出版社": {
       "sample": 4,
-      "cover": 0,
+      "cover": 2,
       "toc": 0,
       "both": 0
     },
     "广东高等教育出版社": {
       "sample": 2,
-      "cover": 0,
+      "cover": 1,
       "toc": 0,
       "both": 0
     },
     "北京交通大学出版社": {
       "sample": 6,
-      "cover": 0,
+      "cover": 3,
       "toc": 0,
       "both": 0
     },
@@ -947,7 +966,7 @@
     },
     "华龄出版社": {
       "sample": 1,
-      "cover": 0,
+      "cover": 1,
       "toc": 0,
       "both": 0
     },
@@ -959,37 +978,37 @@
     },
     "中信出版集团": {
       "sample": 3,
-      "cover": 0,
+      "cover": 3,
       "toc": 0,
       "both": 0
     },
     "合肥工业大学出版社": {
       "sample": 9,
-      "cover": 0,
-      "toc": 0,
-      "both": 0
+      "cover": 2,
+      "toc": 2,
+      "both": 2
     },
     "上海大学出版社": {
       "sample": 2,
-      "cover": 0,
+      "cover": 2,
       "toc": 0,
       "both": 0
     },
     "重庆出版社": {
       "sample": 2,
-      "cover": 0,
+      "cover": 2,
       "toc": 0,
       "both": 0
     },
     "人民交通出版社股份有限公司": {
       "sample": 1,
-      "cover": 0,
+      "cover": 1,
       "toc": 1,
-      "both": 0
+      "both": 1
     },
     "法律出版社": {
       "sample": 1,
-      "cover": 0,
+      "cover": 1,
       "toc": 0,
       "both": 0
     },
@@ -1001,7 +1020,7 @@
     },
     "学苑出版社": {
       "sample": 1,
-      "cover": 0,
+      "cover": 1,
       "toc": 0,
       "both": 0
     },
@@ -1019,13 +1038,13 @@
     },
     "中译出版社": {
       "sample": 4,
-      "cover": 0,
-      "toc": 0,
-      "both": 0
+      "cover": 3,
+      "toc": 1,
+      "both": 1
     },
     "中信出版集团有限公司": {
       "sample": 1,
-      "cover": 0,
+      "cover": 1,
       "toc": 0,
       "both": 0
     },
@@ -1037,7 +1056,7 @@
     },
     "广东经济出版社": {
       "sample": 3,
-      "cover": 0,
+      "cover": 3,
       "toc": 0,
       "both": 0
     },
@@ -1061,25 +1080,25 @@
     },
     "华文出版社": {
       "sample": 1,
-      "cover": 0,
+      "cover": 1,
       "toc": 0,
       "both": 0
     },
     "辽宁科学技术出版社": {
       "sample": 1,
-      "cover": 0,
+      "cover": 1,
       "toc": 0,
       "both": 0
     },
     "复旦大学出版社": {
       "sample": 2,
-      "cover": 0,
-      "toc": 0,
-      "both": 0
+      "cover": 2,
+      "toc": 1,
+      "both": 1
     },
     "研究出版社": {
       "sample": 1,
-      "cover": 0,
+      "cover": 1,
       "toc": 0,
       "both": 0
     },
@@ -1109,13 +1128,13 @@
     },
     "社会科学文献出版社": {
       "sample": 2,
-      "cover": 0,
+      "cover": 2,
       "toc": 0,
       "both": 0
     },
     "浙江人民出版社": {
       "sample": 1,
-      "cover": 0,
+      "cover": 1,
       "toc": 0,
       "both": 0
     },
@@ -1127,7 +1146,7 @@
     },
     "中山大学出版社": {
       "sample": 3,
-      "cover": 0,
+      "cover": 1,
       "toc": 0,
       "both": 0
     },
@@ -1151,7 +1170,7 @@
     },
     "九州出版社": {
       "sample": 1,
-      "cover": 0,
+      "cover": 1,
       "toc": 0,
       "both": 0
     },
@@ -1169,7 +1188,7 @@
     },
     "武汉理工大学出版社": {
       "sample": 8,
-      "cover": 0,
+      "cover": 1,
       "toc": 0,
       "both": 0
     },
@@ -1181,7 +1200,7 @@
     },
     "南开大学出版社": {
       "sample": 2,
-      "cover": 0,
+      "cover": 2,
       "toc": 0,
       "both": 0
     },
@@ -1205,19 +1224,19 @@
     },
     "人民出版社": {
       "sample": 2,
-      "cover": 0,
+      "cover": 1,
       "toc": 0,
       "both": 0
     },
     "东华大学出版社": {
       "sample": 1,
-      "cover": 0,
+      "cover": 1,
       "toc": 0,
       "both": 0
     },
     "上海教育出版社": {
       "sample": 1,
-      "cover": 0,
+      "cover": 1,
       "toc": 0,
       "both": 0
     },
@@ -1253,7 +1272,7 @@
     },
     "化学出版社": {
       "sample": 1,
-      "cover": 0,
+      "cover": 1,
       "toc": 0,
       "both": 0
     },
@@ -1283,7 +1302,7 @@
     },
     "上海科学技术出版社": {
       "sample": 2,
-      "cover": 0,
+      "cover": 1,
       "toc": 0,
       "both": 0
     },
@@ -1331,18 +1350,18 @@
   "denominator": 6621,
   "schema_version": 3,
   "started_at": "2026-11-30T09:38:31+00:00",
-  "finished_at": "2026-12-01T05:26:32+00:00",
+  "finished_at": "2026-12-02T13:38:28+00:00",
   "zero_budget": true,
-  "runtime_seconds": 71281.4,
+  "runtime_seconds": 187197.6,
   "directory_levels": {
-    "detailed": 3308,
-    "chapter_only": 199
+    "detailed": 4204,
+    "chapter_only": 294
   },
   "missing_fields": {
-    "cover": 3718,
-    "toc": 3114
+    "cover": 967,
+    "toc": 2123
   },
-  "manual_review_count": 4257,
+  "manual_review_count": 6228,
   "reuse": {
     "mapped_records": 100,
     "records_with_reused_assets": 87,
@@ -1351,8 +1370,8 @@
       "toc": 70
     },
     "new_selected_assets": {
-      "cover": 2819,
-      "toc": 3437
+      "cover": 5570,
+      "toc": 4428
     },
     "any_reused_assets": {
       "cover": 84,
@@ -1361,9 +1380,9 @@
   },
   "connection_recovery_records": 3078,
   "validation": {
-    "verified_cover_files": 2921,
-    "excluded_placeholder_files": 11,
-    "excluded_wrong_book_images": 1,
+    "verified_cover_files": 5672,
+    "excluded_placeholder_files": 14,
+    "excluded_wrong_book_images": 2,
     "same_image_multiple_isbns": [],
     "jsonl_records": 6621,
     "csv_records": 6621,
@@ -1371,42 +1390,42 @@
     "input_path_matches": true,
     "input_sha256_matches": true,
     "statistics_recomputed": true,
-    "processed_all": true,
-    "full_acceptance_passed": true,
-    "resume_no_new_network_requests": true,
-    "resume_no_duplicate_progress_events": true,
-    "resume_record_ids_unchanged": true,
-    "unrecovered_connection_failures_in_missing_records": 0,
-    "database_write_calls_in_collection_modules": 0
+    "processed_all": true
   },
   "source_suspensions": {
-    "sanmin": "Three consecutive source failures: Server disconnected without sending a response."
+    "dangdang": "Repeated source failures after cooldown: Client error '405 Not Allowed' for url 'https://product.dangdang.com/12399297786.html'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/405; Client error '405 Not Allowed' for url 'https://product.dangdang.com/12555774487.html'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/405; Client error '405 Not Allowed' for url 'https://product.dangdang.com/29858777.html'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/405"
   },
   "missing_reason_counts": {
-    "publisher:not_found": 1223,
-    "ituring:not_applicable": 3229,
-    "epubit:not_applicable": 3229,
-    "tenlong:access_restricted": 3850,
-    "aijiaocai:matched": 915,
-    "sanmin:not_found": 44,
-    "publisher:no_official_url": 392,
-    "aijiaocai:not_found": 2935,
-    "publisher:source_unconfigured": 2171,
-    "ituring:not_found": 620,
-    "epubit:matched": 342,
-    "sanmin:matched": 83,
-    "publisher:matched": 59,
-    "epubit:version_unverified": 279,
-    "sanmin:request_error": 2,
-    "sanmin:source_suspended": 3721,
-    "publisher:request_error": 5,
+    "publisher:not_found": 756,
+    "ituring:not_applicable": 1990,
+    "epubit:not_applicable": 1990,
+    "tenlong:access_restricted": 2157,
+    "aijiaocai:matched": 391,
+    "sanmin:not_found": 415,
+    "dangdang:matched": 140,
+    "publisher:no_official_url": 323,
+    "aijiaocai:not_found": 1766,
+    "publisher:matched": 130,
+    "ituring:not_found": 166,
+    "epubit:matched": 7,
+    "publisher:source_unconfigured": 846,
+    "sanmin:matched": 1741,
+    "dangdang:not_found": 4,
+    "epubit:version_unverified": 160,
+    "dangdang:request_error": 58,
+    "dangdang:version_unverified": 10,
+    "publisher:access_restricted": 97,
+    "dangdang:source_suspended": 1945,
+    "publisher:request_error": 4,
+    "publisher:version_unverified": 1,
+    "sanmin:version_unverified": 1,
     "ituring:matched": 1
   },
   "acceptance": {
     "input_fingerprint_and_record_identity": true,
     "csv_bom_and_row_mapping": true,
-    "image_dimensions_and_hashes_checked": 2921,
-    "source_tocs_checked": 3516,
+    "image_dimensions_and_hashes_checked": 5672,
+    "source_tocs_checked": 4507,
     "original_sample_records_mapped": 100,
     "reused_source_assets_preserved": {
       "cover": 102,
@@ -1415,14 +1434,17 @@
     "historical_outputs_retained": true,
     "git_ignore_rules_verified": true,
     "stratified_sample_size": 160,
-    "toc_contamination_flags": 21,
+    "toc_contamination_flags": 23,
     "unresolved_toc_contamination_flags": 0,
     "different_isbn_image_groups": 0,
-    "manual_toc_reviews": 51,
-    "manual_cover_reviews": 9
+    "toc_mix_warning_count": 105,
+    "small_cover_warning_count": 0,
+    "title_identity_warning_count": 77,
+    "manual_toc_reviews": 132,
+    "manual_cover_reviews": 119
   },
   "requests_by_host": {
-    "www.sanmin.com.tw": 391,
+    "www.sanmin.com.tw": 6188,
     "www.aijiaocai.com": 5993,
     "img.aijiaocai.com": 487,
     "www.ryjiaoyu.com": 1342,
@@ -1430,30 +1452,30 @@
     "www.epubit.com": 2078,
     "www.cmpedu.com": 1269,
     "s.cmpedu.com": 322,
-    "cdnec.sanmin.com.tw": 157,
+    "cdnec.sanmin.com.tw": 1866,
     "www.tup.com.cn": 6613,
-    "cdn-tiny.ryjiaoyu.com": 1,
+    "cdn-tiny.ryjiaoyu.com": 33,
     "file.ituring.com.cn": 88,
-    "www.phei.com.cn": 2,
-    "www.ecsponline.com": 544
-  },
-  "targeted_tests": {
-    "passed": 9,
-    "failed": 0,
-    "command": "python -m unittest discover -s scripts -p test_book_metadata_full.py"
-  },
-  "quality_repairs": {
-    "wrong_book_images_rejected": 1,
-    "replacement_cover_found": true,
-    "toc_source_records_corrected": 19,
-    "restored_heading_records": 15,
-    "printed_footer_records_cleaned": 3,
-    "truncated_format_marker_records": 1,
-    "offline_repair_network_requests": 0
-  },
-  "final_artifact_sha256": {
-    "metadata.jsonl": "cdb83ef0238065aa8854040f195da3baf917a09c1f932cc0a6c70b376787dfd6",
-    "results.csv": "51fa08c1bdd0483112dc3487d429bb33a22f13f677ebab4e8bca98159b8decdc"
-  },
-  "accepted_at": "2026-12-01T13:31:54+08:00"
+    "www.phei.com.cn": 2290,
+    "www.ecsponline.com": 544,
+    "search.dangdang.com": 450,
+    "cdn.ptpress.cn": 133,
+    "product.dangdang.com": 1822,
+    "img3m2.ddimg.cn": 10,
+    "img3m4.ddimg.cn": 15,
+    "img3m6.ddimg.cn": 22,
+    "img3m1.ddimg.cn": 18,
+    "img3m9.ddimg.cn": 15,
+    "img3m7.ddimg.cn": 20,
+    "img3m0.ddimg.cn": 6,
+    "img3m3.ddimg.cn": 16,
+    "img3m8.ddimg.cn": 3,
+    "img3m5.ddimg.cn": 12,
+    "www.bitpress.com.cn": 204,
+    "www.xduph.com": 201,
+    "service.buaapress.com.cn": 115,
+    "www.sinobook.com.cn": 9,
+    "www.51eds.com": 96,
+    "www.buptpress.com": 176
+  }
 }

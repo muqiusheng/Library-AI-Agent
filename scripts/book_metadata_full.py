@@ -316,6 +316,9 @@ def run_full(args, m):
             row["processing_complete"] = False
             row["completed_sources"] = [s for s in row["completed_sources"] if s != event["source"]]
             row.setdefault("adapter_repairs", []).append(event["repair"])
+    for row in rows:
+        for source in m.SOURCES:
+            row.setdefault(source, m.empty_result())
     state_file = output / "client-state.json"
     state = json.loads(state_file.read_text(encoding="utf-8")) if state_file.exists() else {}
     recovery = getattr(args, "recover_connection_refused", False)
@@ -375,6 +378,237 @@ def run_full(args, m):
         if route.startswith("publisher:清华大学出版") and "Tsinghua book search returned no JSON" in reason:
             del state["source_stops"][route]
             state.setdefault("source_failures", {})[route] = 0
+    reopen_backfill = getattr(args, "reopen_backfill", False)
+    backfill_records = set()
+    if reopen_backfill:
+        for cdn_host in ("cdn-tiny.ryjiaoyu.com", "cdn.ptpress.cn"):
+            state.get("stopped_hosts", {}).pop(cdn_host, None)
+        for transient_host in ("www.sanmin.com.tw", "cdnec.sanmin.com.tw", "www.phei.com.cn", "search.dangdang.com", "product.dangdang.com", "img.aijiaocai.com"):
+            h_stop = state.get("stopped_hosts", {}).get(transient_host)
+            if h_stop and h_stop[0] in {"request_error", "server_unavailable"}:
+                del state["stopped_hosts"][transient_host]
+        for route in list(state.get("source_stops", {})):
+            if route in {"sanmin", "dangdang"} or route.startswith("publisher:电子工业"):
+                del state["source_stops"][route]
+                state.setdefault("source_failures", {})[route] = 0
+        backfill_id = "backfill_v1"
+        timeout_repair_id = "backfill_timeout_recovery_v2"
+        for row in rows:
+            assets = m.selected_assets(row)
+            if assets["cover"] and assets["toc"]:
+                continue
+            reopened = []
+            if backfill_id not in row.get("adapter_repairs", []):
+                if not assets["cover"]:
+                    for src in ("publisher", "epubit"):
+                        if row[src].get("cover_status") == "access_restricted":
+                            reopened.append(src)
+                if row["publisher"]["status"] == "source_unconfigured" and "电子工业出版社" in m.publisher_key(row):
+                    reopened.append("publisher")
+                if row["sanmin"]["status"] == "source_suspended":
+                    reopened.append("sanmin")
+                if row["dangdang"]["status"] == "not_attempted":
+                    reopened.append("dangdang")
+                if reopened:
+                    row["processing_complete"] = False
+                    row["completed_sources"] = [s for s in row["completed_sources"] if s not in set(reopened)]
+                    row.setdefault("adapter_repairs", []).append(backfill_id)
+                    backfill_records.add(row["row"])
+                    for src in dict.fromkeys(reopened):
+                        append_event(journal, {"event": "adapter_reset", "key": list(key(row)),
+                                               "input_sha256": fingerprint, "source": src, "repair": backfill_id})
+            if timeout_repair_id not in row.get("adapter_repairs", []):
+                t_reopened = [
+                    src for src in ("publisher", "sanmin")
+                    if (
+                        row[src]["status"] in {"request_error", "server_unavailable"}
+                        or (not assets["cover"] and row[src].get("cover_status") == "request_error")
+                    )
+                    and src in row["completed_sources"]
+                ]
+                if t_reopened:
+                    row["processing_complete"] = False
+                    row["completed_sources"] = [s for s in row["completed_sources"] if s not in set(t_reopened)]
+                    row.setdefault("adapter_repairs", []).append(timeout_repair_id)
+                    backfill_records.add(row["row"])
+                    for src in t_reopened:
+                        append_event(journal, {"event": "adapter_reset", "key": list(key(row)),
+                                               "input_sha256": fingerprint, "source": src, "repair": timeout_repair_id})
+        summary_file = output / "summary.json"
+        if summary_file.exists() and backfill_records:
+            prior = json.loads(summary_file.read_text(encoding="utf-8"))
+            prior["run_status"] = "backfilling"
+            prior.setdefault("validation", {})["processed_all"] = False
+            prior["backfill_reopened_records"] = len(backfill_records)
+            m.write_json(summary_file, prior)
+    reopen_phase2 = getattr(args, "reopen_phase2", False)
+    phase2_records = set()
+    if reopen_phase2:
+        for transient_host in (
+            "www.sanmin.com.tw",
+            "cdnec.sanmin.com.tw",
+            "www.phei.com.cn",
+            "www.xduph.com",
+            "www.bitpress.com.cn",
+            "service.buaapress.com.cn",
+        ):
+            h_stop = state.get("stopped_hosts", {}).get(transient_host)
+            if h_stop and h_stop[0] != "access_restricted":
+                del state["stopped_hosts"][transient_host]
+        for route in list(state.get("source_stops", {})):
+            if route == "sanmin" or route.startswith((
+                "publisher:电子工业",
+                "publisher:西安电子科技大学",
+                "publisher:北京理工大学",
+                "publisher:北京航空航天大学",
+            )):
+                del state["source_stops"][route]
+        for route in list(state.get("source_failures", {})):
+            if route == "sanmin" or route.startswith((
+                "publisher:电子工业",
+                "publisher:西安电子科技大学",
+                "publisher:北京理工大学",
+                "publisher:北京航空航天大学",
+            )):
+                state["source_failures"][route] = 0
+        phase2_id = "phase2_reopen_v1"
+        phase2_fix_id = "phase2_bitpress_buaa_fix_v1"
+        new_pub_names = ("西安电子科技大学出版社", "北京理工大学出版社", "北京航空航天大学出版社")
+        for row in rows:
+            assets = m.selected_assets(row)
+            if assets["cover"] and assets["toc"]:
+                continue
+            reopened = []
+            repairs = row.get("adapter_repairs", [])
+            pub_name = m.publisher_key(row)
+            if phase2_id not in repairs:
+                if (
+                    row["sanmin"]["status"] in {"source_suspended", "request_error", "server_unavailable"}
+                    or (not assets["cover"] and row["sanmin"].get("cover_status") == "request_error")
+                ):
+                    reopened.append("sanmin")
+                if "电子工业出版社" in pub_name and row["publisher"]["status"] in {"request_error", "server_unavailable"}:
+                    reopened.append("publisher")
+                elif any(p in pub_name for p in new_pub_names) and row["publisher"]["status"] in {"source_unconfigured", "no_official_url"}:
+                    reopened.append("publisher")
+                if reopened:
+                    row.setdefault("adapter_repairs", []).append(phase2_id)
+            fix_reopened = []
+            if phase2_fix_id not in repairs:
+                if "北京理工大学出版社" in pub_name and row["publisher"]["status"] == "version_unverified":
+                    fix_reopened.append("publisher")
+                elif "北京航空航天大学出版社" in pub_name and row["publisher"]["status"] == "request_error":
+                    fix_reopened.append("publisher")
+                if fix_reopened:
+                    row.setdefault("adapter_repairs", []).append(phase2_fix_id)
+            all_reopened = list(dict.fromkeys([*reopened, *fix_reopened]))
+            if all_reopened:
+                row["processing_complete"] = False
+                row["completed_sources"] = [s for s in row["completed_sources"] if s not in set(all_reopened)]
+                phase2_records.add(row["row"])
+                repair_tag = phase2_fix_id if fix_reopened and not reopened else phase2_id
+                for src in all_reopened:
+                    append_event(journal, {"event": "adapter_reset", "key": list(key(row)),
+                                           "input_sha256": fingerprint, "source": src, "repair": repair_tag})
+        summary_file = output / "summary.json"
+        if summary_file.exists() and phase2_records:
+            prior = json.loads(summary_file.read_text(encoding="utf-8"))
+            prior["run_status"] = "phase2_backfilling"
+            prior.setdefault("validation", {})["processed_all"] = False
+            prior["phase2_reopened_records"] = len(phase2_records)
+            m.write_json(summary_file, prior)
+    reopen_phase3 = getattr(args, "reopen_phase3", False)
+    phase3_records = set()
+    if reopen_phase3:
+        for transient_host in (
+            "www.sanmin.com.tw",
+            "cdnec.sanmin.com.tw",
+            "www.phei.com.cn",
+            "www.51eds.com",
+            "www.sinobook.com.cn",
+        ):
+            h_stop = state.get("stopped_hosts", {}).get(transient_host)
+            if h_stop and h_stop[0] != "access_restricted":
+                del state["stopped_hosts"][transient_host]
+        phase3_pub_prefixes = (
+            "publisher:电子工业",
+            "publisher:中国铁道",
+            *(f"publisher:{name}" for name in m.SINOBOOK_PUBLISHERS),
+        )
+        for route in list(state.get("source_stops", {})):
+            if route == "sanmin" or route.startswith(phase3_pub_prefixes):
+                del state["source_stops"][route]
+        for route in list(state.get("source_failures", {})):
+            if route == "sanmin" or route.startswith(phase3_pub_prefixes):
+                state["source_failures"][route] = 0
+        phase3_id = "phase3_reopen_v1"
+        for row in rows:
+            assets = m.selected_assets(row)
+            if assets["cover"] and assets["toc"]:
+                continue
+            repairs = row.get("adapter_repairs", [])
+            if phase3_id in repairs:
+                continue
+            reopened = []
+            if row["sanmin"]["status"] in {"request_error", "server_unavailable"}:
+                reopened.append("sanmin")
+            pub_name = m.publisher_key(row)
+            if "电子工业出版社" in pub_name and row["publisher"]["status"] in {"request_error", "server_unavailable"}:
+                reopened.append("publisher")
+            elif ("中国铁道出版社" in pub_name or any(p in pub_name for p in m.SINOBOOK_PUBLISHERS)) and (
+                row["publisher"]["status"] in {"source_unconfigured", "no_official_url"}
+            ):
+                reopened.append("publisher")
+            if reopened:
+                row["processing_complete"] = False
+                row["completed_sources"] = [s for s in row["completed_sources"] if s not in set(reopened)]
+                row.setdefault("adapter_repairs", []).append(phase3_id)
+                phase3_records.add(row["row"])
+                for src in dict.fromkeys(reopened):
+                    append_event(journal, {"event": "adapter_reset", "key": list(key(row)),
+                                           "input_sha256": fingerprint, "source": src, "repair": phase3_id})
+        summary_file = output / "summary.json"
+        if summary_file.exists() and phase3_records:
+            prior = json.loads(summary_file.read_text(encoding="utf-8"))
+            prior["run_status"] = "phase3_backfilling"
+            prior.setdefault("validation", {})["processed_all"] = False
+            prior["phase3_reopened_records"] = len(phase3_records)
+            m.write_json(summary_file, prior)
+    reopen_phase4 = getattr(args, "reopen_phase4", False)
+    phase4_records = set()
+    if reopen_phase4:
+        h_stop = state.get("stopped_hosts", {}).get("www.buptpress.com")
+        if h_stop and h_stop[0] != "access_restricted":
+            del state["stopped_hosts"]["www.buptpress.com"]
+        for route in list(state.get("source_stops", {})):
+            if route.startswith("publisher:北京邮电"):
+                del state["source_stops"][route]
+        for route in list(state.get("source_failures", {})):
+            if route.startswith("publisher:北京邮电"):
+                state["source_failures"][route] = 0
+        phase4_id = "phase4_reopen_v1"
+        for row in rows:
+            assets = m.selected_assets(row)
+            if assets["cover"] and assets["toc"]:
+                continue
+            repairs = row.get("adapter_repairs", [])
+            if phase4_id in repairs:
+                continue
+            pub_name = m.publisher_key(row)
+            if "北京邮电大学出版社" in pub_name and row["publisher"]["status"] in {"source_unconfigured", "no_official_url"}:
+                row["processing_complete"] = False
+                row["completed_sources"] = [s for s in row["completed_sources"] if s != "publisher"]
+                row.setdefault("adapter_repairs", []).append(phase4_id)
+                phase4_records.add(row["row"])
+                append_event(journal, {"event": "adapter_reset", "key": list(key(row)),
+                                       "input_sha256": fingerprint, "source": "publisher", "repair": phase4_id})
+        summary_file = output / "summary.json"
+        if summary_file.exists() and phase4_records:
+            prior = json.loads(summary_file.read_text(encoding="utf-8"))
+            prior["run_status"] = "phase4_backfilling"
+            prior.setdefault("validation", {})["processed_all"] = False
+            prior["phase4_reopened_records"] = len(phase4_records)
+            m.write_json(summary_file, prior)
     imported = {origin for r in rows for origin in r.get("reuse_origins", [])}
     for origin in args.reuse_from:
         origin = origin.resolve()
@@ -411,6 +645,9 @@ def run_full(args, m):
     state_lock = threading.RLock()
     source_failures = state.get("source_failures", {})
     source_stops = state.get("source_stops", {})
+    source_cooldown_until = {}
+    source_cooldown_count = {}
+    cooldown_seconds = getattr(args, "cooldown_seconds", 60.0)
 
     def save_state():
         with state_lock:
@@ -444,6 +681,14 @@ def run_full(args, m):
     report({"event": "start", **manifest, "restored_complete": sum(r.get("processing_complete", False) for r in rows)})
     if recovery:
         report({"event": "recovery_start", "records_reopened": len(recovery_records), "time": m.now()})
+    if reopen_backfill:
+        report({"event": "backfill_start", "records_reopened": len(backfill_records), "time": m.now()})
+    if reopen_phase2:
+        report({"event": "phase2_start", "records_reopened": len(phase2_records), "time": m.now()})
+    if reopen_phase3:
+        report({"event": "phase3_start", "records_reopened": len(phase3_records), "time": m.now()})
+    if reopen_phase4:
+        report({"event": "phase4_start", "records_reopened": len(phase4_records), "time": m.now()})
 
     def process_book(row, book):
         def source_order():
@@ -451,7 +696,7 @@ def run_full(args, m):
             decorate(row, m)
             textbook = m.re.search(r"教材|教程|实训|项目|大学|基础|导论|程序设计", book["title"])
             broad = ["aijiaocai", "sanmin"] if textbook or row["cover"] else ["sanmin", "aijiaocai"]
-            yield from [*broad, "ituring", "epubit", "tenlong"]
+            yield from [*broad, "ituring", "epubit", "tenlong", "dangdang"]
 
         for source in source_order():
             decorate(row, m)
@@ -461,8 +706,16 @@ def run_full(args, m):
             if source in row["completed_sources"]:
                 continue
             route = source + (":" + m.publisher_key(book) if source == "publisher" else "")
-            with state_lock:
-                stop = source_stops.get(route)
+            while True:
+                with state_lock:
+                    stop = source_stops.get(route)
+                    wait_until = source_cooldown_until.get(route, 0.0)
+                if stop:
+                    break
+                remaining = wait_until - time.monotonic()
+                if remaining <= 0:
+                    break
+                time.sleep(min(remaining, 5.0))
             try:
                 if stop:
                     result = {**m.empty_result("source_suspended"), "errors": [stop], "checked_at": m.now()}
@@ -489,9 +742,19 @@ def run_full(args, m):
                 if result["status"] in {"request_error", "parse_error", "unexpected_response", "server_unavailable"}:
                     source_failures[route] = source_failures.get(route, 0) + 1
                     if source_failures[route] >= 3:
-                        source_stops[route] = "Three consecutive source failures: " + "; ".join(result.get("errors", []))[:1000]
+                        c_count = source_cooldown_count.get(route, 0) + 1
+                        source_cooldown_count[route] = c_count
+                        if c_count >= 4:
+                            source_stops[route] = "Repeated source failures after cooldown: " + "; ".join(result.get("errors", []))[:1000]
+                        else:
+                            source_failures[route] = 0
+                            source_cooldown_until[route] = time.monotonic() + cooldown_seconds
+                            for h in m.TRANSIENT_RETRY_HOSTS:
+                                if h in client.stopped_hosts and client.stopped_hosts[h][0] != "access_restricted":
+                                    del client.stopped_hosts[h]
                 elif result["status"] != "source_suspended":
                     source_failures[route] = 0
+                    source_cooldown_count[route] = 0
                 save_state()
         return row
 
@@ -516,13 +779,43 @@ def run_full(args, m):
                             if recovery:
                                 value.update(pass_processed=pass_processed, pass_pending=pass_pending,
                                              run_mode="connection_refused_recovery")
-                            event = ("recovery_milestone" if pass_processed % 500 == 0 else "progress") if recovery else ("milestone" if completed % 500 == 0 else "progress")
+                            elif reopen_phase2:
+                                value.update(pass_processed=pass_processed, pass_pending=pass_pending,
+                                             run_mode="phase2_backfill")
+                            elif reopen_phase3:
+                                value.update(pass_processed=pass_processed, pass_pending=pass_pending,
+                                             run_mode="phase3_backfill")
+                            if recovery:
+                                event = "recovery_milestone" if pass_processed % 500 == 0 else "progress"
+                            elif reopen_phase2:
+                                event = "phase2_milestone" if pass_processed % 500 == 0 else "progress"
+                            elif reopen_phase3:
+                                event = "phase3_milestone" if pass_processed % 500 == 0 else "progress"
+                            else:
+                                event = "milestone" if completed % 500 == 0 else "progress"
                             report({"event": event, **value})
-                        elif recovery and pass_processed % 500 == 0:
+                        elif (recovery or reopen_phase2 or reopen_phase3) and pass_processed % 500 == 0:
                             value = progress(output, rows, client, m, manifest)
-                            value.update(pass_processed=pass_processed, pass_pending=pass_pending,
-                                         run_mode="connection_refused_recovery")
-                            report({"event": "recovery_milestone", **value})
+                            mode = (
+                                "connection_refused_recovery"
+                                if recovery
+                                else "phase2_backfill"
+                                if reopen_phase2
+                                else "phase3_backfill"
+                            )
+                            milestone_event = (
+                                "recovery_milestone"
+                                if recovery
+                                else "phase2_milestone"
+                                if reopen_phase2
+                                else "phase3_milestone"
+                            )
+                            value.update(
+                                pass_processed=pass_processed,
+                                pass_pending=pass_pending,
+                                run_mode=mode,
+                            )
+                            report({"event": milestone_event, **value})
                     except Exception as error:
                         report({"event": "fatal", "row": futures[future]["row"], "error": str(error), "traceback": traceback.format_exc()})
                         for pending in futures:
