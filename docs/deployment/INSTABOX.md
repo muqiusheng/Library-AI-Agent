@@ -2,6 +2,10 @@
 
 部署日期：2026-11-24（北京时间）。
 
+最近更新：2026-12-07，发布代码版本 `c017b099163425a7f62bb345d1be7b966a0f0e4e`。公网前端文件已切换为 `index-D2zJfj-_.js` / `index-Hl5-x_FC.css`，数据库升级到 `eb48f70e4c53`；完整保留线上账号、会话及业务记录，补齐现有馆藏的内容取向和用途字段。当前版本可查看 [`/build-info.json`](https://8180-agrazil7kddepuxpn3avhjqu6q.instabox.tech/build-info.json)。本地修改不会自动发布到 Instabox，Cloudflare 定时任务只负责访问健康检查。
+
+本次升级前备份位于服务器 `/data/home/bookpath-updates/20261207_033228/`，包含原数据库、程序、配置、检索索引和上传文件；原后端和前端镜像另以 `before-20261207_033228` 标签保留。数据库恢复最终备份使用 `postgres-final.dump`，它在升级维护窗口内生成。前述目录时间采用 UTC。
+
 - 实例：`fck`（`m_agrazil7kddepuxpn3avhjqu6q`），4 vCPU / 8 GiB 内存。
 - 网站：<https://8180-agrazil7kddepuxpn3avhjqu6q.instabox.tech>。
 - 服务器项目目录：`/data/home/Library-AI-Agent`。
