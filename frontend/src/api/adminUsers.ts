@@ -12,15 +12,6 @@ export interface ManagedUserData {
   last_login_at: string | null
 }
 
-export interface RegistrationInviteStatusData {
-  configured: boolean
-  updated_at: string | null
-}
-
-export interface RegistrationInviteGeneratedData extends RegistrationInviteStatusData {
-  code: string
-}
-
 export async function listManagedUsers(query = '') {
   const response = await apiClient.get<ApiEnvelope<ManagedUserData[]>>('/admin/users', {
     params: query ? { query } : undefined
@@ -53,14 +44,3 @@ export async function resetManagedUserPassword(id: string, password: string) {
   return response.data.data
 }
 
-export async function getRegistrationInviteStatus() {
-  return (await apiClient.get<ApiEnvelope<RegistrationInviteStatusData>>(
-    '/admin/users/registration-invite'
-  )).data.data
-}
-
-export async function generateRegistrationInvite() {
-  return (await apiClient.post<ApiEnvelope<RegistrationInviteGeneratedData>>(
-    '/admin/users/registration-invite/generate'
-  )).data.data
-}

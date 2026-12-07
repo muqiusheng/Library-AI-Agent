@@ -28,7 +28,6 @@ export interface RegisterPayload {
   student_no: string
   password: string
   display_name?: string
-  registration_code?: string
   profile: ProfileSummary
 }
 

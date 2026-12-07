@@ -41,7 +41,7 @@ def profile_client() -> Iterator[tuple[TestClient, Session]]:
 
 
 def _create_user(client: TestClient) -> tuple[str, dict[str, str]]:
-    student_no = f"memory-{uuid4().hex[:10]}"
+    student_no = f"{uuid4().int % 100_000_000:08d}"
     password = "SafePass123!"
     response = client.post(
         "/api/v1/auth/register",

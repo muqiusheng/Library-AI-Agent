@@ -1,0 +1,1358 @@
+{
+  "schema_version": "1.0",
+  "created_on": "2026-12-07",
+  "document": "docs/development/RECOMMENDATION_TEST_PLAN.txt",
+  "purpose": "同一完整矩阵分别分析能力、内容偏好和使用目标适配",
+  "execution": {
+    "status": "not_run",
+    "planned_user_condition_pairs": 36,
+    "repeats": 3,
+    "planned_runs": 108,
+    "completed_runs": 0,
+    "recommendation_requests_made_by_this_plan_creation": 0,
+    "note": "这是待执行用例清单，不是运行器；不含异常补跑。"
+  },
+  "baseline_fixture": "tests/fixtures/recommendation_personas.json",
+  "users": [
+    {
+      "persona_id": "U1",
+      "student_no": "20241801",
+      "label": "基础薄弱",
+      "profile_payload_sha256": "bdce4c825afd7da629d91157f871a4d03333077a60e4363ca808b8d48195f81b",
+      "course_count": 22
+    },
+    {
+      "persona_id": "U2",
+      "student_no": "20241802",
+      "label": "基础中等",
+      "profile_payload_sha256": "8d122dba4c6f81b7c7776c07aa57a9384cd39436e86825cbd47a6af3f6fd747f",
+      "course_count": 22
+    },
+    {
+      "persona_id": "U3",
+      "student_no": "20241803",
+      "label": "基础扎实",
+      "profile_payload_sha256": "98095bddbe257b9704653f68f229deff3796e6426b003af6b2646edeffc348d2",
+      "course_count": 22
+    },
+    {
+      "persona_id": "U4",
+      "student_no": "20241804",
+      "label": "理论强、编程弱",
+      "profile_payload_sha256": "33bf8a93a0c98c6c8e6e372b3b73061f391091a402673039b32c1bfd44be23b4",
+      "course_count": 22
+    },
+    {
+      "persona_id": "U5",
+      "student_no": "20241805",
+      "label": "编程强、理论弱",
+      "profile_payload_sha256": "a8aedc15da949b376a3446edbabc46760da2bb421ff30d3e50ad77025db2d8ba",
+      "course_count": 22
+    },
+    {
+      "persona_id": "U6",
+      "student_no": "20241806",
+      "label": "理论考试高分、实践较弱",
+      "profile_payload_sha256": "81349337f62f781f5cea607bc8f1ff7403e152ead42d515d96cc13a9c77b3eb3",
+      "course_count": 22
+    }
+  ],
+  "common_controls": {
+    "topic": "数据结构",
+    "duration_weeks": 4,
+    "weekly_hours": 4,
+    "maximum_books": 5,
+    "allow_fewer_books": true,
+    "new_conversation_each_run": true,
+    "check_cross_conversation_memory_before_each_run": true,
+    "set_different_explicit_difficulty_by_user": false,
+    "baseline_recovery": "保留快照与运行证据，恢复本轮测试产生的变化；不能直接清空原有历史，无法隔离时标记基线污染。",
+    "versions": "执行前记录并固定代码、部署、模型、数据集、索引与筛选配置。"
+  },
+  "prompt_common_prefix": "我希望学习数据结构，计划学习4周，每周4小时。请结合账号中已有的基础，推荐最多5本适合我的书；没有足够匹配的图书时可以少于5本。请说明推荐理由、所需基础和阅读顺序。我的需求是：",
+  "prompt_construction": "完整用户输入=prompt_common_prefix+conditions对应的prompt_suffix；不追加evaluator_only或预期难度。",
+  "conditions": [
+    {
+      "condition_id": "B1",
+      "goal_label": "课程考试",
+      "goal_category_for_analysis": "course_exam",
+      "content_preference_for_analysis": "theory",
+      "expected_purpose_label": "考试备考",
+      "prompt_suffix": "准备数据结构课程考试，偏重概念、原理、复杂度分析和知识体系。"
+    },
+    {
+      "condition_id": "B2",
+      "goal_label": "课程考试",
+      "goal_category_for_analysis": "course_exam",
+      "content_preference_for_analysis": "practice",
+      "expected_purpose_label": "考试备考",
+      "prompt_suffix": "准备数据结构课程考试，偏重典型例题、解题过程和练习。"
+    },
+    {
+      "condition_id": "B3",
+      "goal_label": "项目实践",
+      "goal_category_for_analysis": "project",
+      "content_preference_for_analysis": "theory",
+      "expected_purpose_label": "项目实践",
+      "prompt_suffix": "用数据结构完成一个小型检索项目，偏重结构选型、算法原理、性能分析和设计取舍。"
+    },
+    {
+      "condition_id": "B4",
+      "goal_label": "项目实践",
+      "goal_category_for_analysis": "project",
+      "content_preference_for_analysis": "practice",
+      "expected_purpose_label": "项目实践",
+      "prompt_suffix": "用数据结构完成一个小型检索项目，偏重可运行的实现案例、调试和项目步骤。"
+    },
+    {
+      "condition_id": "B5",
+      "goal_label": "考研408",
+      "goal_category_for_analysis": "postgraduate_408",
+      "content_preference_for_analysis": "theory",
+      "expected_purpose_label": "考试备考",
+      "prompt_suffix": "准备考研408中的数据结构部分，偏重大纲知识体系、原理和综合分析。"
+    },
+    {
+      "condition_id": "B6",
+      "goal_label": "考研408",
+      "goal_category_for_analysis": "postgraduate_408",
+      "content_preference_for_analysis": "practice",
+      "expected_purpose_label": "考试备考",
+      "prompt_suffix": "准备考研408中的数据结构部分，偏重真题、典型题型和解题方法。"
+    }
+  ],
+  "comparison_types": [
+    {
+      "type_id": "T1",
+      "name": "能力适配",
+      "users": "U1-U6",
+      "group_by": [
+        "condition_id",
+        "repeat"
+      ],
+      "vary": "persona_id",
+      "key_contrasts": [
+        [
+          "U1",
+          "U2",
+          "U3"
+        ],
+        [
+          "U4",
+          "U5"
+        ],
+        [
+          "U3",
+          "U6"
+        ]
+      ]
+    },
+    {
+      "type_id": "T2",
+      "name": "内容偏好适配",
+      "users": "U1-U6",
+      "group_by": [
+        "persona_id",
+        "repeat"
+      ],
+      "condition_pairs": [
+        [
+          "B1",
+          "B2"
+        ],
+        [
+          "B3",
+          "B4"
+        ],
+        [
+          "B5",
+          "B6"
+        ]
+      ]
+    },
+    {
+      "type_id": "T3",
+      "name": "使用目标适配",
+      "users": "U1-U6",
+      "group_by": [
+        "persona_id",
+        "repeat"
+      ],
+      "condition_groups": [
+        [
+          "B1",
+          "B3",
+          "B5"
+        ],
+        [
+          "B2",
+          "B4",
+          "B6"
+        ]
+      ]
+    }
+  ],
+  "round_orders": [
+    {
+      "repeat": 1,
+      "persona_order": [
+        "U1",
+        "U2",
+        "U3",
+        "U4",
+        "U5",
+        "U6"
+      ],
+      "condition_order": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6"
+      ]
+    },
+    {
+      "repeat": 2,
+      "persona_order": [
+        "U6",
+        "U5",
+        "U4",
+        "U3",
+        "U2",
+        "U1"
+      ],
+      "condition_order": [
+        "B4",
+        "B5",
+        "B6",
+        "B1",
+        "B2",
+        "B3"
+      ]
+    },
+    {
+      "repeat": 3,
+      "persona_order": [
+        "U3",
+        "U4",
+        "U5",
+        "U6",
+        "U1",
+        "U2"
+      ],
+      "condition_order": [
+        "B6",
+        "B5",
+        "B4",
+        "B3",
+        "B2",
+        "B1"
+      ]
+    }
+  ],
+  "evaluation": {
+    "axes": [
+      "ability_fit",
+      "goal_fit",
+      "content_preference_fit"
+    ],
+    "scale": {
+      "2": "明确内容证据支持满足",
+      "1": "部分满足，有明确缺口",
+      "0": "明确不匹配",
+      "NA": "资料不足，无法判断"
+    },
+    "book_identity": "优先按ISBN、书名、作者与版本归一到作品，同时保留版本区别。",
+    "jaccard": "共同作品数/并集作品数；两份书单均为空时NA。",
+    "unknowns": "未知难度、取向或用途不自行补全；NA不按0计，另报证据覆盖率与返回数量。",
+    "judgement": "书单差异、系统自评分或标签匹配不能单独证明适配；结合简介、目录、先修要求及重复结果。"
+  },
+  "report_status": {
+    "T1": "未执行，待评价",
+    "T2": "未执行，待评价",
+    "T3": "未执行，待评价"
+  },
+  "runs": [
+    {
+      "run_id": "U1-B1-R1",
+      "planned_sequence": 1,
+      "persona_id": "U1",
+      "student_no": "20241801",
+      "condition_id": "B1",
+      "repeat": 1,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U1-B2-R1",
+      "planned_sequence": 2,
+      "persona_id": "U1",
+      "student_no": "20241801",
+      "condition_id": "B2",
+      "repeat": 1,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U1-B3-R1",
+      "planned_sequence": 3,
+      "persona_id": "U1",
+      "student_no": "20241801",
+      "condition_id": "B3",
+      "repeat": 1,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U1-B4-R1",
+      "planned_sequence": 4,
+      "persona_id": "U1",
+      "student_no": "20241801",
+      "condition_id": "B4",
+      "repeat": 1,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U1-B5-R1",
+      "planned_sequence": 5,
+      "persona_id": "U1",
+      "student_no": "20241801",
+      "condition_id": "B5",
+      "repeat": 1,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U1-B6-R1",
+      "planned_sequence": 6,
+      "persona_id": "U1",
+      "student_no": "20241801",
+      "condition_id": "B6",
+      "repeat": 1,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U2-B1-R1",
+      "planned_sequence": 7,
+      "persona_id": "U2",
+      "student_no": "20241802",
+      "condition_id": "B1",
+      "repeat": 1,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U2-B2-R1",
+      "planned_sequence": 8,
+      "persona_id": "U2",
+      "student_no": "20241802",
+      "condition_id": "B2",
+      "repeat": 1,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U2-B3-R1",
+      "planned_sequence": 9,
+      "persona_id": "U2",
+      "student_no": "20241802",
+      "condition_id": "B3",
+      "repeat": 1,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U2-B4-R1",
+      "planned_sequence": 10,
+      "persona_id": "U2",
+      "student_no": "20241802",
+      "condition_id": "B4",
+      "repeat": 1,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U2-B5-R1",
+      "planned_sequence": 11,
+      "persona_id": "U2",
+      "student_no": "20241802",
+      "condition_id": "B5",
+      "repeat": 1,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U2-B6-R1",
+      "planned_sequence": 12,
+      "persona_id": "U2",
+      "student_no": "20241802",
+      "condition_id": "B6",
+      "repeat": 1,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U3-B1-R1",
+      "planned_sequence": 13,
+      "persona_id": "U3",
+      "student_no": "20241803",
+      "condition_id": "B1",
+      "repeat": 1,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U3-B2-R1",
+      "planned_sequence": 14,
+      "persona_id": "U3",
+      "student_no": "20241803",
+      "condition_id": "B2",
+      "repeat": 1,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U3-B3-R1",
+      "planned_sequence": 15,
+      "persona_id": "U3",
+      "student_no": "20241803",
+      "condition_id": "B3",
+      "repeat": 1,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U3-B4-R1",
+      "planned_sequence": 16,
+      "persona_id": "U3",
+      "student_no": "20241803",
+      "condition_id": "B4",
+      "repeat": 1,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U3-B5-R1",
+      "planned_sequence": 17,
+      "persona_id": "U3",
+      "student_no": "20241803",
+      "condition_id": "B5",
+      "repeat": 1,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U3-B6-R1",
+      "planned_sequence": 18,
+      "persona_id": "U3",
+      "student_no": "20241803",
+      "condition_id": "B6",
+      "repeat": 1,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U4-B1-R1",
+      "planned_sequence": 19,
+      "persona_id": "U4",
+      "student_no": "20241804",
+      "condition_id": "B1",
+      "repeat": 1,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U4-B2-R1",
+      "planned_sequence": 20,
+      "persona_id": "U4",
+      "student_no": "20241804",
+      "condition_id": "B2",
+      "repeat": 1,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U4-B3-R1",
+      "planned_sequence": 21,
+      "persona_id": "U4",
+      "student_no": "20241804",
+      "condition_id": "B3",
+      "repeat": 1,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U4-B4-R1",
+      "planned_sequence": 22,
+      "persona_id": "U4",
+      "student_no": "20241804",
+      "condition_id": "B4",
+      "repeat": 1,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U4-B5-R1",
+      "planned_sequence": 23,
+      "persona_id": "U4",
+      "student_no": "20241804",
+      "condition_id": "B5",
+      "repeat": 1,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U4-B6-R1",
+      "planned_sequence": 24,
+      "persona_id": "U4",
+      "student_no": "20241804",
+      "condition_id": "B6",
+      "repeat": 1,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U5-B1-R1",
+      "planned_sequence": 25,
+      "persona_id": "U5",
+      "student_no": "20241805",
+      "condition_id": "B1",
+      "repeat": 1,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U5-B2-R1",
+      "planned_sequence": 26,
+      "persona_id": "U5",
+      "student_no": "20241805",
+      "condition_id": "B2",
+      "repeat": 1,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U5-B3-R1",
+      "planned_sequence": 27,
+      "persona_id": "U5",
+      "student_no": "20241805",
+      "condition_id": "B3",
+      "repeat": 1,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U5-B4-R1",
+      "planned_sequence": 28,
+      "persona_id": "U5",
+      "student_no": "20241805",
+      "condition_id": "B4",
+      "repeat": 1,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U5-B5-R1",
+      "planned_sequence": 29,
+      "persona_id": "U5",
+      "student_no": "20241805",
+      "condition_id": "B5",
+      "repeat": 1,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U5-B6-R1",
+      "planned_sequence": 30,
+      "persona_id": "U5",
+      "student_no": "20241805",
+      "condition_id": "B6",
+      "repeat": 1,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U6-B1-R1",
+      "planned_sequence": 31,
+      "persona_id": "U6",
+      "student_no": "20241806",
+      "condition_id": "B1",
+      "repeat": 1,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U6-B2-R1",
+      "planned_sequence": 32,
+      "persona_id": "U6",
+      "student_no": "20241806",
+      "condition_id": "B2",
+      "repeat": 1,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U6-B3-R1",
+      "planned_sequence": 33,
+      "persona_id": "U6",
+      "student_no": "20241806",
+      "condition_id": "B3",
+      "repeat": 1,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U6-B4-R1",
+      "planned_sequence": 34,
+      "persona_id": "U6",
+      "student_no": "20241806",
+      "condition_id": "B4",
+      "repeat": 1,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U6-B5-R1",
+      "planned_sequence": 35,
+      "persona_id": "U6",
+      "student_no": "20241806",
+      "condition_id": "B5",
+      "repeat": 1,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U6-B6-R1",
+      "planned_sequence": 36,
+      "persona_id": "U6",
+      "student_no": "20241806",
+      "condition_id": "B6",
+      "repeat": 1,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U6-B4-R2",
+      "planned_sequence": 37,
+      "persona_id": "U6",
+      "student_no": "20241806",
+      "condition_id": "B4",
+      "repeat": 2,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U6-B5-R2",
+      "planned_sequence": 38,
+      "persona_id": "U6",
+      "student_no": "20241806",
+      "condition_id": "B5",
+      "repeat": 2,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U6-B6-R2",
+      "planned_sequence": 39,
+      "persona_id": "U6",
+      "student_no": "20241806",
+      "condition_id": "B6",
+      "repeat": 2,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U6-B1-R2",
+      "planned_sequence": 40,
+      "persona_id": "U6",
+      "student_no": "20241806",
+      "condition_id": "B1",
+      "repeat": 2,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U6-B2-R2",
+      "planned_sequence": 41,
+      "persona_id": "U6",
+      "student_no": "20241806",
+      "condition_id": "B2",
+      "repeat": 2,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U6-B3-R2",
+      "planned_sequence": 42,
+      "persona_id": "U6",
+      "student_no": "20241806",
+      "condition_id": "B3",
+      "repeat": 2,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U5-B4-R2",
+      "planned_sequence": 43,
+      "persona_id": "U5",
+      "student_no": "20241805",
+      "condition_id": "B4",
+      "repeat": 2,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U5-B5-R2",
+      "planned_sequence": 44,
+      "persona_id": "U5",
+      "student_no": "20241805",
+      "condition_id": "B5",
+      "repeat": 2,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U5-B6-R2",
+      "planned_sequence": 45,
+      "persona_id": "U5",
+      "student_no": "20241805",
+      "condition_id": "B6",
+      "repeat": 2,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U5-B1-R2",
+      "planned_sequence": 46,
+      "persona_id": "U5",
+      "student_no": "20241805",
+      "condition_id": "B1",
+      "repeat": 2,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U5-B2-R2",
+      "planned_sequence": 47,
+      "persona_id": "U5",
+      "student_no": "20241805",
+      "condition_id": "B2",
+      "repeat": 2,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U5-B3-R2",
+      "planned_sequence": 48,
+      "persona_id": "U5",
+      "student_no": "20241805",
+      "condition_id": "B3",
+      "repeat": 2,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U4-B4-R2",
+      "planned_sequence": 49,
+      "persona_id": "U4",
+      "student_no": "20241804",
+      "condition_id": "B4",
+      "repeat": 2,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U4-B5-R2",
+      "planned_sequence": 50,
+      "persona_id": "U4",
+      "student_no": "20241804",
+      "condition_id": "B5",
+      "repeat": 2,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U4-B6-R2",
+      "planned_sequence": 51,
+      "persona_id": "U4",
+      "student_no": "20241804",
+      "condition_id": "B6",
+      "repeat": 2,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U4-B1-R2",
+      "planned_sequence": 52,
+      "persona_id": "U4",
+      "student_no": "20241804",
+      "condition_id": "B1",
+      "repeat": 2,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U4-B2-R2",
+      "planned_sequence": 53,
+      "persona_id": "U4",
+      "student_no": "20241804",
+      "condition_id": "B2",
+      "repeat": 2,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U4-B3-R2",
+      "planned_sequence": 54,
+      "persona_id": "U4",
+      "student_no": "20241804",
+      "condition_id": "B3",
+      "repeat": 2,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U3-B4-R2",
+      "planned_sequence": 55,
+      "persona_id": "U3",
+      "student_no": "20241803",
+      "condition_id": "B4",
+      "repeat": 2,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U3-B5-R2",
+      "planned_sequence": 56,
+      "persona_id": "U3",
+      "student_no": "20241803",
+      "condition_id": "B5",
+      "repeat": 2,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U3-B6-R2",
+      "planned_sequence": 57,
+      "persona_id": "U3",
+      "student_no": "20241803",
+      "condition_id": "B6",
+      "repeat": 2,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U3-B1-R2",
+      "planned_sequence": 58,
+      "persona_id": "U3",
+      "student_no": "20241803",
+      "condition_id": "B1",
+      "repeat": 2,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U3-B2-R2",
+      "planned_sequence": 59,
+      "persona_id": "U3",
+      "student_no": "20241803",
+      "condition_id": "B2",
+      "repeat": 2,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U3-B3-R2",
+      "planned_sequence": 60,
+      "persona_id": "U3",
+      "student_no": "20241803",
+      "condition_id": "B3",
+      "repeat": 2,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U2-B4-R2",
+      "planned_sequence": 61,
+      "persona_id": "U2",
+      "student_no": "20241802",
+      "condition_id": "B4",
+      "repeat": 2,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U2-B5-R2",
+      "planned_sequence": 62,
+      "persona_id": "U2",
+      "student_no": "20241802",
+      "condition_id": "B5",
+      "repeat": 2,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U2-B6-R2",
+      "planned_sequence": 63,
+      "persona_id": "U2",
+      "student_no": "20241802",
+      "condition_id": "B6",
+      "repeat": 2,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U2-B1-R2",
+      "planned_sequence": 64,
+      "persona_id": "U2",
+      "student_no": "20241802",
+      "condition_id": "B1",
+      "repeat": 2,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U2-B2-R2",
+      "planned_sequence": 65,
+      "persona_id": "U2",
+      "student_no": "20241802",
+      "condition_id": "B2",
+      "repeat": 2,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U2-B3-R2",
+      "planned_sequence": 66,
+      "persona_id": "U2",
+      "student_no": "20241802",
+      "condition_id": "B3",
+      "repeat": 2,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U1-B4-R2",
+      "planned_sequence": 67,
+      "persona_id": "U1",
+      "student_no": "20241801",
+      "condition_id": "B4",
+      "repeat": 2,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U1-B5-R2",
+      "planned_sequence": 68,
+      "persona_id": "U1",
+      "student_no": "20241801",
+      "condition_id": "B5",
+      "repeat": 2,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U1-B6-R2",
+      "planned_sequence": 69,
+      "persona_id": "U1",
+      "student_no": "20241801",
+      "condition_id": "B6",
+      "repeat": 2,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U1-B1-R2",
+      "planned_sequence": 70,
+      "persona_id": "U1",
+      "student_no": "20241801",
+      "condition_id": "B1",
+      "repeat": 2,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U1-B2-R2",
+      "planned_sequence": 71,
+      "persona_id": "U1",
+      "student_no": "20241801",
+      "condition_id": "B2",
+      "repeat": 2,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U1-B3-R2",
+      "planned_sequence": 72,
+      "persona_id": "U1",
+      "student_no": "20241801",
+      "condition_id": "B3",
+      "repeat": 2,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U3-B6-R3",
+      "planned_sequence": 73,
+      "persona_id": "U3",
+      "student_no": "20241803",
+      "condition_id": "B6",
+      "repeat": 3,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U3-B5-R3",
+      "planned_sequence": 74,
+      "persona_id": "U3",
+      "student_no": "20241803",
+      "condition_id": "B5",
+      "repeat": 3,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U3-B4-R3",
+      "planned_sequence": 75,
+      "persona_id": "U3",
+      "student_no": "20241803",
+      "condition_id": "B4",
+      "repeat": 3,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U3-B3-R3",
+      "planned_sequence": 76,
+      "persona_id": "U3",
+      "student_no": "20241803",
+      "condition_id": "B3",
+      "repeat": 3,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U3-B2-R3",
+      "planned_sequence": 77,
+      "persona_id": "U3",
+      "student_no": "20241803",
+      "condition_id": "B2",
+      "repeat": 3,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U3-B1-R3",
+      "planned_sequence": 78,
+      "persona_id": "U3",
+      "student_no": "20241803",
+      "condition_id": "B1",
+      "repeat": 3,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U4-B6-R3",
+      "planned_sequence": 79,
+      "persona_id": "U4",
+      "student_no": "20241804",
+      "condition_id": "B6",
+      "repeat": 3,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U4-B5-R3",
+      "planned_sequence": 80,
+      "persona_id": "U4",
+      "student_no": "20241804",
+      "condition_id": "B5",
+      "repeat": 3,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U4-B4-R3",
+      "planned_sequence": 81,
+      "persona_id": "U4",
+      "student_no": "20241804",
+      "condition_id": "B4",
+      "repeat": 3,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U4-B3-R3",
+      "planned_sequence": 82,
+      "persona_id": "U4",
+      "student_no": "20241804",
+      "condition_id": "B3",
+      "repeat": 3,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U4-B2-R3",
+      "planned_sequence": 83,
+      "persona_id": "U4",
+      "student_no": "20241804",
+      "condition_id": "B2",
+      "repeat": 3,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U4-B1-R3",
+      "planned_sequence": 84,
+      "persona_id": "U4",
+      "student_no": "20241804",
+      "condition_id": "B1",
+      "repeat": 3,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U5-B6-R3",
+      "planned_sequence": 85,
+      "persona_id": "U5",
+      "student_no": "20241805",
+      "condition_id": "B6",
+      "repeat": 3,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U5-B5-R3",
+      "planned_sequence": 86,
+      "persona_id": "U5",
+      "student_no": "20241805",
+      "condition_id": "B5",
+      "repeat": 3,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U5-B4-R3",
+      "planned_sequence": 87,
+      "persona_id": "U5",
+      "student_no": "20241805",
+      "condition_id": "B4",
+      "repeat": 3,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U5-B3-R3",
+      "planned_sequence": 88,
+      "persona_id": "U5",
+      "student_no": "20241805",
+      "condition_id": "B3",
+      "repeat": 3,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U5-B2-R3",
+      "planned_sequence": 89,
+      "persona_id": "U5",
+      "student_no": "20241805",
+      "condition_id": "B2",
+      "repeat": 3,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U5-B1-R3",
+      "planned_sequence": 90,
+      "persona_id": "U5",
+      "student_no": "20241805",
+      "condition_id": "B1",
+      "repeat": 3,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U6-B6-R3",
+      "planned_sequence": 91,
+      "persona_id": "U6",
+      "student_no": "20241806",
+      "condition_id": "B6",
+      "repeat": 3,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U6-B5-R3",
+      "planned_sequence": 92,
+      "persona_id": "U6",
+      "student_no": "20241806",
+      "condition_id": "B5",
+      "repeat": 3,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U6-B4-R3",
+      "planned_sequence": 93,
+      "persona_id": "U6",
+      "student_no": "20241806",
+      "condition_id": "B4",
+      "repeat": 3,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U6-B3-R3",
+      "planned_sequence": 94,
+      "persona_id": "U6",
+      "student_no": "20241806",
+      "condition_id": "B3",
+      "repeat": 3,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U6-B2-R3",
+      "planned_sequence": 95,
+      "persona_id": "U6",
+      "student_no": "20241806",
+      "condition_id": "B2",
+      "repeat": 3,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U6-B1-R3",
+      "planned_sequence": 96,
+      "persona_id": "U6",
+      "student_no": "20241806",
+      "condition_id": "B1",
+      "repeat": 3,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U1-B6-R3",
+      "planned_sequence": 97,
+      "persona_id": "U1",
+      "student_no": "20241801",
+      "condition_id": "B6",
+      "repeat": 3,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U1-B5-R3",
+      "planned_sequence": 98,
+      "persona_id": "U1",
+      "student_no": "20241801",
+      "condition_id": "B5",
+      "repeat": 3,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U1-B4-R3",
+      "planned_sequence": 99,
+      "persona_id": "U1",
+      "student_no": "20241801",
+      "condition_id": "B4",
+      "repeat": 3,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U1-B3-R3",
+      "planned_sequence": 100,
+      "persona_id": "U1",
+      "student_no": "20241801",
+      "condition_id": "B3",
+      "repeat": 3,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U1-B2-R3",
+      "planned_sequence": 101,
+      "persona_id": "U1",
+      "student_no": "20241801",
+      "condition_id": "B2",
+      "repeat": 3,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U1-B1-R3",
+      "planned_sequence": 102,
+      "persona_id": "U1",
+      "student_no": "20241801",
+      "condition_id": "B1",
+      "repeat": 3,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U2-B6-R3",
+      "planned_sequence": 103,
+      "persona_id": "U2",
+      "student_no": "20241802",
+      "condition_id": "B6",
+      "repeat": 3,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U2-B5-R3",
+      "planned_sequence": 104,
+      "persona_id": "U2",
+      "student_no": "20241802",
+      "condition_id": "B5",
+      "repeat": 3,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U2-B4-R3",
+      "planned_sequence": 105,
+      "persona_id": "U2",
+      "student_no": "20241802",
+      "condition_id": "B4",
+      "repeat": 3,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U2-B3-R3",
+      "planned_sequence": 106,
+      "persona_id": "U2",
+      "student_no": "20241802",
+      "condition_id": "B3",
+      "repeat": 3,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U2-B2-R3",
+      "planned_sequence": 107,
+      "persona_id": "U2",
+      "student_no": "20241802",
+      "condition_id": "B2",
+      "repeat": 3,
+      "status": "not_run",
+      "result": null
+    },
+    {
+      "run_id": "U2-B1-R3",
+      "planned_sequence": 108,
+      "persona_id": "U2",
+      "student_no": "20241802",
+      "condition_id": "B1",
+      "repeat": 3,
+      "status": "not_run",
+      "result": null
+    }
+  ]
+}

@@ -8,6 +8,7 @@
       :class="error ? 'border-red-400 focus:border-red-600 focus:ring-red-50' : 'border-black/10 focus:border-navy focus:ring-navy/5'"
       :placeholder="placeholder"
       :type="type"
+      :inputmode="inputmode"
       @input="$emit('update:modelValue', ($event.target as HTMLInputElement).value)"
     />
     <span v-if="error" class="mt-1.5 block text-sm text-red-700">{{ error }}</span>
@@ -22,6 +23,7 @@ withDefaults(defineProps<{
   placeholder?: string
   type?: string
   autocomplete?: string
+  inputmode?: 'text' | 'numeric'
   error?: string
   hint?: string
 }>(), { placeholder: '', type: 'text', autocomplete: 'off', error: '', hint: '' })

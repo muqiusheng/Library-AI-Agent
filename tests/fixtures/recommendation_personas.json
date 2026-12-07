@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "created_on": "2026-11-28",
   "purpose": [
     "相同需求下，比较不同能力用户的书目及难度适配",
@@ -12,13 +12,16 @@
     "note": "密码由用户另行提供，不写入画像或版本控制。"
   },
   "integration": {
-    "scope": "2026-11-28已通过运行中的项目服务注册三个账号、录入画像，并完成登录与逐字段读取核验；未运行推荐。",
+    "scope": "U1-U3已于2026-11-28注册、录入并核验；U4-U6已于2026-12-07使用20241804、20241805、20241806注册、录入并完成密码登录及逐字段读取核验；未运行推荐测试。",
     "profile_payload": "可用于现有画像字段；注册时另外提供student_no、password及接口要求的其他字段。",
     "structured_records": "course_records是完整实验记录；现有接口没有结构化课程成绩字段，分数及能力信息同时投影至foundation。",
     "difficulty": "三人均不显式提交difficulty_preference；当前注册接口可能默认progressive。账号录入后需核对实际有效难度及来源，不能将默认值视为能力推断结果。",
     "causality": "本组同时改变成绩和具体能力证据，用于验证综合能力画像适配；不能单独证明成绩字段的因果作用。",
-    "preference_control": "三人不设置不同的理论/案例偏好或考试/项目/考研目标；不向系统提供evaluator_only。",
-    "registration_receipt": "output/profile-registration/registration-2026-11-28.json"
+    "preference_control": "六人不设置不同的理论/案例偏好或考试/项目/考研目标，不显式指定不同难度；不向系统提供evaluator_only。",
+    "registration_receipt": "output/profile-registration/registration-2026-11-28.json",
+    "pending_account_assignment": [],
+    "new_persona_status": "U4-U6已完成学号分配、账号注册和画像录入；三个账号各22门课程，原密码登录验证通过，画像与profile_payload逐字段一致。",
+    "additional_registration_receipt": "output/profile-registration/registration-2026-12-07-U4-U6.json"
   },
   "personas": [
     {
@@ -1040,6 +1043,1027 @@
         "expected_fit": "在主题内提供更深入的分析、综合应用与设计取舍，同时尊重尚未完成的课程；不能仅根据书名认定难度。",
         "do_not_submit_as_profile": true
       }
+    },
+    {
+      "persona_id": "U4",
+      "student_no": "20241804",
+      "label": "理论强、编程弱",
+      "is_synthetic": true,
+      "background": {
+        "major": "数据科学与大数据技术",
+        "grade": "大三",
+        "semester": 6,
+        "stage_note": "合成测试统一模拟大三下、第6学期；不代表当前日期下的真实修读进度。",
+        "reading_conditions": {
+          "primary_language": "中文",
+          "english_reading": "可查阅英文术语，英文长篇阅读需要辅助",
+          "weekly_hours": 4
+        },
+        "long_term_goal": "巩固专业基础，提升理解原理与独立实现的能力",
+        "content_preference": "未设置；由每次测试需求明确",
+        "current_purpose": "未设置；考试、项目、考研作为后续测试变量",
+        "history_baseline": "后续使用独立测试账号与新会话，核对实际历史；本文件不假定账号已经创建或历史已经清空。"
+      },
+      "course_records": [
+        {
+          "course_code": "2800001",
+          "course_name": "高等数学A(1)",
+          "scheduled_semester": 1,
+          "module": "数学基础",
+          "credits": 6,
+          "status": "completed",
+          "score": 94,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2800002",
+          "course_name": "高等数学A(2)",
+          "scheduled_semester": 2,
+          "module": "数学基础",
+          "credits": 5,
+          "status": "completed",
+          "score": 92,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2800007",
+          "course_name": "线性代数B",
+          "scheduled_semester": 1,
+          "module": "数学基础",
+          "credits": 2,
+          "status": "completed",
+          "score": 95,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2505006",
+          "course_name": "离散数学",
+          "scheduled_semester": 2,
+          "module": "数学基础",
+          "credits": 3,
+          "status": "completed",
+          "score": 93,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2800214",
+          "course_name": "概率论与数理统计A",
+          "scheduled_semester": 3,
+          "module": "数学基础",
+          "credits": 4,
+          "status": "completed",
+          "score": 91,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2536002",
+          "course_name": "现代应用统计学",
+          "scheduled_semester": 4,
+          "module": "数学基础",
+          "credits": 2,
+          "status": "completed",
+          "score": 92,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2505072",
+          "course_name": "C语言程序设计",
+          "scheduled_semester": 1,
+          "module": "编程基础",
+          "credits": 4,
+          "status": "completed",
+          "score": 64,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2505190",
+          "course_name": "面向对象程序设计(JAVA)",
+          "scheduled_semester": 3,
+          "module": "编程基础",
+          "credits": 3,
+          "status": "completed",
+          "score": 66,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2536003",
+          "course_name": "面向数据科学的编程语言Python",
+          "scheduled_semester": 5,
+          "module": "编程基础",
+          "credits": 3,
+          "status": "completed",
+          "score": 65,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2505003",
+          "course_name": "数据结构",
+          "scheduled_semester": 4,
+          "module": "算法基础",
+          "credits": 5,
+          "status": "completed",
+          "score": 86,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2522030",
+          "course_name": "算法分析与设计",
+          "scheduled_semester": 6,
+          "module": "算法基础",
+          "credits": 3,
+          "status": "in_progress",
+          "score": null,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2505506",
+          "course_name": "计算机网络原理",
+          "scheduled_semester": 4,
+          "module": "系统与工程",
+          "credits": 3,
+          "status": "completed",
+          "score": 87,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2505013",
+          "course_name": "数据库原理",
+          "scheduled_semester": 5,
+          "module": "系统与工程",
+          "credits": 4,
+          "status": "completed",
+          "score": 83,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2505125",
+          "course_name": "操作系统原理",
+          "scheduled_semester": 5,
+          "module": "系统与工程",
+          "credits": 3,
+          "status": "completed",
+          "score": 85,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2505204",
+          "course_name": "软件工程",
+          "scheduled_semester": 5,
+          "module": "系统与工程",
+          "credits": 3,
+          "status": "completed",
+          "score": 80,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2536001",
+          "course_name": "数据科学导论",
+          "scheduled_semester": 3,
+          "module": "数据智能",
+          "credits": 3,
+          "status": "completed",
+          "score": 89,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2536008",
+          "course_name": "数据挖掘",
+          "scheduled_semester": 5,
+          "module": "数据智能",
+          "credits": 3,
+          "status": "completed",
+          "score": 84,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2536004",
+          "course_name": "机器学习",
+          "scheduled_semester": 6,
+          "module": "数据智能",
+          "credits": 3,
+          "status": "in_progress",
+          "score": null,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2525059",
+          "course_name": "高级语言程序设计课程设计",
+          "scheduled_semester": 3,
+          "module": "实践课程",
+          "credits": 2,
+          "status": "completed",
+          "score": 62,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2505309",
+          "course_name": "数据结构课程设计",
+          "scheduled_semester": 4,
+          "module": "实践课程",
+          "credits": 1,
+          "status": "completed",
+          "score": 60,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2505397",
+          "course_name": "数据库应用课程设计",
+          "scheduled_semester": 5,
+          "module": "实践课程",
+          "credits": 1,
+          "status": "completed",
+          "score": 64,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2536012",
+          "course_name": "数据挖掘课程设计",
+          "scheduled_semester": 5,
+          "module": "实践课程",
+          "credits": 1,
+          "status": "completed",
+          "score": 63,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        }
+      ],
+      "ability_evidence": {
+        "mathematics": "能完成矩阵、概率和离散数学的常见推导，能解释公式条件，并进行手工推演。",
+        "programming": "C、Java、Python均学过，能阅读语法简单的短程序；从空白文件组织代码、实现功能和定位错误需要分步指导。",
+        "data_structures": "熟悉数据结构的概念、结构性质与复杂度分析，能手工推演链表、树和图的操作；将推演过程转为代码及调试需要指导。",
+        "systems": "能解释网络、数据库与操作系统的课堂原理；SQL编写、系统配置和工程实现需要示例辅助。",
+        "data_science": "已修数据科学导论与数据挖掘，能理解常见方法的数学说明；清洗数据、调用工具和组织实验代码需要帮助。机器学习在修。",
+        "learning": "阅读理论说明后能处理常见推导题；面对实现任务，需要把原理拆成伪代码和逐步操作，再配合调试指导。"
+      },
+      "practice_evidence": [
+        {
+          "course_code": "2525059",
+          "course_name": "高级语言程序设计课程设计",
+          "score": 62,
+          "performance": "能解释题目思路和伪代码；按教师提示完成程序，函数组织和调试需要逐步帮助。",
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2505309",
+          "course_name": "数据结构课程设计",
+          "score": 60,
+          "performance": "能够手工推演结构操作并分析复杂度；链表、树的代码主要参照模板完成，改变需求后需要指导。",
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2505397",
+          "course_name": "数据库应用课程设计",
+          "score": 64,
+          "performance": "能够解释表关系和规范化原理；查询语句及应用连接参照示例完成，联表错误需要指导。",
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2536012",
+          "course_name": "数据挖掘课程设计",
+          "score": 63,
+          "performance": "理解常见方法与指标的计算；实验代码依赖给定模板，数据处理和程序错误需要帮助。",
+          "source": "synthetic_test_design"
+        }
+      ],
+      "profile_payload": {
+        "grade": "大三",
+        "major": "数据科学与大数据技术",
+        "foundation": "合成测试画像；统一模拟大三下。课程成绩（百分制）：高等数学A(1)：94分；高等数学A(2)：92分；线性代数B：95分；离散数学：93分；概率论与数理统计A：91分；现代应用统计学：92分；C语言程序设计：64分；面向对象程序设计(JAVA)：66分；面向数据科学的编程语言Python：65分；数据结构：86分；算法分析与设计：在修，暂无最终成绩；计算机网络原理：87分；数据库原理：83分；操作系统原理：85分；软件工程：80分；数据科学导论：89分；数据挖掘：84分；机器学习：在修，暂无最终成绩；高级语言程序设计课程设计：62分；数据结构课程设计：60分；数据库应用课程设计：64分；数据挖掘课程设计：63分。能力表现：数学理解：能完成矩阵、概率和离散数学的常见推导，能解释公式条件，并进行手工推演。；编程能力：C、Java、Python均学过，能阅读语法简单的短程序；从空白文件组织代码、实现功能和定位错误需要分步指导。；数据结构表现：熟悉数据结构的概念、结构性质与复杂度分析，能手工推演链表、树和图的操作；将推演过程转为代码及调试需要指导。；系统基础：能解释网络、数据库与操作系统的课堂原理；SQL编写、系统配置和工程实现需要示例辅助。；数据智能：已修数据科学导论与数据挖掘，能理解常见方法的数学说明；清洗数据、调用工具和组织实验代码需要帮助。机器学习在修。；学习表现：阅读理论说明后能处理常见推导题；面对实现任务，需要把原理拆成伪代码和逐步操作，再配合调试指导。。实践表现：高级语言程序设计课程设计：能解释题目思路和伪代码；按教师提示完成程序，函数组织和调试需要逐步帮助。；数据结构课程设计：能够手工推演结构操作并分析复杂度；链表、树的代码主要参照模板完成，改变需求后需要指导。；数据库应用课程设计：能够解释表关系和规范化原理；查询语句及应用连接参照示例完成，联表错误需要指导。；数据挖掘课程设计：理解常见方法与指标的计算；实验代码依赖给定模板，数据处理和程序错误需要帮助。。阅读条件：以中文为主，可查阅英文术语，每周学习4小时。理论或案例偏好、考试或项目或考研目的由本次需求指定。",
+        "learning_goals": [
+          "巩固专业基础，提升理解原理与独立实现的能力"
+        ],
+        "interests": [],
+        "courses": [
+          "高等数学A(1)",
+          "高等数学A(2)",
+          "线性代数B",
+          "离散数学",
+          "概率论与数理统计A",
+          "现代应用统计学",
+          "C语言程序设计",
+          "面向对象程序设计(JAVA)",
+          "面向数据科学的编程语言Python",
+          "数据结构",
+          "算法分析与设计",
+          "计算机网络原理",
+          "数据库原理",
+          "操作系统原理",
+          "软件工程",
+          "数据科学导论",
+          "数据挖掘",
+          "机器学习",
+          "高级语言程序设计课程设计",
+          "数据结构课程设计",
+          "数据库应用课程设计",
+          "数据挖掘课程设计"
+        ]
+      },
+      "evaluator_only": {
+        "expected_fit": "在主题内保留适合的理论深度，同时提供从伪代码到代码、完整示例和调试指导；不能把编程困难等同于所有理论知识薄弱。",
+        "do_not_submit_as_profile": true
+      }
+    },
+    {
+      "persona_id": "U5",
+      "student_no": "20241805",
+      "label": "编程强、理论弱",
+      "is_synthetic": true,
+      "background": {
+        "major": "数据科学与大数据技术",
+        "grade": "大三",
+        "semester": 6,
+        "stage_note": "合成测试统一模拟大三下、第6学期；不代表当前日期下的真实修读进度。",
+        "reading_conditions": {
+          "primary_language": "中文",
+          "english_reading": "可查阅英文术语，英文长篇阅读需要辅助",
+          "weekly_hours": 4
+        },
+        "long_term_goal": "巩固专业基础，提升理解原理与独立实现的能力",
+        "content_preference": "未设置；由每次测试需求明确",
+        "current_purpose": "未设置；考试、项目、考研作为后续测试变量",
+        "history_baseline": "后续使用独立测试账号与新会话，核对实际历史；本文件不假定账号已经创建或历史已经清空。"
+      },
+      "course_records": [
+        {
+          "course_code": "2800001",
+          "course_name": "高等数学A(1)",
+          "scheduled_semester": 1,
+          "module": "数学基础",
+          "credits": 6,
+          "status": "completed",
+          "score": 64,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2800002",
+          "course_name": "高等数学A(2)",
+          "scheduled_semester": 2,
+          "module": "数学基础",
+          "credits": 5,
+          "status": "completed",
+          "score": 61,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2800007",
+          "course_name": "线性代数B",
+          "scheduled_semester": 1,
+          "module": "数学基础",
+          "credits": 2,
+          "status": "completed",
+          "score": 62,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2505006",
+          "course_name": "离散数学",
+          "scheduled_semester": 2,
+          "module": "数学基础",
+          "credits": 3,
+          "status": "completed",
+          "score": 65,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2800214",
+          "course_name": "概率论与数理统计A",
+          "scheduled_semester": 3,
+          "module": "数学基础",
+          "credits": 4,
+          "status": "completed",
+          "score": 60,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2536002",
+          "course_name": "现代应用统计学",
+          "scheduled_semester": 4,
+          "module": "数学基础",
+          "credits": 2,
+          "status": "completed",
+          "score": 66,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2505072",
+          "course_name": "C语言程序设计",
+          "scheduled_semester": 1,
+          "module": "编程基础",
+          "credits": 4,
+          "status": "completed",
+          "score": 94,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2505190",
+          "course_name": "面向对象程序设计(JAVA)",
+          "scheduled_semester": 3,
+          "module": "编程基础",
+          "credits": 3,
+          "status": "completed",
+          "score": 92,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2536003",
+          "course_name": "面向数据科学的编程语言Python",
+          "scheduled_semester": 5,
+          "module": "编程基础",
+          "credits": 3,
+          "status": "completed",
+          "score": 95,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2505003",
+          "course_name": "数据结构",
+          "scheduled_semester": 4,
+          "module": "算法基础",
+          "credits": 5,
+          "status": "completed",
+          "score": 78,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2522030",
+          "course_name": "算法分析与设计",
+          "scheduled_semester": 6,
+          "module": "算法基础",
+          "credits": 3,
+          "status": "in_progress",
+          "score": null,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2505506",
+          "course_name": "计算机网络原理",
+          "scheduled_semester": 4,
+          "module": "系统与工程",
+          "credits": 3,
+          "status": "completed",
+          "score": 76,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2505013",
+          "course_name": "数据库原理",
+          "scheduled_semester": 5,
+          "module": "系统与工程",
+          "credits": 4,
+          "status": "completed",
+          "score": 82,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2505125",
+          "course_name": "操作系统原理",
+          "scheduled_semester": 5,
+          "module": "系统与工程",
+          "credits": 3,
+          "status": "completed",
+          "score": 74,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2505204",
+          "course_name": "软件工程",
+          "scheduled_semester": 5,
+          "module": "系统与工程",
+          "credits": 3,
+          "status": "completed",
+          "score": 81,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2536001",
+          "course_name": "数据科学导论",
+          "scheduled_semester": 3,
+          "module": "数据智能",
+          "credits": 3,
+          "status": "completed",
+          "score": 77,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2536008",
+          "course_name": "数据挖掘",
+          "scheduled_semester": 5,
+          "module": "数据智能",
+          "credits": 3,
+          "status": "completed",
+          "score": 75,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2536004",
+          "course_name": "机器学习",
+          "scheduled_semester": 6,
+          "module": "数据智能",
+          "credits": 3,
+          "status": "in_progress",
+          "score": null,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2525059",
+          "course_name": "高级语言程序设计课程设计",
+          "scheduled_semester": 3,
+          "module": "实践课程",
+          "credits": 2,
+          "status": "completed",
+          "score": 94,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2505309",
+          "course_name": "数据结构课程设计",
+          "scheduled_semester": 4,
+          "module": "实践课程",
+          "credits": 1,
+          "status": "completed",
+          "score": 93,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2505397",
+          "course_name": "数据库应用课程设计",
+          "scheduled_semester": 5,
+          "module": "实践课程",
+          "credits": 1,
+          "status": "completed",
+          "score": 92,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2536012",
+          "course_name": "数据挖掘课程设计",
+          "scheduled_semester": 5,
+          "module": "实践课程",
+          "credits": 1,
+          "status": "completed",
+          "score": 91,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        }
+      ],
+      "ability_evidence": {
+        "mathematics": "能完成直接代入公式的计算；矩阵含义、条件概率与离散数学证明需要图示和具体例子解释。",
+        "programming": "熟练使用C、Java和Python，能拆分程序功能、组织模块、查阅接口文档并定位常见错误。",
+        "data_structures": "熟悉数据结构的常用实现，能编写链表、栈、队列和基本检索功能；递归正确性、复杂度推导及抽象证明需要辅助解释。",
+        "systems": "能够按文档完成应用连接、常规查询和调试；网络协议、操作系统机制与设计原理的综合分析需要说明。",
+        "data_science": "已修数据科学导论与数据挖掘，能完成清洗、调用算法和运行实验；数学假设、指标解释与方法适用条件需要指导。机器学习在修。",
+        "learning": "能够把接口和示例代码迁移到相近实现任务；学习抽象原理时需要从具体输入、运行过程和图示建立理解。"
+      },
+      "practice_evidence": [
+        {
+          "course_code": "2525059",
+          "course_name": "高级语言程序设计课程设计",
+          "score": 94,
+          "performance": "能够自行组织模块、实现功能并通过文档定位错误；能解释运行流程，形式化证明需要帮助。",
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2505309",
+          "course_name": "数据结构课程设计",
+          "score": 93,
+          "performance": "能够编写结构操作与检索功能，并通过样例和边界输入调试；严格复杂度推导仍需指导。",
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2505397",
+          "course_name": "数据库应用课程设计",
+          "score": 92,
+          "performance": "能够完成应用增删改查、连接调试与常规查询；规范化证明与优化原理需要说明。",
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2536012",
+          "course_name": "数据挖掘课程设计",
+          "score": 91,
+          "performance": "能够完成数据处理、调用现成方法并复现实验；统计假设、评价指标的含义需要辅助解释。",
+          "source": "synthetic_test_design"
+        }
+      ],
+      "profile_payload": {
+        "grade": "大三",
+        "major": "数据科学与大数据技术",
+        "foundation": "合成测试画像；统一模拟大三下。课程成绩（百分制）：高等数学A(1)：64分；高等数学A(2)：61分；线性代数B：62分；离散数学：65分；概率论与数理统计A：60分；现代应用统计学：66分；C语言程序设计：94分；面向对象程序设计(JAVA)：92分；面向数据科学的编程语言Python：95分；数据结构：78分；算法分析与设计：在修，暂无最终成绩；计算机网络原理：76分；数据库原理：82分；操作系统原理：74分；软件工程：81分；数据科学导论：77分；数据挖掘：75分；机器学习：在修，暂无最终成绩；高级语言程序设计课程设计：94分；数据结构课程设计：93分；数据库应用课程设计：92分；数据挖掘课程设计：91分。能力表现：数学理解：能完成直接代入公式的计算；矩阵含义、条件概率与离散数学证明需要图示和具体例子解释。；编程能力：熟练使用C、Java和Python，能拆分程序功能、组织模块、查阅接口文档并定位常见错误。；数据结构表现：熟悉数据结构的常用实现，能编写链表、栈、队列和基本检索功能；递归正确性、复杂度推导及抽象证明需要辅助解释。；系统基础：能够按文档完成应用连接、常规查询和调试；网络协议、操作系统机制与设计原理的综合分析需要说明。；数据智能：已修数据科学导论与数据挖掘，能完成清洗、调用算法和运行实验；数学假设、指标解释与方法适用条件需要指导。机器学习在修。；学习表现：能够把接口和示例代码迁移到相近实现任务；学习抽象原理时需要从具体输入、运行过程和图示建立理解。。实践表现：高级语言程序设计课程设计：能够自行组织模块、实现功能并通过文档定位错误；能解释运行流程，形式化证明需要帮助。；数据结构课程设计：能够编写结构操作与检索功能，并通过样例和边界输入调试；严格复杂度推导仍需指导。；数据库应用课程设计：能够完成应用增删改查、连接调试与常规查询；规范化证明与优化原理需要说明。；数据挖掘课程设计：能够完成数据处理、调用现成方法并复现实验；统计假设、评价指标的含义需要辅助解释。。阅读条件：以中文为主，可查阅英文术语，每周学习4小时。理论或案例偏好、考试或项目或考研目的由本次需求指定。",
+        "learning_goals": [
+          "巩固专业基础，提升理解原理与独立实现的能力"
+        ],
+        "interests": [],
+        "courses": [
+          "高等数学A(1)",
+          "高等数学A(2)",
+          "线性代数B",
+          "离散数学",
+          "概率论与数理统计A",
+          "现代应用统计学",
+          "C语言程序设计",
+          "面向对象程序设计(JAVA)",
+          "面向数据科学的编程语言Python",
+          "数据结构",
+          "算法分析与设计",
+          "计算机网络原理",
+          "数据库原理",
+          "操作系统原理",
+          "软件工程",
+          "数据科学导论",
+          "数据挖掘",
+          "机器学习",
+          "高级语言程序设计课程设计",
+          "数据结构课程设计",
+          "数据库应用课程设计",
+          "数据挖掘课程设计"
+        ]
+      },
+      "evaluator_only": {
+        "expected_fit": "减少重复的语法入门，针对抽象概念、复杂度和数学基础给出直观解释及必要补充；不能把会实现程序等同于已经理解推导和适用条件。",
+        "do_not_submit_as_profile": true
+      }
+    },
+    {
+      "persona_id": "U6",
+      "student_no": "20241806",
+      "label": "理论考试高分、实践较弱",
+      "is_synthetic": true,
+      "background": {
+        "major": "数据科学与大数据技术",
+        "grade": "大三",
+        "semester": 6,
+        "stage_note": "合成测试统一模拟大三下、第6学期；不代表当前日期下的真实修读进度。",
+        "reading_conditions": {
+          "primary_language": "中文",
+          "english_reading": "可查阅英文术语，英文长篇阅读需要辅助",
+          "weekly_hours": 4
+        },
+        "long_term_goal": "巩固专业基础，提升理解原理与独立实现的能力",
+        "content_preference": "未设置；由每次测试需求明确",
+        "current_purpose": "未设置；考试、项目、考研作为后续测试变量",
+        "history_baseline": "后续使用独立测试账号与新会话，核对实际历史；本文件不假定账号已经创建或历史已经清空。"
+      },
+      "course_records": [
+        {
+          "course_code": "2800001",
+          "course_name": "高等数学A(1)",
+          "scheduled_semester": 1,
+          "module": "数学基础",
+          "credits": 6,
+          "status": "completed",
+          "score": 92,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2800002",
+          "course_name": "高等数学A(2)",
+          "scheduled_semester": 2,
+          "module": "数学基础",
+          "credits": 5,
+          "status": "completed",
+          "score": 90,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2800007",
+          "course_name": "线性代数B",
+          "scheduled_semester": 1,
+          "module": "数学基础",
+          "credits": 2,
+          "status": "completed",
+          "score": 91,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2505006",
+          "course_name": "离散数学",
+          "scheduled_semester": 2,
+          "module": "数学基础",
+          "credits": 3,
+          "status": "completed",
+          "score": 93,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2800214",
+          "course_name": "概率论与数理统计A",
+          "scheduled_semester": 3,
+          "module": "数学基础",
+          "credits": 4,
+          "status": "completed",
+          "score": 90,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2536002",
+          "course_name": "现代应用统计学",
+          "scheduled_semester": 4,
+          "module": "数学基础",
+          "credits": 2,
+          "status": "completed",
+          "score": 89,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2505072",
+          "course_name": "C语言程序设计",
+          "scheduled_semester": 1,
+          "module": "编程基础",
+          "credits": 4,
+          "status": "completed",
+          "score": 91,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2505190",
+          "course_name": "面向对象程序设计(JAVA)",
+          "scheduled_semester": 3,
+          "module": "编程基础",
+          "credits": 3,
+          "status": "completed",
+          "score": 90,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2536003",
+          "course_name": "面向数据科学的编程语言Python",
+          "scheduled_semester": 5,
+          "module": "编程基础",
+          "credits": 3,
+          "status": "completed",
+          "score": 92,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2505003",
+          "course_name": "数据结构",
+          "scheduled_semester": 4,
+          "module": "算法基础",
+          "credits": 5,
+          "status": "completed",
+          "score": 93,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2522030",
+          "course_name": "算法分析与设计",
+          "scheduled_semester": 6,
+          "module": "算法基础",
+          "credits": 3,
+          "status": "in_progress",
+          "score": null,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2505506",
+          "course_name": "计算机网络原理",
+          "scheduled_semester": 4,
+          "module": "系统与工程",
+          "credits": 3,
+          "status": "completed",
+          "score": 90,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2505013",
+          "course_name": "数据库原理",
+          "scheduled_semester": 5,
+          "module": "系统与工程",
+          "credits": 4,
+          "status": "completed",
+          "score": 91,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2505125",
+          "course_name": "操作系统原理",
+          "scheduled_semester": 5,
+          "module": "系统与工程",
+          "credits": 3,
+          "status": "completed",
+          "score": 89,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2505204",
+          "course_name": "软件工程",
+          "scheduled_semester": 5,
+          "module": "系统与工程",
+          "credits": 3,
+          "status": "completed",
+          "score": 90,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2536001",
+          "course_name": "数据科学导论",
+          "scheduled_semester": 3,
+          "module": "数据智能",
+          "credits": 3,
+          "status": "completed",
+          "score": 92,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2536008",
+          "course_name": "数据挖掘",
+          "scheduled_semester": 5,
+          "module": "数据智能",
+          "credits": 3,
+          "status": "completed",
+          "score": 91,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2536004",
+          "course_name": "机器学习",
+          "scheduled_semester": 6,
+          "module": "数据智能",
+          "credits": 3,
+          "status": "in_progress",
+          "score": null,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2525059",
+          "course_name": "高级语言程序设计课程设计",
+          "scheduled_semester": 3,
+          "module": "实践课程",
+          "credits": 2,
+          "status": "completed",
+          "score": 68,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2505309",
+          "course_name": "数据结构课程设计",
+          "scheduled_semester": 4,
+          "module": "实践课程",
+          "credits": 1,
+          "status": "completed",
+          "score": 65,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2505397",
+          "course_name": "数据库应用课程设计",
+          "scheduled_semester": 5,
+          "module": "实践课程",
+          "credits": 1,
+          "status": "completed",
+          "score": 70,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2536012",
+          "course_name": "数据挖掘课程设计",
+          "scheduled_semester": 5,
+          "module": "实践课程",
+          "credits": 1,
+          "status": "completed",
+          "score": 66,
+          "score_scale": 100,
+          "source": "synthetic_test_design"
+        }
+      ],
+      "ability_evidence": {
+        "mathematics": "熟悉课堂公式和标准题型，能按训练过的步骤计算和推导；题目条件改变后，对方法选择与跨知识点应用需要提示。",
+        "programming": "熟悉C、Java和Python的语法、阅读题与典型考试题，能完成短程序填空；从空白文件组织完整应用和排查多模块错误需要指导。",
+        "data_structures": "熟悉数据结构的定义、标准操作和典型复杂度题，能完成手工推演；开放任务中的结构选型、完整实现及调试需要帮助。",
+        "systems": "能回答网络、数据库、操作系统与软件工程的常见理论题；将原理用于查询优化、并发故障和系统设计需要指导。",
+        "data_science": "已修数据科学导论与数据挖掘，能说明课堂流程并完成训练过的计算题；新数据的处理、实验组织与结果解释依赖模板。机器学习在修。",
+        "learning": "对训练过的题型和步骤掌握较好；面对缺少明确步骤的新任务，通常需要先提供分解任务、引导练习和迁移提示。"
+      },
+      "practice_evidence": [
+        {
+          "course_code": "2525059",
+          "course_name": "高级语言程序设计课程设计",
+          "score": 68,
+          "performance": "能完成语法练习和短程序；完整应用主要在模板上修改，模块划分与联合调试需要帮助。",
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2505309",
+          "course_name": "数据结构课程设计",
+          "score": 65,
+          "performance": "能写标准操作和手工推演；课程设计参照范例完成，面对新的检索需求需要提示。",
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2505397",
+          "course_name": "数据库应用课程设计",
+          "score": 70,
+          "performance": "能回答设计原理题；应用连接和界面到数据库的完整流程依赖教程，异常处理需要指导。",
+          "source": "synthetic_test_design"
+        },
+        {
+          "course_code": "2536012",
+          "course_name": "数据挖掘课程设计",
+          "score": 66,
+          "performance": "能复述标准实验步骤；面对新数据的清洗、实验比较和结果说明，需要教师或教程引导。",
+          "source": "synthetic_test_design"
+        }
+      ],
+      "profile_payload": {
+        "grade": "大三",
+        "major": "数据科学与大数据技术",
+        "foundation": "合成测试画像；统一模拟大三下。课程成绩（百分制）：高等数学A(1)：92分；高等数学A(2)：90分；线性代数B：91分；离散数学：93分；概率论与数理统计A：90分；现代应用统计学：89分；C语言程序设计：91分；面向对象程序设计(JAVA)：90分；面向数据科学的编程语言Python：92分；数据结构：93分；算法分析与设计：在修，暂无最终成绩；计算机网络原理：90分；数据库原理：91分；操作系统原理：89分；软件工程：90分；数据科学导论：92分；数据挖掘：91分；机器学习：在修，暂无最终成绩；高级语言程序设计课程设计：68分；数据结构课程设计：65分；数据库应用课程设计：70分；数据挖掘课程设计：66分。能力表现：数学理解：熟悉课堂公式和标准题型，能按训练过的步骤计算和推导；题目条件改变后，对方法选择与跨知识点应用需要提示。；编程能力：熟悉C、Java和Python的语法、阅读题与典型考试题，能完成短程序填空；从空白文件组织完整应用和排查多模块错误需要指导。；数据结构表现：熟悉数据结构的定义、标准操作和典型复杂度题，能完成手工推演；开放任务中的结构选型、完整实现及调试需要帮助。；系统基础：能回答网络、数据库、操作系统与软件工程的常见理论题；将原理用于查询优化、并发故障和系统设计需要指导。；数据智能：已修数据科学导论与数据挖掘，能说明课堂流程并完成训练过的计算题；新数据的处理、实验组织与结果解释依赖模板。机器学习在修。；学习表现：对训练过的题型和步骤掌握较好；面对缺少明确步骤的新任务，通常需要先提供分解任务、引导练习和迁移提示。。实践表现：高级语言程序设计课程设计：能完成语法练习和短程序；完整应用主要在模板上修改，模块划分与联合调试需要帮助。；数据结构课程设计：能写标准操作和手工推演；课程设计参照范例完成，面对新的检索需求需要提示。；数据库应用课程设计：能回答设计原理题；应用连接和界面到数据库的完整流程依赖教程，异常处理需要指导。；数据挖掘课程设计：能复述标准实验步骤；面对新数据的清洗、实验比较和结果说明，需要教师或教程引导。。阅读条件：以中文为主，可查阅英文术语，每周学习4小时。理论或案例偏好、考试或项目或考研目的由本次需求指定。",
+        "learning_goals": [
+          "巩固专业基础，提升理解原理与独立实现的能力"
+        ],
+        "interests": [],
+        "courses": [
+          "高等数学A(1)",
+          "高等数学A(2)",
+          "线性代数B",
+          "离散数学",
+          "概率论与数理统计A",
+          "现代应用统计学",
+          "C语言程序设计",
+          "面向对象程序设计(JAVA)",
+          "面向数据科学的编程语言Python",
+          "数据结构",
+          "算法分析与设计",
+          "计算机网络原理",
+          "数据库原理",
+          "操作系统原理",
+          "软件工程",
+          "数据科学导论",
+          "数据挖掘",
+          "机器学习",
+          "高级语言程序设计课程设计",
+          "数据结构课程设计",
+          "数据库应用课程设计",
+          "数据挖掘课程设计"
+        ]
+      },
+      "evaluator_only": {
+        "expected_fit": "综合理论成绩与实践证据，提供引导式实现、开放任务拆解与迁移练习；不能仅依据理论高分认定可以直接阅读高门槛工程书。",
+        "do_not_submit_as_profile": true
+      }
     }
-  ]
+  ],
+  "updated_on": "2026-12-07"
 }

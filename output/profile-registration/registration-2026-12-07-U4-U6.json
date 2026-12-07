@@ -1,0 +1,141 @@
+{
+  "schema_version": "1.0",
+  "operation": "register_U4_U5_U6_and_record_profiles",
+  "endpoint": "http://127.0.0.1:8180",
+  "client_date": "2026-12-07",
+  "executed_at": "2026-12-07T03:51:25.891Z",
+  "recommendation_tests_run": false,
+  "credentials_saved": false,
+  "accounts": [
+    {
+      "persona_id": "U4",
+      "student_no": "20241804",
+      "label": "理论强、编程弱",
+      "api_operations": [
+        "POST /api/v1/auth/register",
+        "POST /api/v1/auth/login",
+        "GET /api/v1/auth/me",
+        "GET /api/v1/profile"
+      ],
+      "registration_http_status": 201,
+      "registration_action": "created",
+      "login_verified": true,
+      "user_id": "adcff820-c5e5-47e6-846a-5a1908d03f8b",
+      "profile_verified": true,
+      "course_count": 22,
+      "foundation_chars": 899,
+      "foundation_sha256": "bcead20a23f22ea9920b735c826bb819fe5c300f50db271c9d4c07f7e2a3d483",
+      "saved_difficulty_preference": "progressive",
+      "effective_difficulty_preference": "progressive",
+      "effective_difficulty_source": "registration",
+      "effective_abilities": {
+        "python": {
+          "topic": "Python",
+          "level": "basic",
+          "basis": "self_report"
+        },
+        "java": {
+          "topic": "Java",
+          "level": "basic",
+          "basis": "self_report"
+        },
+        "data_structures": {
+          "topic": "数据结构",
+          "level": "intermediate",
+          "basis": "self_report"
+        },
+        "database": {
+          "topic": "数据库",
+          "level": "basic",
+          "basis": "self_report"
+        }
+      },
+      "verified_at": "2026-12-07T03:51:26.368Z"
+    },
+    {
+      "persona_id": "U5",
+      "student_no": "20241805",
+      "label": "编程强、理论弱",
+      "api_operations": [
+        "POST /api/v1/auth/register",
+        "POST /api/v1/auth/login",
+        "GET /api/v1/auth/me",
+        "GET /api/v1/profile"
+      ],
+      "registration_http_status": 201,
+      "registration_action": "created",
+      "login_verified": true,
+      "user_id": "b389d2a7-ee95-4beb-ac76-ea71fee21776",
+      "profile_verified": true,
+      "course_count": 22,
+      "foundation_chars": 902,
+      "foundation_sha256": "be80f41311e3a772d86745a7a1a3d8344b8bccfc64f5a038153d0e360981421e",
+      "saved_difficulty_preference": "progressive",
+      "effective_difficulty_preference": "progressive",
+      "effective_difficulty_source": "registration",
+      "effective_abilities": {
+        "python": {
+          "topic": "Python",
+          "level": "advanced",
+          "basis": "self_report"
+        },
+        "java": {
+          "topic": "Java",
+          "level": "advanced",
+          "basis": "self_report"
+        },
+        "data_structures": {
+          "topic": "数据结构",
+          "level": "intermediate",
+          "basis": "self_report"
+        }
+      },
+      "verified_at": "2026-12-07T03:51:26.534Z"
+    },
+    {
+      "persona_id": "U6",
+      "student_no": "20241806",
+      "label": "理论考试高分、实践较弱",
+      "api_operations": [
+        "POST /api/v1/auth/register",
+        "POST /api/v1/auth/login",
+        "GET /api/v1/auth/me",
+        "GET /api/v1/profile"
+      ],
+      "registration_http_status": 201,
+      "registration_action": "created",
+      "login_verified": true,
+      "user_id": "9892b862-709e-4793-a0e8-48eaec238fe1",
+      "profile_verified": true,
+      "course_count": 22,
+      "foundation_chars": 935,
+      "foundation_sha256": "94c2d17e0c73abec5e61d900e3813626a43f92b45fab3d1a27645235ac41cd9b",
+      "saved_difficulty_preference": "progressive",
+      "effective_difficulty_preference": "progressive",
+      "effective_difficulty_source": "registration",
+      "effective_abilities": {
+        "python": {
+          "topic": "Python",
+          "level": "intermediate",
+          "basis": "self_report"
+        },
+        "java": {
+          "topic": "Java",
+          "level": "intermediate",
+          "basis": "self_report"
+        },
+        "data_structures": {
+          "topic": "数据结构",
+          "level": "intermediate",
+          "basis": "self_report"
+        },
+        "database": {
+          "topic": "数据库",
+          "level": "basic",
+          "basis": "self_report"
+        }
+      },
+      "verified_at": "2026-12-07T03:51:26.697Z"
+    }
+  ]
+}

@@ -1,5 +1,4 @@
 from datetime import UTC, datetime
-from secrets import compare_digest
 
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
@@ -11,7 +10,6 @@ from app.core.security import hash_password, verify_password
 from app.db.models import User, UserProfile, UserRole
 from app.repositories.user_repository import UserRepository
 from app.schemas.auth import RegisterRequest
-from app.services.registration_invite_service import RegistrationInviteService
 
 _DUMMY_PASSWORD_HASH = hash_password("bookpath-dummy-password")
 
@@ -25,22 +23,6 @@ class AuthService:
         settings = get_settings()
         if not settings.registration_enabled:
             raise AppError(status_code=403, code="REGISTRATION_DISABLED", message="当前未开放注册")
-        supplied_code = (
-            payload.registration_code.get_secret_value() if payload.registration_code else ""
-        )
-        invite_service = RegistrationInviteService(self.session)
-        invite_configured, _ = invite_service.status()
-        valid_invite = (
-            compare_digest(supplied_code, settings.registration_invite_code)
-            if settings.registration_invite_code
-            else invite_service.verify(supplied_code)
-        )
-        if (settings.registration_invite_code or invite_configured) and not valid_invite:
-            raise AppError(
-                status_code=403,
-                code="INVALID_REGISTRATION_CODE",
-                message="邀请码无效",
-            )
         account_count = self.session.scalar(select(func.count()).select_from(User)) or 0
         if account_count >= settings.max_account_count:
             raise AppError(
@@ -48,12 +30,12 @@ class AuthService:
                 code="ACCOUNT_LIMIT_REACHED",
                 message="账户数量已达到上限",
             )
-        student_no = payload.student_no.strip()
+        student_no = payload.student_no
         if self.users.get_by_student_no(student_no) is not None:
             raise AppError(
                 status_code=409,
                 code="STUDENT_NO_EXISTS",
-                message="该学号已注册",
+                message="该学号已注册，请直接登录",
             )
 
         profile_data = payload.profile.model_dump()
@@ -73,7 +55,7 @@ class AuthService:
             raise AppError(
                 status_code=409,
                 code="STUDENT_NO_EXISTS",
-                message="该学号已注册",
+                message="该学号已注册，请直接登录",
             ) from exc
         return self.users.get_by_id(user.id, with_profile=True) or user
 

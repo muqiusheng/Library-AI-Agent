@@ -1,0 +1,2270 @@
+.....................F.....FFF..............F........................... [ 19%]
+................................EEEEEEEEEEE.EEEEEEEEEEEE................ [ 38%]
+........................................................................ [ 57%]
+....FFFFF.......................................FFFF.................... [ 76%]
+.......................................FFFFF............................ [ 95%]
+..................                                                       [100%]
+=================================== ERRORS ====================================
+_ ERROR at setup of test_student_borrows_current_copy_and_sees_it_in_current_loans _
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:134: in _compiler_dispatch
+    meth = getter(visitor)
+           ^^^^^^^^^^^^^^^
+E   AttributeError: 'SQLiteTypeCompiler' object has no attribute 'visit_JSONB'. Did you mean: 'visit_JSON'?
+
+The above exception was the direct cause of the following exception:
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6842: in visit_create_table
+    processed = self.process(
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:948: in process
+    return obj._compiler_dispatch(self, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:138: in _compiler_dispatch
+    return meth(self, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6873: in visit_create_column
+    text = self.get_column_specification(column, first_pk=first_pk)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\dialects\sqlite\base.py:1700: in get_column_specification
+    coltype = self.dialect.type_compiler_instance.process(
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:993: in process
+    return type_._compiler_dispatch(self, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:136: in _compiler_dispatch
+    return visitor.visit_unsupported_compilation(self, err, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:998: in visit_unsupported_compilation
+    raise exc.UnsupportedCompilationError(self, element) from err
+E   sqlalchemy.exc.UnsupportedCompilationError: Compiler <sqlalchemy.dialects.sqlite.base.SQLiteTypeCompiler object at 0x0000021C70F45670> can't render element of type JSONB (Background on this error at: https://sqlalche.me/e/20/l7de)
+
+The above exception was the direct cause of the following exception:
+tests\test_borrowing_self_service.py:63: in student_env
+    test_metadata.create_all(engine)
+.venv\Lib\site-packages\sqlalchemy\sql\schema.py:5930: in create_all
+    bind._run_ddl_visitor(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:3270: in _run_ddl_visitor
+    conn._run_ddl_visitor(visitorcallable, element, **kwargs)
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:2469: in _run_ddl_visitor
+    ).traverse_single(element)
+      ^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:985: in visit_metadata
+    self.traverse_single(
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:1023: in visit_table
+    )._invoke_with(self.connection)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:322: in _invoke_with
+    return bind.execute(self)
+           ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1421: in execute
+    return meth(
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:188: in _execute_on_connection
+    return connection._execute_ddl(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1529: in _execute_ddl
+    compiled = ddl.compile(
+.venv\Lib\site-packages\sqlalchemy\sql\elements.py:311: in compile
+    return self._compiler(dialect, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:77: in _compiler
+    return dialect.ddl_compiler(dialect, self, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:902: in __init__
+    self.string = self.process(self.statement, **compile_kwargs)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:948: in process
+    return obj._compiler_dispatch(self, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:138: in _compiler_dispatch
+    return meth(self, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6852: in visit_create_table
+    raise exc.CompileError(
+E   sqlalchemy.exc.CompileError: (in table 'books', column 'purpose_tags'): Compiler <sqlalchemy.dialects.sqlite.base.SQLiteTypeCompiler object at 0x0000021C70F45670> can't render element of type JSONB
+_ ERROR at setup of test_duplicate_click_is_idempotent_and_copy_is_exclusive __
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:134: in _compiler_dispatch
+    meth = getter(visitor)
+           ^^^^^^^^^^^^^^^
+E   AttributeError: 'SQLiteTypeCompiler' object has no attribute 'visit_JSONB'. Did you mean: 'visit_JSON'?
+
+The above exception was the direct cause of the following exception:
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6842: in visit_create_table
+    processed = self.process(
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:948: in process
+    return obj._compiler_dispatch(self, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:138: in _compiler_dispatch
+    return meth(self, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6873: in visit_create_column
+    text = self.get_column_specification(column, first_pk=first_pk)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\dialects\sqlite\base.py:1700: in get_column_specification
+    coltype = self.dialect.type_compiler_instance.process(
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:993: in process
+    return type_._compiler_dispatch(self, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:136: in _compiler_dispatch
+    return visitor.visit_unsupported_compilation(self, err, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:998: in visit_unsupported_compilation
+    raise exc.UnsupportedCompilationError(self, element) from err
+E   sqlalchemy.exc.UnsupportedCompilationError: Compiler <sqlalchemy.dialects.sqlite.base.SQLiteTypeCompiler object at 0x0000021C70EED910> can't render element of type JSONB (Background on this error at: https://sqlalche.me/e/20/l7de)
+
+The above exception was the direct cause of the following exception:
+tests\test_borrowing_self_service.py:63: in student_env
+    test_metadata.create_all(engine)
+.venv\Lib\site-packages\sqlalchemy\sql\schema.py:5930: in create_all
+    bind._run_ddl_visitor(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:3270: in _run_ddl_visitor
+    conn._run_ddl_visitor(visitorcallable, element, **kwargs)
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:2469: in _run_ddl_visitor
+    ).traverse_single(element)
+      ^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:985: in visit_metadata
+    self.traverse_single(
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:1023: in visit_table
+    )._invoke_with(self.connection)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:322: in _invoke_with
+    return bind.execute(self)
+           ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1421: in execute
+    return meth(
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:188: in _execute_on_connection
+    return connection._execute_ddl(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1529: in _execute_ddl
+    compiled = ddl.compile(
+.venv\Lib\site-packages\sqlalchemy\sql\elements.py:311: in compile
+    return self._compiler(dialect, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:77: in _compiler
+    return dialect.ddl_compiler(dialect, self, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:902: in __init__
+    self.string = self.process(self.statement, **compile_kwargs)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:948: in process
+    return obj._compiler_dispatch(self, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:138: in _compiler_dispatch
+    return meth(self, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6852: in visit_create_table
+    raise exc.CompileError(
+E   sqlalchemy.exc.CompileError: (in table 'books', column 'purpose_tags'): Compiler <sqlalchemy.dialects.sqlite.base.SQLiteTypeCompiler object at 0x0000021C70EED910> can't render element of type JSONB
+_________ ERROR at setup of test_returned_copy_can_be_borrowed_again __________
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:134: in _compiler_dispatch
+    meth = getter(visitor)
+           ^^^^^^^^^^^^^^^
+E   AttributeError: 'SQLiteTypeCompiler' object has no attribute 'visit_JSONB'. Did you mean: 'visit_JSON'?
+
+The above exception was the direct cause of the following exception:
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6842: in visit_create_table
+    processed = self.process(
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:948: in process
+    return obj._compiler_dispatch(self, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:138: in _compiler_dispatch
+    return meth(self, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6873: in visit_create_column
+    text = self.get_column_specification(column, first_pk=first_pk)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\dialects\sqlite\base.py:1700: in get_column_specification
+    coltype = self.dialect.type_compiler_instance.process(
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:993: in process
+    return type_._compiler_dispatch(self, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:136: in _compiler_dispatch
+    return visitor.visit_unsupported_compilation(self, err, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:998: in visit_unsupported_compilation
+    raise exc.UnsupportedCompilationError(self, element) from err
+E   sqlalchemy.exc.UnsupportedCompilationError: Compiler <sqlalchemy.dialects.sqlite.base.SQLiteTypeCompiler object at 0x0000021C7100E8A0> can't render element of type JSONB (Background on this error at: https://sqlalche.me/e/20/l7de)
+
+The above exception was the direct cause of the following exception:
+tests\test_borrowing_self_service.py:63: in student_env
+    test_metadata.create_all(engine)
+.venv\Lib\site-packages\sqlalchemy\sql\schema.py:5930: in create_all
+    bind._run_ddl_visitor(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:3270: in _run_ddl_visitor
+    conn._run_ddl_visitor(visitorcallable, element, **kwargs)
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:2469: in _run_ddl_visitor
+    ).traverse_single(element)
+      ^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:985: in visit_metadata
+    self.traverse_single(
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:1023: in visit_table
+    )._invoke_with(self.connection)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:322: in _invoke_with
+    return bind.execute(self)
+           ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1421: in execute
+    return meth(
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:188: in _execute_on_connection
+    return connection._execute_ddl(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1529: in _execute_ddl
+    compiled = ddl.compile(
+.venv\Lib\site-packages\sqlalchemy\sql\elements.py:311: in compile
+    return self._compiler(dialect, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:77: in _compiler
+    return dialect.ddl_compiler(dialect, self, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:902: in __init__
+    self.string = self.process(self.statement, **compile_kwargs)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:948: in process
+    return obj._compiler_dispatch(self, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:138: in _compiler_dispatch
+    return meth(self, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6852: in visit_create_table
+    raise exc.CompileError(
+E   sqlalchemy.exc.CompileError: (in table 'books', column 'purpose_tags'): Compiler <sqlalchemy.dialects.sqlite.base.SQLiteTypeCompiler object at 0x0000021C7100E8A0> can't render element of type JSONB
+___ ERROR at setup of test_unavailable_copy_is_rejected[book_status-loaned] ___
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:134: in _compiler_dispatch
+    meth = getter(visitor)
+           ^^^^^^^^^^^^^^^
+E   AttributeError: 'SQLiteTypeCompiler' object has no attribute 'visit_JSONB'. Did you mean: 'visit_JSON'?
+
+The above exception was the direct cause of the following exception:
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6842: in visit_create_table
+    processed = self.process(
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:948: in process
+    return obj._compiler_dispatch(self, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:138: in _compiler_dispatch
+    return meth(self, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6873: in visit_create_column
+    text = self.get_column_specification(column, first_pk=first_pk)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\dialects\sqlite\base.py:1700: in get_column_specification
+    coltype = self.dialect.type_compiler_instance.process(
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:993: in process
+    return type_._compiler_dispatch(self, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:136: in _compiler_dispatch
+    return visitor.visit_unsupported_compilation(self, err, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:998: in visit_unsupported_compilation
+    raise exc.UnsupportedCompilationError(self, element) from err
+E   sqlalchemy.exc.UnsupportedCompilationError: Compiler <sqlalchemy.dialects.sqlite.base.SQLiteTypeCompiler object at 0x0000021C70FB4A70> can't render element of type JSONB (Background on this error at: https://sqlalche.me/e/20/l7de)
+
+The above exception was the direct cause of the following exception:
+tests\test_borrowing_self_service.py:63: in student_env
+    test_metadata.create_all(engine)
+.venv\Lib\site-packages\sqlalchemy\sql\schema.py:5930: in create_all
+    bind._run_ddl_visitor(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:3270: in _run_ddl_visitor
+    conn._run_ddl_visitor(visitorcallable, element, **kwargs)
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:2469: in _run_ddl_visitor
+    ).traverse_single(element)
+      ^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:985: in visit_metadata
+    self.traverse_single(
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:1023: in visit_table
+    )._invoke_with(self.connection)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:322: in _invoke_with
+    return bind.execute(self)
+           ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1421: in execute
+    return meth(
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:188: in _execute_on_connection
+    return connection._execute_ddl(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1529: in _execute_ddl
+    compiled = ddl.compile(
+.venv\Lib\site-packages\sqlalchemy\sql\elements.py:311: in compile
+    return self._compiler(dialect, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:77: in _compiler
+    return dialect.ddl_compiler(dialect, self, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:902: in __init__
+    self.string = self.process(self.statement, **compile_kwargs)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:948: in process
+    return obj._compiler_dispatch(self, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:138: in _compiler_dispatch
+    return meth(self, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6852: in visit_create_table
+    raise exc.CompileError(
+E   sqlalchemy.exc.CompileError: (in table 'books', column 'purpose_tags'): Compiler <sqlalchemy.dialects.sqlite.base.SQLiteTypeCompiler object at 0x0000021C70FB4A70> can't render element of type JSONB
+_ ERROR at setup of test_unavailable_copy_is_rejected[circulation_status-not_lendable] _
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:134: in _compiler_dispatch
+    meth = getter(visitor)
+           ^^^^^^^^^^^^^^^
+E   AttributeError: 'SQLiteTypeCompiler' object has no attribute 'visit_JSONB'. Did you mean: 'visit_JSON'?
+
+The above exception was the direct cause of the following exception:
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6842: in visit_create_table
+    processed = self.process(
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:948: in process
+    return obj._compiler_dispatch(self, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:138: in _compiler_dispatch
+    return meth(self, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6873: in visit_create_column
+    text = self.get_column_specification(column, first_pk=first_pk)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\dialects\sqlite\base.py:1700: in get_column_specification
+    coltype = self.dialect.type_compiler_instance.process(
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:993: in process
+    return type_._compiler_dispatch(self, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:136: in _compiler_dispatch
+    return visitor.visit_unsupported_compilation(self, err, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:998: in visit_unsupported_compilation
+    raise exc.UnsupportedCompilationError(self, element) from err
+E   sqlalchemy.exc.UnsupportedCompilationError: Compiler <sqlalchemy.dialects.sqlite.base.SQLiteTypeCompiler object at 0x0000021C6F2C32C0> can't render element of type JSONB (Background on this error at: https://sqlalche.me/e/20/l7de)
+
+The above exception was the direct cause of the following exception:
+tests\test_borrowing_self_service.py:63: in student_env
+    test_metadata.create_all(engine)
+.venv\Lib\site-packages\sqlalchemy\sql\schema.py:5930: in create_all
+    bind._run_ddl_visitor(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:3270: in _run_ddl_visitor
+    conn._run_ddl_visitor(visitorcallable, element, **kwargs)
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:2469: in _run_ddl_visitor
+    ).traverse_single(element)
+      ^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:985: in visit_metadata
+    self.traverse_single(
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:1023: in visit_table
+    )._invoke_with(self.connection)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:322: in _invoke_with
+    return bind.execute(self)
+           ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1421: in execute
+    return meth(
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:188: in _execute_on_connection
+    return connection._execute_ddl(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1529: in _execute_ddl
+    compiled = ddl.compile(
+.venv\Lib\site-packages\sqlalchemy\sql\elements.py:311: in compile
+    return self._compiler(dialect, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:77: in _compiler
+    return dialect.ddl_compiler(dialect, self, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:902: in __init__
+    self.string = self.process(self.statement, **compile_kwargs)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:948: in process
+    return obj._compiler_dispatch(self, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:138: in _compiler_dispatch
+    return meth(self, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6852: in visit_create_table
+    raise exc.CompileError(
+E   sqlalchemy.exc.CompileError: (in table 'books', column 'purpose_tags'): Compiler <sqlalchemy.dialects.sqlite.base.SQLiteTypeCompiler object at 0x0000021C6F2C32C0> can't render element of type JSONB
+_____ ERROR at setup of test_missing_and_unpublished_copies_are_rejected ______
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:134: in _compiler_dispatch
+    meth = getter(visitor)
+           ^^^^^^^^^^^^^^^
+E   AttributeError: 'SQLiteTypeCompiler' object has no attribute 'visit_JSONB'. Did you mean: 'visit_JSON'?
+
+The above exception was the direct cause of the following exception:
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6842: in visit_create_table
+    processed = self.process(
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:948: in process
+    return obj._compiler_dispatch(self, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:138: in _compiler_dispatch
+    return meth(self, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6873: in visit_create_column
+    text = self.get_column_specification(column, first_pk=first_pk)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\dialects\sqlite\base.py:1700: in get_column_specification
+    coltype = self.dialect.type_compiler_instance.process(
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:993: in process
+    return type_._compiler_dispatch(self, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:136: in _compiler_dispatch
+    return visitor.visit_unsupported_compilation(self, err, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:998: in visit_unsupported_compilation
+    raise exc.UnsupportedCompilationError(self, element) from err
+E   sqlalchemy.exc.UnsupportedCompilationError: Compiler <sqlalchemy.dialects.sqlite.base.SQLiteTypeCompiler object at 0x0000021C70D51220> can't render element of type JSONB (Background on this error at: https://sqlalche.me/e/20/l7de)
+
+The above exception was the direct cause of the following exception:
+tests\test_borrowing_self_service.py:63: in student_env
+    test_metadata.create_all(engine)
+.venv\Lib\site-packages\sqlalchemy\sql\schema.py:5930: in create_all
+    bind._run_ddl_visitor(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:3270: in _run_ddl_visitor
+    conn._run_ddl_visitor(visitorcallable, element, **kwargs)
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:2469: in _run_ddl_visitor
+    ).traverse_single(element)
+      ^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:985: in visit_metadata
+    self.traverse_single(
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:1023: in visit_table
+    )._invoke_with(self.connection)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:322: in _invoke_with
+    return bind.execute(self)
+           ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1421: in execute
+    return meth(
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:188: in _execute_on_connection
+    return connection._execute_ddl(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1529: in _execute_ddl
+    compiled = ddl.compile(
+.venv\Lib\site-packages\sqlalchemy\sql\elements.py:311: in compile
+    return self._compiler(dialect, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:77: in _compiler
+    return dialect.ddl_compiler(dialect, self, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:902: in __init__
+    self.string = self.process(self.statement, **compile_kwargs)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:948: in process
+    return obj._compiler_dispatch(self, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:138: in _compiler_dispatch
+    return meth(self, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6852: in visit_create_table
+    raise exc.CompileError(
+E   sqlalchemy.exc.CompileError: (in table 'books', column 'purpose_tags'): Compiler <sqlalchemy.dialects.sqlite.base.SQLiteTypeCompiler object at 0x0000021C70D51220> can't render element of type JSONB
+___ ERROR at setup of test_copy_from_an_older_published_catalog_is_rejected ___
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:134: in _compiler_dispatch
+    meth = getter(visitor)
+           ^^^^^^^^^^^^^^^
+E   AttributeError: 'SQLiteTypeCompiler' object has no attribute 'visit_JSONB'. Did you mean: 'visit_JSON'?
+
+The above exception was the direct cause of the following exception:
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6842: in visit_create_table
+    processed = self.process(
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:948: in process
+    return obj._compiler_dispatch(self, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:138: in _compiler_dispatch
+    return meth(self, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6873: in visit_create_column
+    text = self.get_column_specification(column, first_pk=first_pk)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\dialects\sqlite\base.py:1700: in get_column_specification
+    coltype = self.dialect.type_compiler_instance.process(
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:993: in process
+    return type_._compiler_dispatch(self, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:136: in _compiler_dispatch
+    return visitor.visit_unsupported_compilation(self, err, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:998: in visit_unsupported_compilation
+    raise exc.UnsupportedCompilationError(self, element) from err
+E   sqlalchemy.exc.UnsupportedCompilationError: Compiler <sqlalchemy.dialects.sqlite.base.SQLiteTypeCompiler object at 0x0000021C6F54F6B0> can't render element of type JSONB (Background on this error at: https://sqlalche.me/e/20/l7de)
+
+The above exception was the direct cause of the following exception:
+tests\test_borrowing_self_service.py:63: in student_env
+    test_metadata.create_all(engine)
+.venv\Lib\site-packages\sqlalchemy\sql\schema.py:5930: in create_all
+    bind._run_ddl_visitor(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:3270: in _run_ddl_visitor
+    conn._run_ddl_visitor(visitorcallable, element, **kwargs)
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:2469: in _run_ddl_visitor
+    ).traverse_single(element)
+      ^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:985: in visit_metadata
+    self.traverse_single(
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:1023: in visit_table
+    )._invoke_with(self.connection)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:322: in _invoke_with
+    return bind.execute(self)
+           ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1421: in execute
+    return meth(
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:188: in _execute_on_connection
+    return connection._execute_ddl(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1529: in _execute_ddl
+    compiled = ddl.compile(
+.venv\Lib\site-packages\sqlalchemy\sql\elements.py:311: in compile
+    return self._compiler(dialect, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:77: in _compiler
+    return dialect.ddl_compiler(dialect, self, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:902: in __init__
+    self.string = self.process(self.statement, **compile_kwargs)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:948: in process
+    return obj._compiler_dispatch(self, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:138: in _compiler_dispatch
+    return meth(self, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6852: in visit_create_table
+    raise exc.CompileError(
+E   sqlalchemy.exc.CompileError: (in table 'books', column 'purpose_tags'): Compiler <sqlalchemy.dialects.sqlite.base.SQLiteTypeCompiler object at 0x0000021C6F54F6B0> can't render element of type JSONB
+_ ERROR at setup of test_student_cannot_supply_identity_dates_or_metadata[extra0] _
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:134: in _compiler_dispatch
+    meth = getter(visitor)
+           ^^^^^^^^^^^^^^^
+E   AttributeError: 'SQLiteTypeCompiler' object has no attribute 'visit_JSONB'. Did you mean: 'visit_JSON'?
+
+The above exception was the direct cause of the following exception:
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6842: in visit_create_table
+    processed = self.process(
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:948: in process
+    return obj._compiler_dispatch(self, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:138: in _compiler_dispatch
+    return meth(self, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6873: in visit_create_column
+    text = self.get_column_specification(column, first_pk=first_pk)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\dialects\sqlite\base.py:1700: in get_column_specification
+    coltype = self.dialect.type_compiler_instance.process(
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:993: in process
+    return type_._compiler_dispatch(self, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:136: in _compiler_dispatch
+    return visitor.visit_unsupported_compilation(self, err, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:998: in visit_unsupported_compilation
+    raise exc.UnsupportedCompilationError(self, element) from err
+E   sqlalchemy.exc.UnsupportedCompilationError: Compiler <sqlalchemy.dialects.sqlite.base.SQLiteTypeCompiler object at 0x0000021C6F7BBC50> can't render element of type JSONB (Background on this error at: https://sqlalche.me/e/20/l7de)
+
+The above exception was the direct cause of the following exception:
+tests\test_borrowing_self_service.py:63: in student_env
+    test_metadata.create_all(engine)
+.venv\Lib\site-packages\sqlalchemy\sql\schema.py:5930: in create_all
+    bind._run_ddl_visitor(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:3270: in _run_ddl_visitor
+    conn._run_ddl_visitor(visitorcallable, element, **kwargs)
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:2469: in _run_ddl_visitor
+    ).traverse_single(element)
+      ^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:985: in visit_metadata
+    self.traverse_single(
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:1023: in visit_table
+    )._invoke_with(self.connection)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:322: in _invoke_with
+    return bind.execute(self)
+           ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1421: in execute
+    return meth(
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:188: in _execute_on_connection
+    return connection._execute_ddl(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1529: in _execute_ddl
+    compiled = ddl.compile(
+.venv\Lib\site-packages\sqlalchemy\sql\elements.py:311: in compile
+    return self._compiler(dialect, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:77: in _compiler
+    return dialect.ddl_compiler(dialect, self, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:902: in __init__
+    self.string = self.process(self.statement, **compile_kwargs)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:948: in process
+    return obj._compiler_dispatch(self, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:138: in _compiler_dispatch
+    return meth(self, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6852: in visit_create_table
+    raise exc.CompileError(
+E   sqlalchemy.exc.CompileError: (in table 'books', column 'purpose_tags'): Compiler <sqlalchemy.dialects.sqlite.base.SQLiteTypeCompiler object at 0x0000021C6F7BBC50> can't render element of type JSONB
+_ ERROR at setup of test_student_cannot_supply_identity_dates_or_metadata[extra1] _
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:134: in _compiler_dispatch
+    meth = getter(visitor)
+           ^^^^^^^^^^^^^^^
+E   AttributeError: 'SQLiteTypeCompiler' object has no attribute 'visit_JSONB'. Did you mean: 'visit_JSON'?
+
+The above exception was the direct cause of the following exception:
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6842: in visit_create_table
+    processed = self.process(
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:948: in process
+    return obj._compiler_dispatch(self, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:138: in _compiler_dispatch
+    return meth(self, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6873: in visit_create_column
+    text = self.get_column_specification(column, first_pk=first_pk)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\dialects\sqlite\base.py:1700: in get_column_specification
+    coltype = self.dialect.type_compiler_instance.process(
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:993: in process
+    return type_._compiler_dispatch(self, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:136: in _compiler_dispatch
+    return visitor.visit_unsupported_compilation(self, err, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:998: in visit_unsupported_compilation
+    raise exc.UnsupportedCompilationError(self, element) from err
+E   sqlalchemy.exc.UnsupportedCompilationError: Compiler <sqlalchemy.dialects.sqlite.base.SQLiteTypeCompiler object at 0x0000021C6F6BEE10> can't render element of type JSONB (Background on this error at: https://sqlalche.me/e/20/l7de)
+
+The above exception was the direct cause of the following exception:
+tests\test_borrowing_self_service.py:63: in student_env
+    test_metadata.create_all(engine)
+.venv\Lib\site-packages\sqlalchemy\sql\schema.py:5930: in create_all
+    bind._run_ddl_visitor(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:3270: in _run_ddl_visitor
+    conn._run_ddl_visitor(visitorcallable, element, **kwargs)
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:2469: in _run_ddl_visitor
+    ).traverse_single(element)
+      ^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:985: in visit_metadata
+    self.traverse_single(
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:1023: in visit_table
+    )._invoke_with(self.connection)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:322: in _invoke_with
+    return bind.execute(self)
+           ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1421: in execute
+    return meth(
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:188: in _execute_on_connection
+    return connection._execute_ddl(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1529: in _execute_ddl
+    compiled = ddl.compile(
+.venv\Lib\site-packages\sqlalchemy\sql\elements.py:311: in compile
+    return self._compiler(dialect, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:77: in _compiler
+    return dialect.ddl_compiler(dialect, self, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:902: in __init__
+    self.string = self.process(self.statement, **compile_kwargs)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:948: in process
+    return obj._compiler_dispatch(self, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:138: in _compiler_dispatch
+    return meth(self, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6852: in visit_create_table
+    raise exc.CompileError(
+E   sqlalchemy.exc.CompileError: (in table 'books', column 'purpose_tags'): Compiler <sqlalchemy.dialects.sqlite.base.SQLiteTypeCompiler object at 0x0000021C6F6BEE10> can't render element of type JSONB
+_ ERROR at setup of test_student_cannot_supply_identity_dates_or_metadata[extra2] _
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:134: in _compiler_dispatch
+    meth = getter(visitor)
+           ^^^^^^^^^^^^^^^
+E   AttributeError: 'SQLiteTypeCompiler' object has no attribute 'visit_JSONB'. Did you mean: 'visit_JSON'?
+
+The above exception was the direct cause of the following exception:
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6842: in visit_create_table
+    processed = self.process(
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:948: in process
+    return obj._compiler_dispatch(self, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:138: in _compiler_dispatch
+    return meth(self, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6873: in visit_create_column
+    text = self.get_column_specification(column, first_pk=first_pk)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\dialects\sqlite\base.py:1700: in get_column_specification
+    coltype = self.dialect.type_compiler_instance.process(
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:993: in process
+    return type_._compiler_dispatch(self, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:136: in _compiler_dispatch
+    return visitor.visit_unsupported_compilation(self, err, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:998: in visit_unsupported_compilation
+    raise exc.UnsupportedCompilationError(self, element) from err
+E   sqlalchemy.exc.UnsupportedCompilationError: Compiler <sqlalchemy.dialects.sqlite.base.SQLiteTypeCompiler object at 0x0000021C70925160> can't render element of type JSONB (Background on this error at: https://sqlalche.me/e/20/l7de)
+
+The above exception was the direct cause of the following exception:
+tests\test_borrowing_self_service.py:63: in student_env
+    test_metadata.create_all(engine)
+.venv\Lib\site-packages\sqlalchemy\sql\schema.py:5930: in create_all
+    bind._run_ddl_visitor(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:3270: in _run_ddl_visitor
+    conn._run_ddl_visitor(visitorcallable, element, **kwargs)
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:2469: in _run_ddl_visitor
+    ).traverse_single(element)
+      ^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:985: in visit_metadata
+    self.traverse_single(
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:1023: in visit_table
+    )._invoke_with(self.connection)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:322: in _invoke_with
+    return bind.execute(self)
+           ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1421: in execute
+    return meth(
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:188: in _execute_on_connection
+    return connection._execute_ddl(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1529: in _execute_ddl
+    compiled = ddl.compile(
+.venv\Lib\site-packages\sqlalchemy\sql\elements.py:311: in compile
+    return self._compiler(dialect, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:77: in _compiler
+    return dialect.ddl_compiler(dialect, self, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:902: in __init__
+    self.string = self.process(self.statement, **compile_kwargs)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:948: in process
+    return obj._compiler_dispatch(self, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:138: in _compiler_dispatch
+    return meth(self, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6852: in visit_create_table
+    raise exc.CompileError(
+E   sqlalchemy.exc.CompileError: (in table 'books', column 'purpose_tags'): Compiler <sqlalchemy.dialects.sqlite.base.SQLiteTypeCompiler object at 0x0000021C70925160> can't render element of type JSONB
+________ ERROR at setup of test_admin_cannot_use_student_self_service _________
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:134: in _compiler_dispatch
+    meth = getter(visitor)
+           ^^^^^^^^^^^^^^^
+E   AttributeError: 'SQLiteTypeCompiler' object has no attribute 'visit_JSONB'. Did you mean: 'visit_JSON'?
+
+The above exception was the direct cause of the following exception:
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6842: in visit_create_table
+    processed = self.process(
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:948: in process
+    return obj._compiler_dispatch(self, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:138: in _compiler_dispatch
+    return meth(self, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6873: in visit_create_column
+    text = self.get_column_specification(column, first_pk=first_pk)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\dialects\sqlite\base.py:1700: in get_column_specification
+    coltype = self.dialect.type_compiler_instance.process(
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:993: in process
+    return type_._compiler_dispatch(self, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:136: in _compiler_dispatch
+    return visitor.visit_unsupported_compilation(self, err, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:998: in visit_unsupported_compilation
+    raise exc.UnsupportedCompilationError(self, element) from err
+E   sqlalchemy.exc.UnsupportedCompilationError: Compiler <sqlalchemy.dialects.sqlite.base.SQLiteTypeCompiler object at 0x0000021C70F442C0> can't render element of type JSONB (Background on this error at: https://sqlalche.me/e/20/l7de)
+
+The above exception was the direct cause of the following exception:
+tests\test_borrowing_self_service.py:63: in student_env
+    test_metadata.create_all(engine)
+.venv\Lib\site-packages\sqlalchemy\sql\schema.py:5930: in create_all
+    bind._run_ddl_visitor(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:3270: in _run_ddl_visitor
+    conn._run_ddl_visitor(visitorcallable, element, **kwargs)
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:2469: in _run_ddl_visitor
+    ).traverse_single(element)
+      ^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:985: in visit_metadata
+    self.traverse_single(
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:1023: in visit_table
+    )._invoke_with(self.connection)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:322: in _invoke_with
+    return bind.execute(self)
+           ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1421: in execute
+    return meth(
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:188: in _execute_on_connection
+    return connection._execute_ddl(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1529: in _execute_ddl
+    compiled = ddl.compile(
+.venv\Lib\site-packages\sqlalchemy\sql\elements.py:311: in compile
+    return self._compiler(dialect, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:77: in _compiler
+    return dialect.ddl_compiler(dialect, self, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:902: in __init__
+    self.string = self.process(self.statement, **compile_kwargs)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:948: in process
+    return obj._compiler_dispatch(self, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:138: in _compiler_dispatch
+    return meth(self, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6852: in visit_create_table
+    raise exc.CompileError(
+E   sqlalchemy.exc.CompileError: (in table 'books', column 'purpose_tags'): Compiler <sqlalchemy.dialects.sqlite.base.SQLiteTypeCompiler object at 0x0000021C70F442C0> can't render element of type JSONB
+____ ERROR at setup of test_borrow_delegates_to_replaceable_school_adapter ____
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:134: in _compiler_dispatch
+    meth = getter(visitor)
+           ^^^^^^^^^^^^^^^
+E   AttributeError: 'SQLiteTypeCompiler' object has no attribute 'visit_JSONB'. Did you mean: 'visit_JSON'?
+
+The above exception was the direct cause of the following exception:
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6842: in visit_create_table
+    processed = self.process(
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:948: in process
+    return obj._compiler_dispatch(self, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:138: in _compiler_dispatch
+    return meth(self, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6873: in visit_create_column
+    text = self.get_column_specification(column, first_pk=first_pk)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\dialects\sqlite\base.py:1700: in get_column_specification
+    coltype = self.dialect.type_compiler_instance.process(
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:993: in process
+    return type_._compiler_dispatch(self, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:136: in _compiler_dispatch
+    return visitor.visit_unsupported_compilation(self, err, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:998: in visit_unsupported_compilation
+    raise exc.UnsupportedCompilationError(self, element) from err
+E   sqlalchemy.exc.UnsupportedCompilationError: Compiler <sqlalchemy.dialects.sqlite.base.SQLiteTypeCompiler object at 0x0000021C6F5C8E00> can't render element of type JSONB (Background on this error at: https://sqlalche.me/e/20/l7de)
+
+The above exception was the direct cause of the following exception:
+tests\test_borrowing_self_service.py:63: in student_env
+    test_metadata.create_all(engine)
+.venv\Lib\site-packages\sqlalchemy\sql\schema.py:5930: in create_all
+    bind._run_ddl_visitor(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:3270: in _run_ddl_visitor
+    conn._run_ddl_visitor(visitorcallable, element, **kwargs)
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:2469: in _run_ddl_visitor
+    ).traverse_single(element)
+      ^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:985: in visit_metadata
+    self.traverse_single(
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:1023: in visit_table
+    )._invoke_with(self.connection)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:322: in _invoke_with
+    return bind.execute(self)
+           ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1421: in execute
+    return meth(
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:188: in _execute_on_connection
+    return connection._execute_ddl(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1529: in _execute_ddl
+    compiled = ddl.compile(
+.venv\Lib\site-packages\sqlalchemy\sql\elements.py:311: in compile
+    return self._compiler(dialect, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:77: in _compiler
+    return dialect.ddl_compiler(dialect, self, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:902: in __init__
+    self.string = self.process(self.statement, **compile_kwargs)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:948: in process
+    return obj._compiler_dispatch(self, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:138: in _compiler_dispatch
+    return meth(self, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6852: in visit_create_table
+    raise exc.CompileError(
+E   sqlalchemy.exc.CompileError: (in table 'books', column 'purpose_tags'): Compiler <sqlalchemy.dialects.sqlite.base.SQLiteTypeCompiler object at 0x0000021C6F5C8E00> can't render element of type JSONB
+______ ERROR at setup of test_unconnected_adapter_never_reports_success _______
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:134: in _compiler_dispatch
+    meth = getter(visitor)
+           ^^^^^^^^^^^^^^^
+E   AttributeError: 'SQLiteTypeCompiler' object has no attribute 'visit_JSONB'. Did you mean: 'visit_JSON'?
+
+The above exception was the direct cause of the following exception:
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6842: in visit_create_table
+    processed = self.process(
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:948: in process
+    return obj._compiler_dispatch(self, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:138: in _compiler_dispatch
+    return meth(self, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6873: in visit_create_column
+    text = self.get_column_specification(column, first_pk=first_pk)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\dialects\sqlite\base.py:1700: in get_column_specification
+    coltype = self.dialect.type_compiler_instance.process(
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:993: in process
+    return type_._compiler_dispatch(self, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:136: in _compiler_dispatch
+    return visitor.visit_unsupported_compilation(self, err, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:998: in visit_unsupported_compilation
+    raise exc.UnsupportedCompilationError(self, element) from err
+E   sqlalchemy.exc.UnsupportedCompilationError: Compiler <sqlalchemy.dialects.sqlite.base.SQLiteTypeCompiler object at 0x0000021C70F804D0> can't render element of type JSONB (Background on this error at: https://sqlalche.me/e/20/l7de)
+
+The above exception was the direct cause of the following exception:
+tests\test_borrowing_self_service.py:63: in student_env
+    test_metadata.create_all(engine)
+.venv\Lib\site-packages\sqlalchemy\sql\schema.py:5930: in create_all
+    bind._run_ddl_visitor(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:3270: in _run_ddl_visitor
+    conn._run_ddl_visitor(visitorcallable, element, **kwargs)
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:2469: in _run_ddl_visitor
+    ).traverse_single(element)
+      ^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:985: in visit_metadata
+    self.traverse_single(
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:1023: in visit_table
+    )._invoke_with(self.connection)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:322: in _invoke_with
+    return bind.execute(self)
+           ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1421: in execute
+    return meth(
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:188: in _execute_on_connection
+    return connection._execute_ddl(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1529: in _execute_ddl
+    compiled = ddl.compile(
+.venv\Lib\site-packages\sqlalchemy\sql\elements.py:311: in compile
+    return self._compiler(dialect, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:77: in _compiler
+    return dialect.ddl_compiler(dialect, self, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:902: in __init__
+    self.string = self.process(self.statement, **compile_kwargs)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:948: in process
+    return obj._compiler_dispatch(self, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:138: in _compiler_dispatch
+    return meth(self, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6852: in visit_create_table
+    raise exc.CompileError(
+E   sqlalchemy.exc.CompileError: (in table 'books', column 'purpose_tags'): Compiler <sqlalchemy.dialects.sqlite.base.SQLiteTypeCompiler object at 0x0000021C70F804D0> can't render element of type JSONB
+_ ERROR at setup of test_student_renews_once_from_due_date_or_today[due_on0-2027-01-20] _
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:134: in _compiler_dispatch
+    meth = getter(visitor)
+           ^^^^^^^^^^^^^^^
+E   AttributeError: 'SQLiteTypeCompiler' object has no attribute 'visit_JSONB'. Did you mean: 'visit_JSON'?
+
+The above exception was the direct cause of the following exception:
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6842: in visit_create_table
+    processed = self.process(
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:948: in process
+    return obj._compiler_dispatch(self, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:138: in _compiler_dispatch
+    return meth(self, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6873: in visit_create_column
+    text = self.get_column_specification(column, first_pk=first_pk)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\dialects\sqlite\base.py:1700: in get_column_specification
+    coltype = self.dialect.type_compiler_instance.process(
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:993: in process
+    return type_._compiler_dispatch(self, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:136: in _compiler_dispatch
+    return visitor.visit_unsupported_compilation(self, err, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:998: in visit_unsupported_compilation
+    raise exc.UnsupportedCompilationError(self, element) from err
+E   sqlalchemy.exc.UnsupportedCompilationError: Compiler <sqlalchemy.dialects.sqlite.base.SQLiteTypeCompiler object at 0x0000021C6F7B8F80> can't render element of type JSONB (Background on this error at: https://sqlalche.me/e/20/l7de)
+
+The above exception was the direct cause of the following exception:
+tests\test_borrowing_self_service.py:63: in student_env
+    test_metadata.create_all(engine)
+.venv\Lib\site-packages\sqlalchemy\sql\schema.py:5930: in create_all
+    bind._run_ddl_visitor(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:3270: in _run_ddl_visitor
+    conn._run_ddl_visitor(visitorcallable, element, **kwargs)
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:2469: in _run_ddl_visitor
+    ).traverse_single(element)
+      ^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:985: in visit_metadata
+    self.traverse_single(
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:1023: in visit_table
+    )._invoke_with(self.connection)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:322: in _invoke_with
+    return bind.execute(self)
+           ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1421: in execute
+    return meth(
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:188: in _execute_on_connection
+    return connection._execute_ddl(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1529: in _execute_ddl
+    compiled = ddl.compile(
+.venv\Lib\site-packages\sqlalchemy\sql\elements.py:311: in compile
+    return self._compiler(dialect, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:77: in _compiler
+    return dialect.ddl_compiler(dialect, self, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:902: in __init__
+    self.string = self.process(self.statement, **compile_kwargs)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:948: in process
+    return obj._compiler_dispatch(self, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:138: in _compiler_dispatch
+    return meth(self, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6852: in visit_create_table
+    raise exc.CompileError(
+E   sqlalchemy.exc.CompileError: (in table 'books', column 'purpose_tags'): Compiler <sqlalchemy.dialects.sqlite.base.SQLiteTypeCompiler object at 0x0000021C6F7B8F80> can't render element of type JSONB
+_ ERROR at setup of test_student_renews_once_from_due_date_or_today[due_on1-2027-01-06] _
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:134: in _compiler_dispatch
+    meth = getter(visitor)
+           ^^^^^^^^^^^^^^^
+E   AttributeError: 'SQLiteTypeCompiler' object has no attribute 'visit_JSONB'. Did you mean: 'visit_JSON'?
+
+The above exception was the direct cause of the following exception:
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6842: in visit_create_table
+    processed = self.process(
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:948: in process
+    return obj._compiler_dispatch(self, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:138: in _compiler_dispatch
+    return meth(self, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6873: in visit_create_column
+    text = self.get_column_specification(column, first_pk=first_pk)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\dialects\sqlite\base.py:1700: in get_column_specification
+    coltype = self.dialect.type_compiler_instance.process(
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:993: in process
+    return type_._compiler_dispatch(self, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:136: in _compiler_dispatch
+    return visitor.visit_unsupported_compilation(self, err, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:998: in visit_unsupported_compilation
+    raise exc.UnsupportedCompilationError(self, element) from err
+E   sqlalchemy.exc.UnsupportedCompilationError: Compiler <sqlalchemy.dialects.sqlite.base.SQLiteTypeCompiler object at 0x0000021C6F6DF8F0> can't render element of type JSONB (Background on this error at: https://sqlalche.me/e/20/l7de)
+
+The above exception was the direct cause of the following exception:
+tests\test_borrowing_self_service.py:63: in student_env
+    test_metadata.create_all(engine)
+.venv\Lib\site-packages\sqlalchemy\sql\schema.py:5930: in create_all
+    bind._run_ddl_visitor(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:3270: in _run_ddl_visitor
+    conn._run_ddl_visitor(visitorcallable, element, **kwargs)
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:2469: in _run_ddl_visitor
+    ).traverse_single(element)
+      ^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:985: in visit_metadata
+    self.traverse_single(
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:1023: in visit_table
+    )._invoke_with(self.connection)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:322: in _invoke_with
+    return bind.execute(self)
+           ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1421: in execute
+    return meth(
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:188: in _execute_on_connection
+    return connection._execute_ddl(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1529: in _execute_ddl
+    compiled = ddl.compile(
+.venv\Lib\site-packages\sqlalchemy\sql\elements.py:311: in compile
+    return self._compiler(dialect, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:77: in _compiler
+    return dialect.ddl_compiler(dialect, self, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:902: in __init__
+    self.string = self.process(self.statement, **compile_kwargs)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:948: in process
+    return obj._compiler_dispatch(self, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:138: in _compiler_dispatch
+    return meth(self, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6852: in visit_create_table
+    raise exc.CompileError(
+E   sqlalchemy.exc.CompileError: (in table 'books', column 'purpose_tags'): Compiler <sqlalchemy.dialects.sqlite.base.SQLiteTypeCompiler object at 0x0000021C6F6DF8F0> can't render element of type JSONB
+_ ERROR at setup of test_student_renews_once_from_due_date_or_today[due_on2-2026-12-30] _
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:134: in _compiler_dispatch
+    meth = getter(visitor)
+           ^^^^^^^^^^^^^^^
+E   AttributeError: 'SQLiteTypeCompiler' object has no attribute 'visit_JSONB'. Did you mean: 'visit_JSON'?
+
+The above exception was the direct cause of the following exception:
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6842: in visit_create_table
+    processed = self.process(
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:948: in process
+    return obj._compiler_dispatch(self, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:138: in _compiler_dispatch
+    return meth(self, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6873: in visit_create_column
+    text = self.get_column_specification(column, first_pk=first_pk)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\dialects\sqlite\base.py:1700: in get_column_specification
+    coltype = self.dialect.type_compiler_instance.process(
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:993: in process
+    return type_._compiler_dispatch(self, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:136: in _compiler_dispatch
+    return visitor.visit_unsupported_compilation(self, err, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:998: in visit_unsupported_compilation
+    raise exc.UnsupportedCompilationError(self, element) from err
+E   sqlalchemy.exc.UnsupportedCompilationError: Compiler <sqlalchemy.dialects.sqlite.base.SQLiteTypeCompiler object at 0x0000021C70924410> can't render element of type JSONB (Background on this error at: https://sqlalche.me/e/20/l7de)
+
+The above exception was the direct cause of the following exception:
+tests\test_borrowing_self_service.py:63: in student_env
+    test_metadata.create_all(engine)
+.venv\Lib\site-packages\sqlalchemy\sql\schema.py:5930: in create_all
+    bind._run_ddl_visitor(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:3270: in _run_ddl_visitor
+    conn._run_ddl_visitor(visitorcallable, element, **kwargs)
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:2469: in _run_ddl_visitor
+    ).traverse_single(element)
+      ^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:985: in visit_metadata
+    self.traverse_single(
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:1023: in visit_table
+    )._invoke_with(self.connection)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:322: in _invoke_with
+    return bind.execute(self)
+           ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1421: in execute
+    return meth(
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:188: in _execute_on_connection
+    return connection._execute_ddl(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1529: in _execute_ddl
+    compiled = ddl.compile(
+.venv\Lib\site-packages\sqlalchemy\sql\elements.py:311: in compile
+    return self._compiler(dialect, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:77: in _compiler
+    return dialect.ddl_compiler(dialect, self, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:902: in __init__
+    self.string = self.process(self.statement, **compile_kwargs)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:948: in process
+    return obj._compiler_dispatch(self, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:138: in _compiler_dispatch
+    return meth(self, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6852: in visit_create_table
+    raise exc.CompileError(
+E   sqlalchemy.exc.CompileError: (in table 'books', column 'purpose_tags'): Compiler <sqlalchemy.dialects.sqlite.base.SQLiteTypeCompiler object at 0x0000021C70924410> can't render element of type JSONB
+_ ERROR at setup of test_student_renews_once_from_due_date_or_today[due_on3-2026-12-30] _
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:134: in _compiler_dispatch
+    meth = getter(visitor)
+           ^^^^^^^^^^^^^^^
+E   AttributeError: 'SQLiteTypeCompiler' object has no attribute 'visit_JSONB'. Did you mean: 'visit_JSON'?
+
+The above exception was the direct cause of the following exception:
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6842: in visit_create_table
+    processed = self.process(
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:948: in process
+    return obj._compiler_dispatch(self, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:138: in _compiler_dispatch
+    return meth(self, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6873: in visit_create_column
+    text = self.get_column_specification(column, first_pk=first_pk)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\dialects\sqlite\base.py:1700: in get_column_specification
+    coltype = self.dialect.type_compiler_instance.process(
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:993: in process
+    return type_._compiler_dispatch(self, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:136: in _compiler_dispatch
+    return visitor.visit_unsupported_compilation(self, err, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:998: in visit_unsupported_compilation
+    raise exc.UnsupportedCompilationError(self, element) from err
+E   sqlalchemy.exc.UnsupportedCompilationError: Compiler <sqlalchemy.dialects.sqlite.base.SQLiteTypeCompiler object at 0x0000021C6ECB43E0> can't render element of type JSONB (Background on this error at: https://sqlalche.me/e/20/l7de)
+
+The above exception was the direct cause of the following exception:
+tests\test_borrowing_self_service.py:63: in student_env
+    test_metadata.create_all(engine)
+.venv\Lib\site-packages\sqlalchemy\sql\schema.py:5930: in create_all
+    bind._run_ddl_visitor(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:3270: in _run_ddl_visitor
+    conn._run_ddl_visitor(visitorcallable, element, **kwargs)
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:2469: in _run_ddl_visitor
+    ).traverse_single(element)
+      ^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:985: in visit_metadata
+    self.traverse_single(
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:1023: in visit_table
+    )._invoke_with(self.connection)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:322: in _invoke_with
+    return bind.execute(self)
+           ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1421: in execute
+    return meth(
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:188: in _execute_on_connection
+    return connection._execute_ddl(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1529: in _execute_ddl
+    compiled = ddl.compile(
+.venv\Lib\site-packages\sqlalchemy\sql\elements.py:311: in compile
+    return self._compiler(dialect, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:77: in _compiler
+    return dialect.ddl_compiler(dialect, self, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:902: in __init__
+    self.string = self.process(self.statement, **compile_kwargs)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:948: in process
+    return obj._compiler_dispatch(self, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:138: in _compiler_dispatch
+    return meth(self, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6852: in visit_create_table
+    raise exc.CompileError(
+E   sqlalchemy.exc.CompileError: (in table 'books', column 'purpose_tags'): Compiler <sqlalchemy.dialects.sqlite.base.SQLiteTypeCompiler object at 0x0000021C6ECB43E0> can't render element of type JSONB
+_ ERROR at setup of test_student_renews_once_from_due_date_or_today[due_on4-2026-12-30] _
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:134: in _compiler_dispatch
+    meth = getter(visitor)
+           ^^^^^^^^^^^^^^^
+E   AttributeError: 'SQLiteTypeCompiler' object has no attribute 'visit_JSONB'. Did you mean: 'visit_JSON'?
+
+The above exception was the direct cause of the following exception:
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6842: in visit_create_table
+    processed = self.process(
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:948: in process
+    return obj._compiler_dispatch(self, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:138: in _compiler_dispatch
+    return meth(self, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6873: in visit_create_column
+    text = self.get_column_specification(column, first_pk=first_pk)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\dialects\sqlite\base.py:1700: in get_column_specification
+    coltype = self.dialect.type_compiler_instance.process(
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:993: in process
+    return type_._compiler_dispatch(self, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:136: in _compiler_dispatch
+    return visitor.visit_unsupported_compilation(self, err, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:998: in visit_unsupported_compilation
+    raise exc.UnsupportedCompilationError(self, element) from err
+E   sqlalchemy.exc.UnsupportedCompilationError: Compiler <sqlalchemy.dialects.sqlite.base.SQLiteTypeCompiler object at 0x0000021C70CE70B0> can't render element of type JSONB (Background on this error at: https://sqlalche.me/e/20/l7de)
+
+The above exception was the direct cause of the following exception:
+tests\test_borrowing_self_service.py:63: in student_env
+    test_metadata.create_all(engine)
+.venv\Lib\site-packages\sqlalchemy\sql\schema.py:5930: in create_all
+    bind._run_ddl_visitor(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:3270: in _run_ddl_visitor
+    conn._run_ddl_visitor(visitorcallable, element, **kwargs)
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:2469: in _run_ddl_visitor
+    ).traverse_single(element)
+      ^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:985: in visit_metadata
+    self.traverse_single(
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:1023: in visit_table
+    )._invoke_with(self.connection)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:322: in _invoke_with
+    return bind.execute(self)
+           ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1421: in execute
+    return meth(
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:188: in _execute_on_connection
+    return connection._execute_ddl(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1529: in _execute_ddl
+    compiled = ddl.compile(
+.venv\Lib\site-packages\sqlalchemy\sql\elements.py:311: in compile
+    return self._compiler(dialect, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:77: in _compiler
+    return dialect.ddl_compiler(dialect, self, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:902: in __init__
+    self.string = self.process(self.statement, **compile_kwargs)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:948: in process
+    return obj._compiler_dispatch(self, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:138: in _compiler_dispatch
+    return meth(self, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6852: in visit_create_table
+    raise exc.CompileError(
+E   sqlalchemy.exc.CompileError: (in table 'books', column 'purpose_tags'): Compiler <sqlalchemy.dialects.sqlite.base.SQLiteTypeCompiler object at 0x0000021C70CE70B0> can't render element of type JSONB
+_ ERROR at setup of test_each_loan_has_its_own_renewal_and_reborrowing_resets_it _
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:134: in _compiler_dispatch
+    meth = getter(visitor)
+           ^^^^^^^^^^^^^^^
+E   AttributeError: 'SQLiteTypeCompiler' object has no attribute 'visit_JSONB'. Did you mean: 'visit_JSON'?
+
+The above exception was the direct cause of the following exception:
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6842: in visit_create_table
+    processed = self.process(
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:948: in process
+    return obj._compiler_dispatch(self, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:138: in _compiler_dispatch
+    return meth(self, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6873: in visit_create_column
+    text = self.get_column_specification(column, first_pk=first_pk)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\dialects\sqlite\base.py:1700: in get_column_specification
+    coltype = self.dialect.type_compiler_instance.process(
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:993: in process
+    return type_._compiler_dispatch(self, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:136: in _compiler_dispatch
+    return visitor.visit_unsupported_compilation(self, err, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:998: in visit_unsupported_compilation
+    raise exc.UnsupportedCompilationError(self, element) from err
+E   sqlalchemy.exc.UnsupportedCompilationError: Compiler <sqlalchemy.dialects.sqlite.base.SQLiteTypeCompiler object at 0x0000021C6F7DADE0> can't render element of type JSONB (Background on this error at: https://sqlalche.me/e/20/l7de)
+
+The above exception was the direct cause of the following exception:
+tests\test_borrowing_self_service.py:63: in student_env
+    test_metadata.create_all(engine)
+.venv\Lib\site-packages\sqlalchemy\sql\schema.py:5930: in create_all
+    bind._run_ddl_visitor(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:3270: in _run_ddl_visitor
+    conn._run_ddl_visitor(visitorcallable, element, **kwargs)
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:2469: in _run_ddl_visitor
+    ).traverse_single(element)
+      ^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:985: in visit_metadata
+    self.traverse_single(
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:1023: in visit_table
+    )._invoke_with(self.connection)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:322: in _invoke_with
+    return bind.execute(self)
+           ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1421: in execute
+    return meth(
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:188: in _execute_on_connection
+    return connection._execute_ddl(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1529: in _execute_ddl
+    compiled = ddl.compile(
+.venv\Lib\site-packages\sqlalchemy\sql\elements.py:311: in compile
+    return self._compiler(dialect, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:77: in _compiler
+    return dialect.ddl_compiler(dialect, self, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:902: in __init__
+    self.string = self.process(self.statement, **compile_kwargs)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:948: in process
+    return obj._compiler_dispatch(self, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:138: in _compiler_dispatch
+    return meth(self, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6852: in visit_create_table
+    raise exc.CompileError(
+E   sqlalchemy.exc.CompileError: (in table 'books', column 'purpose_tags'): Compiler <sqlalchemy.dialects.sqlite.base.SQLiteTypeCompiler object at 0x0000021C6F7DADE0> can't render element of type JSONB
+____ ERROR at setup of test_renewal_is_scoped_to_reader_and_local_records _____
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:134: in _compiler_dispatch
+    meth = getter(visitor)
+           ^^^^^^^^^^^^^^^
+E   AttributeError: 'SQLiteTypeCompiler' object has no attribute 'visit_JSONB'. Did you mean: 'visit_JSON'?
+
+The above exception was the direct cause of the following exception:
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6842: in visit_create_table
+    processed = self.process(
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:948: in process
+    return obj._compiler_dispatch(self, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:138: in _compiler_dispatch
+    return meth(self, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6873: in visit_create_column
+    text = self.get_column_specification(column, first_pk=first_pk)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\dialects\sqlite\base.py:1700: in get_column_specification
+    coltype = self.dialect.type_compiler_instance.process(
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:993: in process
+    return type_._compiler_dispatch(self, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:136: in _compiler_dispatch
+    return visitor.visit_unsupported_compilation(self, err, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:998: in visit_unsupported_compilation
+    raise exc.UnsupportedCompilationError(self, element) from err
+E   sqlalchemy.exc.UnsupportedCompilationError: Compiler <sqlalchemy.dialects.sqlite.base.SQLiteTypeCompiler object at 0x0000021C6F604D10> can't render element of type JSONB (Background on this error at: https://sqlalche.me/e/20/l7de)
+
+The above exception was the direct cause of the following exception:
+tests\test_borrowing_self_service.py:63: in student_env
+    test_metadata.create_all(engine)
+.venv\Lib\site-packages\sqlalchemy\sql\schema.py:5930: in create_all
+    bind._run_ddl_visitor(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:3270: in _run_ddl_visitor
+    conn._run_ddl_visitor(visitorcallable, element, **kwargs)
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:2469: in _run_ddl_visitor
+    ).traverse_single(element)
+      ^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:985: in visit_metadata
+    self.traverse_single(
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:1023: in visit_table
+    )._invoke_with(self.connection)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:322: in _invoke_with
+    return bind.execute(self)
+           ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1421: in execute
+    return meth(
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:188: in _execute_on_connection
+    return connection._execute_ddl(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1529: in _execute_ddl
+    compiled = ddl.compile(
+.venv\Lib\site-packages\sqlalchemy\sql\elements.py:311: in compile
+    return self._compiler(dialect, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:77: in _compiler
+    return dialect.ddl_compiler(dialect, self, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:902: in __init__
+    self.string = self.process(self.statement, **compile_kwargs)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:948: in process
+    return obj._compiler_dispatch(self, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:138: in _compiler_dispatch
+    return meth(self, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6852: in visit_create_table
+    raise exc.CompileError(
+E   sqlalchemy.exc.CompileError: (in table 'books', column 'purpose_tags'): Compiler <sqlalchemy.dialects.sqlite.base.SQLiteTypeCompiler object at 0x0000021C6F604D10> can't render element of type JSONB
+_ ERROR at setup of test_renewal_requires_login_student_and_connected_adapter _
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:134: in _compiler_dispatch
+    meth = getter(visitor)
+           ^^^^^^^^^^^^^^^
+E   AttributeError: 'SQLiteTypeCompiler' object has no attribute 'visit_JSONB'. Did you mean: 'visit_JSON'?
+
+The above exception was the direct cause of the following exception:
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6842: in visit_create_table
+    processed = self.process(
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:948: in process
+    return obj._compiler_dispatch(self, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:138: in _compiler_dispatch
+    return meth(self, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6873: in visit_create_column
+    text = self.get_column_specification(column, first_pk=first_pk)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\dialects\sqlite\base.py:1700: in get_column_specification
+    coltype = self.dialect.type_compiler_instance.process(
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:993: in process
+    return type_._compiler_dispatch(self, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:136: in _compiler_dispatch
+    return visitor.visit_unsupported_compilation(self, err, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:998: in visit_unsupported_compilation
+    raise exc.UnsupportedCompilationError(self, element) from err
+E   sqlalchemy.exc.UnsupportedCompilationError: Compiler <sqlalchemy.dialects.sqlite.base.SQLiteTypeCompiler object at 0x0000021C6F129A60> can't render element of type JSONB (Background on this error at: https://sqlalche.me/e/20/l7de)
+
+The above exception was the direct cause of the following exception:
+tests\test_borrowing_self_service.py:63: in student_env
+    test_metadata.create_all(engine)
+.venv\Lib\site-packages\sqlalchemy\sql\schema.py:5930: in create_all
+    bind._run_ddl_visitor(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:3270: in _run_ddl_visitor
+    conn._run_ddl_visitor(visitorcallable, element, **kwargs)
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:2469: in _run_ddl_visitor
+    ).traverse_single(element)
+      ^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:985: in visit_metadata
+    self.traverse_single(
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:1023: in visit_table
+    )._invoke_with(self.connection)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:322: in _invoke_with
+    return bind.execute(self)
+           ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1421: in execute
+    return meth(
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:188: in _execute_on_connection
+    return connection._execute_ddl(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1529: in _execute_ddl
+    compiled = ddl.compile(
+.venv\Lib\site-packages\sqlalchemy\sql\elements.py:311: in compile
+    return self._compiler(dialect, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:77: in _compiler
+    return dialect.ddl_compiler(dialect, self, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:902: in __init__
+    self.string = self.process(self.statement, **compile_kwargs)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:948: in process
+    return obj._compiler_dispatch(self, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:138: in _compiler_dispatch
+    return meth(self, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6852: in visit_create_table
+    raise exc.CompileError(
+E   sqlalchemy.exc.CompileError: (in table 'books', column 'purpose_tags'): Compiler <sqlalchemy.dialects.sqlite.base.SQLiteTypeCompiler object at 0x0000021C6F129A60> can't render element of type JSONB
+_________ ERROR at setup of test_overdue_does_not_block_new_borrowing _________
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:134: in _compiler_dispatch
+    meth = getter(visitor)
+           ^^^^^^^^^^^^^^^
+E   AttributeError: 'SQLiteTypeCompiler' object has no attribute 'visit_JSONB'. Did you mean: 'visit_JSON'?
+
+The above exception was the direct cause of the following exception:
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6842: in visit_create_table
+    processed = self.process(
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:948: in process
+    return obj._compiler_dispatch(self, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:138: in _compiler_dispatch
+    return meth(self, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6873: in visit_create_column
+    text = self.get_column_specification(column, first_pk=first_pk)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\dialects\sqlite\base.py:1700: in get_column_specification
+    coltype = self.dialect.type_compiler_instance.process(
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:993: in process
+    return type_._compiler_dispatch(self, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:136: in _compiler_dispatch
+    return visitor.visit_unsupported_compilation(self, err, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:998: in visit_unsupported_compilation
+    raise exc.UnsupportedCompilationError(self, element) from err
+E   sqlalchemy.exc.UnsupportedCompilationError: Compiler <sqlalchemy.dialects.sqlite.base.SQLiteTypeCompiler object at 0x0000021C6F3033E0> can't render element of type JSONB (Background on this error at: https://sqlalche.me/e/20/l7de)
+
+The above exception was the direct cause of the following exception:
+tests\test_borrowing_self_service.py:63: in student_env
+    test_metadata.create_all(engine)
+.venv\Lib\site-packages\sqlalchemy\sql\schema.py:5930: in create_all
+    bind._run_ddl_visitor(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:3270: in _run_ddl_visitor
+    conn._run_ddl_visitor(visitorcallable, element, **kwargs)
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:2469: in _run_ddl_visitor
+    ).traverse_single(element)
+      ^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:985: in visit_metadata
+    self.traverse_single(
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:1023: in visit_table
+    )._invoke_with(self.connection)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:322: in _invoke_with
+    return bind.execute(self)
+           ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1421: in execute
+    return meth(
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:188: in _execute_on_connection
+    return connection._execute_ddl(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1529: in _execute_ddl
+    compiled = ddl.compile(
+.venv\Lib\site-packages\sqlalchemy\sql\elements.py:311: in compile
+    return self._compiler(dialect, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:77: in _compiler
+    return dialect.ddl_compiler(dialect, self, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:902: in __init__
+    self.string = self.process(self.statement, **compile_kwargs)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:948: in process
+    return obj._compiler_dispatch(self, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:138: in _compiler_dispatch
+    return meth(self, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6852: in visit_create_table
+    raise exc.CompileError(
+E   sqlalchemy.exc.CompileError: (in table 'books', column 'purpose_tags'): Compiler <sqlalchemy.dialects.sqlite.base.SQLiteTypeCompiler object at 0x0000021C6F3033E0> can't render element of type JSONB
+____ ERROR at setup of test_stale_session_cannot_consume_a_second_renewal _____
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:134: in _compiler_dispatch
+    meth = getter(visitor)
+           ^^^^^^^^^^^^^^^
+E   AttributeError: 'SQLiteTypeCompiler' object has no attribute 'visit_JSONB'. Did you mean: 'visit_JSON'?
+
+The above exception was the direct cause of the following exception:
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6842: in visit_create_table
+    processed = self.process(
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:948: in process
+    return obj._compiler_dispatch(self, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:138: in _compiler_dispatch
+    return meth(self, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6873: in visit_create_column
+    text = self.get_column_specification(column, first_pk=first_pk)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\dialects\sqlite\base.py:1700: in get_column_specification
+    coltype = self.dialect.type_compiler_instance.process(
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:993: in process
+    return type_._compiler_dispatch(self, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:136: in _compiler_dispatch
+    return visitor.visit_unsupported_compilation(self, err, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:998: in visit_unsupported_compilation
+    raise exc.UnsupportedCompilationError(self, element) from err
+E   sqlalchemy.exc.UnsupportedCompilationError: Compiler <sqlalchemy.dialects.sqlite.base.SQLiteTypeCompiler object at 0x0000021C6F029D00> can't render element of type JSONB (Background on this error at: https://sqlalche.me/e/20/l7de)
+
+The above exception was the direct cause of the following exception:
+tests\test_borrowing_self_service.py:63: in student_env
+    test_metadata.create_all(engine)
+.venv\Lib\site-packages\sqlalchemy\sql\schema.py:5930: in create_all
+    bind._run_ddl_visitor(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:3270: in _run_ddl_visitor
+    conn._run_ddl_visitor(visitorcallable, element, **kwargs)
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:2469: in _run_ddl_visitor
+    ).traverse_single(element)
+      ^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:985: in visit_metadata
+    self.traverse_single(
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:1023: in visit_table
+    )._invoke_with(self.connection)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:322: in _invoke_with
+    return bind.execute(self)
+           ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1421: in execute
+    return meth(
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:188: in _execute_on_connection
+    return connection._execute_ddl(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1529: in _execute_ddl
+    compiled = ddl.compile(
+.venv\Lib\site-packages\sqlalchemy\sql\elements.py:311: in compile
+    return self._compiler(dialect, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:77: in _compiler
+    return dialect.ddl_compiler(dialect, self, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:902: in __init__
+    self.string = self.process(self.statement, **compile_kwargs)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:948: in process
+    return obj._compiler_dispatch(self, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:138: in _compiler_dispatch
+    return meth(self, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6852: in visit_create_table
+    raise exc.CompileError(
+E   sqlalchemy.exc.CompileError: (in table 'books', column 'purpose_tags'): Compiler <sqlalchemy.dialects.sqlite.base.SQLiteTypeCompiler object at 0x0000021C6F029D00> can't render element of type JSONB
+================================== FAILURES ===================================
+___________ test_admin_overview_and_setting_whitelist_hide_secrets ____________
+tests\test_admin_pipeline_api.py:80: in test_admin_overview_and_setting_whitelist_hide_secrets
+    assert overview.json()["data"]["published_books"] > 0
+E   assert 0 > 0
+__________________ test_ai_tags_are_cached_per_book_content ___________________
+tests\test_ai_tagging.py:71: in test_ai_tags_are_cached_per_book_content
+    version, book = _published_book(tagging_session)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_ai_tagging.py:54: in _published_book
+    assert version is not None
+E   assert None is not None
+___________________ test_ai_tagging_rejects_unknown_book_id ___________________
+tests\test_ai_tagging.py:94: in test_ai_tagging_rejects_unknown_book_id
+    version, _book = _published_book(tagging_session)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_ai_tagging.py:54: in _published_book
+    assert version is not None
+E   assert None is not None
+______ test_ai_tagging_normalizes_enum_aliases_and_skips_unknown_values _______
+tests\test_ai_tagging.py:114: in test_ai_tagging_normalizes_enum_aliases_and_skips_unknown_values
+    version, book = _published_book(tagging_session)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_ai_tagging.py:54: in _published_book
+    assert version is not None
+E   assert None is not None
+______ test_registration_preserves_leading_zeroes_and_normalizes_spaces _______
+tests\test_auth_api.py:190: in test_registration_preserves_leading_zeroes_and_normalizes_spaces
+    assert response.status_code == 201
+E   assert 422 == 201
+E    +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+____________ test_start_creates_missing_local_config_and_reuses_it ____________
+tests\test_launcher.py:69: in test_start_creates_missing_local_config_and_reuses_it
+    assert first.returncode == 0, first.stdout + first.stderr
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: can only concatenate str (not "NoneType") to str
+_________ test_auto_uses_existing_home_config_and_stop_preserves_data _________
+tests\test_launcher.py:88: in test_auto_uses_existing_home_config_and_stop_preserves_data
+    assert started.returncode == 0, started.stdout + started.stderr
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: can only concatenate str (not "NoneType") to str
+____________ test_explicit_home_generates_random_initial_password _____________
+tests\test_launcher.py:100: in test_explicit_home_generates_random_initial_password
+    assert result.returncode == 0, result.stdout + result.stderr
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: can only concatenate str (not "NoneType") to str
+_________________ test_compose_failure_is_reported_as_failure _________________
+tests\test_launcher.py:115: in test_compose_failure_is_reported_as_failure
+    assert "Docker Compose failed (exit 17)" in result.stdout
+E   assert 'Docker Compose failed (exit 17)' in 'BookPath Start (Local): http://localhost:4173\nBookPath: Docker Compose v2 is required. Update Docker Desktop.\n'
+E    +  where 'BookPath Start (Local): http://localhost:4173\nBookPath: Docker Compose v2 is required. Update Docker Desktop.\n' = CompletedProcess(args=['powershell.exe', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', "function global:Invo...out='BookPath Start (Local): http://localhost:4173\nBookPath: Docker Compose v2 is required. Update Docker Desktop.\n').stdout
+___________________ test_all_required_tables_are_registered ___________________
+tests\test_models.py:37: in test_all_required_tables_are_registered
+    assert set(Base.metadata.tables) == EXPECTED_TABLES
+E   AssertionError: assert {'book_tags',...ersions', ...} == {'book_tags',...ersions', ...}
+E     
+E     Extra items in the left set:
+E     'library_reader_bindings'
+E     'library_loans'
+E     Use -v to get more diff
+_ test_recovery_selects_stack_and_keeps_configuration[Auto-docker-compose.home.yml] _
+tests\test_password_reset_launcher.py:72: in test_recovery_selects_stack_and_keeps_configuration
+    assert result.returncode == 0, result.stdout + result.stderr
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: can only concatenate str (not "NoneType") to str
+_ test_recovery_selects_stack_and_keeps_configuration[Home-docker-compose.home.yml] _
+tests\test_password_reset_launcher.py:72: in test_recovery_selects_stack_and_keeps_configuration
+    assert result.returncode == 0, result.stdout + result.stderr
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: can only concatenate str (not "NoneType") to str
+_ test_recovery_selects_stack_and_keeps_configuration[Local-docker-compose.yml] _
+tests\test_password_reset_launcher.py:72: in test_recovery_selects_stack_and_keeps_configuration
+    assert result.returncode == 0, result.stdout + result.stderr
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: can only concatenate str (not "NoneType") to str
+_________ test_auto_uses_local_deployment_when_no_home_config_exists __________
+tests\test_password_reset_launcher.py:85: in test_auto_uses_local_deployment_when_no_home_config_exists
+    assert result.returncode == 0, result.stdout + result.stderr
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: can only concatenate str (not "NoneType") to str
+__________ test_real_top_five_available_fallback_and_user_isolation ___________
+tests\test_recommendation_flow.py:105: in test_real_top_five_available_fallback_and_user_isolation
+    recommendation = _recommendation_event(streamed.text)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_recommendation_flow.py:86: in _recommendation_event
+    raise AssertionError(f"recommendation_ready event missing: {response_text}")
+E   AssertionError: recommendation_ready event missing: event: message_start
+E   data: {"request_id": "742b863b-ad81-4a6b-88fc-16e9f0be86d8", "message_id": "cbb8b937-b29f-45c3-b75e-0de02fb39eb0", "status": "understanding"}
+E   
+E   event: analysis
+E   data: {"turn_id": "cbb8b937-b29f-45c3-b75e-0de02fb39eb0", "status": "running", "elapsed_ms": 0, "steps": [{"id": "understanding", "label": "正在理解需求", "detail": "", "status": "running", "elapsed_ms": 0}], "profile_evidence": [], "comparisons": [], "summary": ""}
+E   
+E   event: analysis
+E   data: {"turn_id": "cbb8b937-b29f-45c3-b75e-0de02fb39eb0", "status": "running", "elapsed_ms": 6, "steps": [{"id": "understanding", "label": "正在理解需求", "detail": "", "status": "complete", "elapsed_ms": 6}, {"id": "profile", "label": "正在读取学习画像", "detail": "核对本次陈述与有效画像。", "status": "running", "elapsed_ms": 0}], "profile_evidence": [], "comparisons": [], "summary": ""}
+E   
+E   event: analysis
+E   data: {"turn_id": "cbb8b937-b29f-45c3-b75e-0de02fb39eb0", "status": "running", "elapsed_ms": 7, "steps": [{"id": "understanding", "label": "正在理解需求", "detail": "", "status": "complete", "elapsed_ms": 6}, {"id": "profile", "label": "正在读取学习画像", "detail": "核对本次陈述与有效画像。", "status": "complete", "elapsed_ms": 1}, {"id": "intent", "label": "正在明确本次需求", "detail": "", "status": "running", "elapsed_ms": 0}], "profile_evidence": [], "comparisons": [], "summary": ""}
+E   
+E   event: constraints_updated
+E   data: {"only_available": true, "difficulty": null, "excluded_terms": [], "learning_need": {"preferred_terms": [], "scenario": "general", "field_status": {"topic": "unset", "learning_goal": "unset", "foundation": "unset", "basics_preference": "unset", "language_preference": "unset", "content_preference": "unset"}, "topic": null, "foundation": null, "learning_goal": null, "basics_preference": null, "language_preference": null, "content_preference": null, "orientation_required": false, "pending_fields": [], "asked_fields": [], "clarification_rounds": 0, "pending_form": null, "question_history": [], "answers": {}, "stalled_rounds": 0, "decision_reason": ""}}
+E   
+E   event: constraints_updated
+E   data: {"only_available": true, "difficulty": null, "excluded_terms": [], "learning_need": {"preferred_terms": [], "scenario": "learning", "field_status": {"topic": "confirmed", "learning_goal": "unset", "foundation": "unset", "basics_preference": "unset", "language_preference": "unset", "content_preference": "unset"}, "topic": "Java", "foundation": null, "learning_goal": null, "basics_preference": null, "language_preference": null, "content_preference": null, "orientation_required": false, "pending_fields": [], "asked_fields": [], "clarification_rounds": 0, "pending_form": null, "question_history": [], "answers": {}, "stalled_rounds": 0, "decision_reason": "user_requested_recommendation"}}
+E   
+E   event: message_start
+E   data: {"request_id": "742b863b-ad81-4a6b-88fc-16e9f0be86d8", "status": "retrieving"}
+E   
+E   event: constraints_updated
+E   data: {"only_available": true, "difficulty": null, "excluded_terms": [], "learning_need": {"preferred_terms": [], "scenario": "learning", "field_status": {"topic": "confirmed", "learning_goal": "unset", "foundation": "unset", "basics_preference": "unset", "language_preference": "unset", "content_preference": "unset"}, "topic": "Java", "foundation": null, "learning_goal": null, "basics_preference": null, "language_preference": null, "content_preference": null, "orientation_required": false, "pending_fields": [], "asked_fields": [], "clarification_rounds": 0, "pending_form": null, "question_history": [], "answers": {}, "stalled_rounds": 0, "decision_reason": "user_requested_recommendation"}}
+E   
+E   event: analysis
+E   data: {"turn_id": "cbb8b937-b29f-45c3-b75e-0de02fb39eb0", "excluded_profile_keys": [], "excluded_profile_evidence": [], "retry_stages": ["retrieving"], "retry_note": "", "attempt": 1, "status": "running", "elapsed_ms": 129, "steps": [{"id": "understanding", "label": "正在理解需求", "detail": "", "status": "complete", "elapsed_ms": 6}, {"id": "profile", "label": "正在读取学习画像", "detail": "核对本次陈述与有效画像。", "status": "complete", "elapsed_ms": 1}, {"id": "intent", "label": "正在明确本次需求", "detail": "", "status": "running", "elapsed_ms": 122}], "profile_evidence": [{"key": "topic:java", "value_json": {"topic": "Java", "level": "none", "basis": "self_report"}, "label": "学习基础", "value": "Java：未学习", "usage": "作为学习基础与难度选择的参考", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:45.394762+00:00", "evidence": "Java 零基础"}, {"key": "learning_goals", "value_json": ["学习 Java 入门"], "label": "学习目标", "value": "学习 Java 入门", "usage": "用于检索方向与目标匹配", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:45.394762+00:00", "evidence": "学习 Java 入门"}, {"key": "interests", "value_json": ["项目案例"], "label": "兴趣方向", "value": "项目案例", "usage": "作为内容偏好的参考", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:45.394762+00:00", "evidence": "项目案例"}, {"key": "major", "value_json": "计算机科学与技术", "label": "专业背景", "value": "计算机科学与技术", "usage": "作为专业相关性的参考", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:45.394762+00:00", "evidence": "计算机科学与技术"}, {"key": "difficulty_preference", "value_json": "beginner", "label": "难度偏好", "value": "轻松入门", "usage": "作为难度初筛参考，本次明确要求优先", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:45.394762+00:00", "evidence": "beginner"}], "comparisons": [], "summary": ""}
+E   
+E   event: analysis
+E   data: {"turn_id": "cbb8b937-b29f-45c3-b75e-0de02fb39eb0", "excluded_profile_keys": [], "excluded_profile_evidence": [], "retry_stages": ["retrieving"], "retry_note": "", "attempt": 1, "status": "running", "elapsed_ms": 133, "steps": [{"id": "understanding", "label": "正在理解需求", "detail": "", "status": "complete", "elapsed_ms": 6}, {"id": "profile", "label": "正在读取学习画像", "detail": "核对本次陈述与有效画像。", "status": "complete", "elapsed_ms": 1}, {"id": "intent", "label": "正在明确本次需求", "detail": "", "status": "running", "elapsed_ms": 126}], "profile_evidence": [{"key": "topic:java", "value_json": {"topic": "Java", "level": "none", "basis": "self_report"}, "label": "学习基础", "value": "Java：未学习", "usage": "作为学习基础与难度选择的参考", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:45.394762+00:00", "evidence": "Java 零基础"}, {"key": "learning_goals", "value_json": ["学习 Java 入门"], "label": "学习目标", "value": "学习 Java 入门", "usage": "用于检索方向与目标匹配", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:45.394762+00:00", "evidence": "学习 Java 入门"}, {"key": "interests", "value_json": ["项目案例"], "label": "兴趣方向", "value": "项目案例", "usage": "作为内容偏好的参考", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:45.394762+00:00", "evidence": "项目案例"}, {"key": "major", "value_json": "计算机科学与技术", "label": "专业背景", "value": "计算机科学与技术", "usage": "作为专业相关性的参考", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:45.394762+00:00", "evidence": "计算机科学与技术"}, {"key": "difficulty_preference", "value_json": "beginner", "label": "难度偏好", "value": "轻松入门", "usage": "作为难度初筛参考，本次明确要求优先", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:45.394762+00:00", "evidence": "beginner"}], "comparisons": [], "summary": ""}
+E   
+E   event: analysis
+E   data: {"turn_id": "cbb8b937-b29f-45c3-b75e-0de02fb39eb0", "excluded_profile_keys": [], "excluded_profile_evidence": [], "retry_stages": ["retrieving"], "retry_note": "", "attempt": 1, "status": "running", "elapsed_ms": 135, "steps": [{"id": "understanding", "label": "正在理解需求", "detail": "", "status": "complete", "elapsed_ms": 6}, {"id": "profile", "label": "正在读取学习画像", "detail": "核对本次陈述与有效画像。", "status": "complete", "elapsed_ms": 1}, {"id": "intent", "label": "正在明确本次需求", "detail": "", "status": "complete", "elapsed_ms": 126}, {"id": "retrieving", "label": "正在检索馆藏", "detail": "检索需求：请根据以下需求推荐真实馆藏图书。\n学习主题：Java\n只推荐在馆可借图书。", "status": "running", "elapsed_ms": 2}], "profile_evidence": [{"key": "topic:java", "value_json": {"topic": "Java", "level": "none", "basis": "self_report"}, "label": "学习基础", "value": "Java：未学习", "usage": "作为学习基础与难度选择的参考", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:45.394762+00:00", "evidence": "Java 零基础"}, {"key": "learning_goals", "value_json": ["学习 Java 入门"], "label": "学习目标", "value": "学习 Java 入门", "usage": "用于检索方向与目标匹配", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:45.394762+00:00", "evidence": "学习 Java 入门"}, {"key": "interests", "value_json": ["项目案例"], "label": "兴趣方向", "value": "项目案例", "usage": "作为内容偏好的参考", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:45.394762+00:00", "evidence": "项目案例"}, {"key": "major", "value_json": "计算机科学与技术", "label": "专业背景", "value": "计算机科学与技术", "usage": "作为专业相关性的参考", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:45.394762+00:00", "evidence": "计算机科学与技术"}, {"key": "difficulty_preference", "value_json": "beginner", "label": "难度偏好", "value": "轻松入门", "usage": "作为难度初筛参考，本次明确要求优先", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:45.394762+00:00", "evidence": "beginner"}], "comparisons": [], "summary": ""}
+E   
+E   event: analysis
+E   data: {"turn_id": "cbb8b937-b29f-45c3-b75e-0de02fb39eb0", "excluded_profile_keys": [], "excluded_profile_evidence": [], "retry_stages": ["retrieving"], "retry_note": "", "attempt": 1, "error_message": "馆藏数据尚未发布", "status": "error", "elapsed_ms": 144, "steps": [{"id": "understanding", "label": "正在理解需求", "detail": "", "status": "complete", "elapsed_ms": 6}, {"id": "profile", "label": "正在读取学习画像", "detail": "核对本次陈述与有效画像。", "status": "complete", "elapsed_ms": 1}, {"id": "intent", "label": "正在明确本次需求", "detail": "", "status": "complete", "elapsed_ms": 126}, {"id": "retrieving", "label": "正在检索馆藏", "detail": "检索需求：请根据以下需求推荐真实馆藏图书。\n学习主题：Java\n只推荐在馆可借图书。", "status": "error", "elapsed_ms": 11}], "profile_evidence": [{"key": "topic:java", "value_json": {"topic": "Java", "level": "none", "basis": "self_report"}, "label": "学习基础", "value": "Java：未学习", "usage": "作为学习基础与难度选择的参考", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:45.394762+00:00", "evidence": "Java 零基础"}, {"key": "learning_goals", "value_json": ["学习 Java 入门"], "label": "学习目标", "value": "学习 Java 入门", "usage": "用于检索方向与目标匹配", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:45.394762+00:00", "evidence": "学习 Java 入门"}, {"key": "interests", "value_json": ["项目案例"], "label": "兴趣方向", "value": "项目案例", "usage": "作为内容偏好的参考", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:45.394762+00:00", "evidence": "项目案例"}, {"key": "major", "value_json": "计算机科学与技术", "label": "专业背景", "value": "计算机科学与技术", "usage": "作为专业相关性的参考", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:45.394762+00:00", "evidence": "计算机科学与技术"}, {"key": "difficulty_preference", "value_json": "beginner", "label": "难度偏好", "value": "轻松入门", "usage": "作为难度初筛参考，本次明确要求优先", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:45.394762+00:00", "evidence": "beginner"}], "comparisons": [], "summary": ""}
+E   
+E   event: error
+E   data: {"code": "LIBRARY_NOT_READY", "message": "馆藏数据尚未发布", "request_id": "742b863b-ad81-4a6b-88fc-16e9f0be86d8"}
+_____ test_feedback_state_and_conversation_constraints_affect_next_round ______
+tests\test_recommendation_flow.py:138: in test_feedback_state_and_conversation_constraints_affect_next_round
+    first = _recommendation_event(first_stream.text)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_recommendation_flow.py:86: in _recommendation_event
+    raise AssertionError(f"recommendation_ready event missing: {response_text}")
+E   AssertionError: recommendation_ready event missing: event: message_start
+E   data: {"request_id": "8c6fd4de-e110-491e-b645-c3fa6b8d22ed", "message_id": "88c3fbbe-9a3d-45e7-84bb-4835d54d4fe8", "status": "understanding"}
+E   
+E   event: analysis
+E   data: {"turn_id": "88c3fbbe-9a3d-45e7-84bb-4835d54d4fe8", "status": "running", "elapsed_ms": 0, "steps": [{"id": "understanding", "label": "正在理解需求", "detail": "", "status": "running", "elapsed_ms": 0}], "profile_evidence": [], "comparisons": [], "summary": ""}
+E   
+E   event: analysis
+E   data: {"turn_id": "88c3fbbe-9a3d-45e7-84bb-4835d54d4fe8", "status": "running", "elapsed_ms": 5, "steps": [{"id": "understanding", "label": "正在理解需求", "detail": "", "status": "complete", "elapsed_ms": 5}, {"id": "profile", "label": "正在读取学习画像", "detail": "核对本次陈述与有效画像。", "status": "running", "elapsed_ms": 0}], "profile_evidence": [], "comparisons": [], "summary": ""}
+E   
+E   event: analysis
+E   data: {"turn_id": "88c3fbbe-9a3d-45e7-84bb-4835d54d4fe8", "status": "running", "elapsed_ms": 6, "steps": [{"id": "understanding", "label": "正在理解需求", "detail": "", "status": "complete", "elapsed_ms": 5}, {"id": "profile", "label": "正在读取学习画像", "detail": "核对本次陈述与有效画像。", "status": "complete", "elapsed_ms": 1}, {"id": "intent", "label": "正在明确本次需求", "detail": "", "status": "running", "elapsed_ms": 0}], "profile_evidence": [], "comparisons": [], "summary": ""}
+E   
+E   event: constraints_updated
+E   data: {"only_available": false, "difficulty": null, "excluded_terms": [], "learning_need": {"preferred_terms": [], "scenario": "general", "field_status": {"topic": "unset", "learning_goal": "unset", "foundation": "unset", "basics_preference": "unset", "language_preference": "unset", "content_preference": "unset"}, "topic": null, "foundation": null, "learning_goal": null, "basics_preference": null, "language_preference": null, "content_preference": null, "orientation_required": false, "pending_fields": [], "asked_fields": [], "clarification_rounds": 0, "pending_form": null, "question_history": [], "answers": {}, "stalled_rounds": 0, "decision_reason": ""}}
+E   
+E   event: constraints_updated
+E   data: {"only_available": false, "difficulty": null, "excluded_terms": [], "learning_need": {"preferred_terms": [], "scenario": "learning", "field_status": {"topic": "confirmed", "learning_goal": "unset", "foundation": "unset", "basics_preference": "unset", "language_preference": "unset", "content_preference": "unset"}, "topic": "Java", "foundation": null, "learning_goal": null, "basics_preference": null, "language_preference": null, "content_preference": null, "orientation_required": false, "pending_fields": [], "asked_fields": [], "clarification_rounds": 0, "pending_form": null, "question_history": [], "answers": {}, "stalled_rounds": 0, "decision_reason": "user_requested_recommendation"}}
+E   
+E   event: message_start
+E   data: {"request_id": "8c6fd4de-e110-491e-b645-c3fa6b8d22ed", "status": "retrieving"}
+E   
+E   event: constraints_updated
+E   data: {"only_available": false, "difficulty": null, "excluded_terms": [], "learning_need": {"preferred_terms": [], "scenario": "learning", "field_status": {"topic": "confirmed", "learning_goal": "unset", "foundation": "unset", "basics_preference": "unset", "language_preference": "unset", "content_preference": "unset"}, "topic": "Java", "foundation": null, "learning_goal": null, "basics_preference": null, "language_preference": null, "content_preference": null, "orientation_required": false, "pending_fields": [], "asked_fields": [], "clarification_rounds": 0, "pending_form": null, "question_history": [], "answers": {}, "stalled_rounds": 0, "decision_reason": "user_requested_recommendation"}}
+E   
+E   event: analysis
+E   data: {"turn_id": "88c3fbbe-9a3d-45e7-84bb-4835d54d4fe8", "excluded_profile_keys": [], "excluded_profile_evidence": [], "retry_stages": ["retrieving"], "retry_note": "", "attempt": 1, "status": "running", "elapsed_ms": 18, "steps": [{"id": "understanding", "label": "正在理解需求", "detail": "", "status": "complete", "elapsed_ms": 5}, {"id": "profile", "label": "正在读取学习画像", "detail": "核对本次陈述与有效画像。", "status": "complete", "elapsed_ms": 1}, {"id": "intent", "label": "正在明确本次需求", "detail": "", "status": "running", "elapsed_ms": 12}], "profile_evidence": [{"key": "topic:java", "value_json": {"topic": "Java", "level": "none", "basis": "self_report"}, "label": "学习基础", "value": "Java：未学习", "usage": "作为学习基础与难度选择的参考", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:45.926358+00:00", "evidence": "Java 零基础"}, {"key": "learning_goals", "value_json": ["学习 Java 入门"], "label": "学习目标", "value": "学习 Java 入门", "usage": "用于检索方向与目标匹配", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:45.926358+00:00", "evidence": "学习 Java 入门"}, {"key": "interests", "value_json": ["项目案例"], "label": "兴趣方向", "value": "项目案例", "usage": "作为内容偏好的参考", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:45.926358+00:00", "evidence": "项目案例"}, {"key": "major", "value_json": "计算机科学与技术", "label": "专业背景", "value": "计算机科学与技术", "usage": "作为专业相关性的参考", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:45.926358+00:00", "evidence": "计算机科学与技术"}, {"key": "difficulty_preference", "value_json": "beginner", "label": "难度偏好", "value": "轻松入门", "usage": "作为难度初筛参考，本次明确要求优先", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:45.926358+00:00", "evidence": "beginner"}], "comparisons": [], "summary": ""}
+E   
+E   event: analysis
+E   data: {"turn_id": "88c3fbbe-9a3d-45e7-84bb-4835d54d4fe8", "excluded_profile_keys": [], "excluded_profile_evidence": [], "retry_stages": ["retrieving"], "retry_note": "", "attempt": 1, "status": "running", "elapsed_ms": 21, "steps": [{"id": "understanding", "label": "正在理解需求", "detail": "", "status": "complete", "elapsed_ms": 5}, {"id": "profile", "label": "正在读取学习画像", "detail": "核对本次陈述与有效画像。", "status": "complete", "elapsed_ms": 1}, {"id": "intent", "label": "正在明确本次需求", "detail": "", "status": "running", "elapsed_ms": 15}], "profile_evidence": [{"key": "topic:java", "value_json": {"topic": "Java", "level": "none", "basis": "self_report"}, "label": "学习基础", "value": "Java：未学习", "usage": "作为学习基础与难度选择的参考", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:45.926358+00:00", "evidence": "Java 零基础"}, {"key": "learning_goals", "value_json": ["学习 Java 入门"], "label": "学习目标", "value": "学习 Java 入门", "usage": "用于检索方向与目标匹配", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:45.926358+00:00", "evidence": "学习 Java 入门"}, {"key": "interests", "value_json": ["项目案例"], "label": "兴趣方向", "value": "项目案例", "usage": "作为内容偏好的参考", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:45.926358+00:00", "evidence": "项目案例"}, {"key": "major", "value_json": "计算机科学与技术", "label": "专业背景", "value": "计算机科学与技术", "usage": "作为专业相关性的参考", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:45.926358+00:00", "evidence": "计算机科学与技术"}, {"key": "difficulty_preference", "value_json": "beginner", "label": "难度偏好", "value": "轻松入门", "usage": "作为难度初筛参考，本次明确要求优先", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:45.926358+00:00", "evidence": "beginner"}], "comparisons": [], "summary": ""}
+E   
+E   event: analysis
+E   data: {"turn_id": "88c3fbbe-9a3d-45e7-84bb-4835d54d4fe8", "excluded_profile_keys": [], "excluded_profile_evidence": [], "retry_stages": ["retrieving"], "retry_note": "", "attempt": 1, "status": "running", "elapsed_ms": 24, "steps": [{"id": "understanding", "label": "正在理解需求", "detail": "", "status": "complete", "elapsed_ms": 5}, {"id": "profile", "label": "正在读取学习画像", "detail": "核对本次陈述与有效画像。", "status": "complete", "elapsed_ms": 1}, {"id": "intent", "label": "正在明确本次需求", "detail": "", "status": "complete", "elapsed_ms": 15}, {"id": "retrieving", "label": "正在检索馆藏", "detail": "检索需求：请根据以下需求推荐真实馆藏图书。\n学习主题：Java", "status": "running", "elapsed_ms": 3}], "profile_evidence": [{"key": "topic:java", "value_json": {"topic": "Java", "level": "none", "basis": "self_report"}, "label": "学习基础", "value": "Java：未学习", "usage": "作为学习基础与难度选择的参考", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:45.926358+00:00", "evidence": "Java 零基础"}, {"key": "learning_goals", "value_json": ["学习 Java 入门"], "label": "学习目标", "value": "学习 Java 入门", "usage": "用于检索方向与目标匹配", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:45.926358+00:00", "evidence": "学习 Java 入门"}, {"key": "interests", "value_json": ["项目案例"], "label": "兴趣方向", "value": "项目案例", "usage": "作为内容偏好的参考", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:45.926358+00:00", "evidence": "项目案例"}, {"key": "major", "value_json": "计算机科学与技术", "label": "专业背景", "value": "计算机科学与技术", "usage": "作为专业相关性的参考", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:45.926358+00:00", "evidence": "计算机科学与技术"}, {"key": "difficulty_preference", "value_json": "beginner", "label": "难度偏好", "value": "轻松入门", "usage": "作为难度初筛参考，本次明确要求优先", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:45.926358+00:00", "evidence": "beginner"}], "comparisons": [], "summary": ""}
+E   
+E   event: analysis
+E   data: {"turn_id": "88c3fbbe-9a3d-45e7-84bb-4835d54d4fe8", "excluded_profile_keys": [], "excluded_profile_evidence": [], "retry_stages": ["retrieving"], "retry_note": "", "attempt": 1, "error_message": "馆藏数据尚未发布", "status": "error", "elapsed_ms": 31, "steps": [{"id": "understanding", "label": "正在理解需求", "detail": "", "status": "complete", "elapsed_ms": 5}, {"id": "profile", "label": "正在读取学习画像", "detail": "核对本次陈述与有效画像。", "status": "complete", "elapsed_ms": 1}, {"id": "intent", "label": "正在明确本次需求", "detail": "", "status": "complete", "elapsed_ms": 15}, {"id": "retrieving", "label": "正在检索馆藏", "detail": "检索需求：请根据以下需求推荐真实馆藏图书。\n学习主题：Java", "status": "error", "elapsed_ms": 9}], "profile_evidence": [{"key": "topic:java", "value_json": {"topic": "Java", "level": "none", "basis": "self_report"}, "label": "学习基础", "value": "Java：未学习", "usage": "作为学习基础与难度选择的参考", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:45.926358+00:00", "evidence": "Java 零基础"}, {"key": "learning_goals", "value_json": ["学习 Java 入门"], "label": "学习目标", "value": "学习 Java 入门", "usage": "用于检索方向与目标匹配", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:45.926358+00:00", "evidence": "学习 Java 入门"}, {"key": "interests", "value_json": ["项目案例"], "label": "兴趣方向", "value": "项目案例", "usage": "作为内容偏好的参考", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:45.926358+00:00", "evidence": "项目案例"}, {"key": "major", "value_json": "计算机科学与技术", "label": "专业背景", "value": "计算机科学与技术", "usage": "作为专业相关性的参考", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:45.926358+00:00", "evidence": "计算机科学与技术"}, {"key": "difficulty_preference", "value_json": "beginner", "label": "难度偏好", "value": "轻松入门", "usage": "作为难度初筛参考，本次明确要求优先", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:45.926358+00:00", "evidence": "beginner"}], "comparisons": [], "summary": ""}
+E   
+E   event: error
+E   data: {"code": "LIBRARY_NOT_READY", "message": "馆藏数据尚未发布", "request_id": "8c6fd4de-e110-491e-b645-c3fa6b8d22ed"}
+_____ test_learning_path_only_uses_candidates_and_progress_is_consistent ______
+tests\test_recommendation_flow.py:198: in test_learning_path_only_uses_candidates_and_progress_is_consistent
+    recommendation = _recommendation_event(stream.text)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_recommendation_flow.py:86: in _recommendation_event
+    raise AssertionError(f"recommendation_ready event missing: {response_text}")
+E   AssertionError: recommendation_ready event missing: event: message_start
+E   data: {"request_id": "08909000-5cfe-4aad-8fce-25086b81b9cc", "message_id": "d3edba46-b7ff-4221-8607-17f2276850c3", "status": "understanding"}
+E   
+E   event: analysis
+E   data: {"turn_id": "d3edba46-b7ff-4221-8607-17f2276850c3", "status": "running", "elapsed_ms": 0, "steps": [{"id": "understanding", "label": "正在理解需求", "detail": "", "status": "running", "elapsed_ms": 0}], "profile_evidence": [], "comparisons": [], "summary": ""}
+E   
+E   event: analysis
+E   data: {"turn_id": "d3edba46-b7ff-4221-8607-17f2276850c3", "status": "running", "elapsed_ms": 5, "steps": [{"id": "understanding", "label": "正在理解需求", "detail": "", "status": "complete", "elapsed_ms": 5}, {"id": "profile", "label": "正在读取学习画像", "detail": "核对本次陈述与有效画像。", "status": "running", "elapsed_ms": 0}], "profile_evidence": [], "comparisons": [], "summary": ""}
+E   
+E   event: analysis
+E   data: {"turn_id": "d3edba46-b7ff-4221-8607-17f2276850c3", "status": "running", "elapsed_ms": 6, "steps": [{"id": "understanding", "label": "正在理解需求", "detail": "", "status": "complete", "elapsed_ms": 5}, {"id": "profile", "label": "正在读取学习画像", "detail": "核对本次陈述与有效画像。", "status": "complete", "elapsed_ms": 1}, {"id": "intent", "label": "正在明确本次需求", "detail": "", "status": "running", "elapsed_ms": 0}], "profile_evidence": [], "comparisons": [], "summary": ""}
+E   
+E   event: constraints_updated
+E   data: {"only_available": true, "difficulty": null, "excluded_terms": [], "learning_need": {"preferred_terms": [], "scenario": "general", "field_status": {"topic": "unset", "learning_goal": "unset", "foundation": "unset", "basics_preference": "unset", "language_preference": "unset", "content_preference": "unset"}, "topic": null, "foundation": null, "learning_goal": null, "basics_preference": null, "language_preference": null, "content_preference": null, "orientation_required": false, "pending_fields": [], "asked_fields": [], "clarification_rounds": 0, "pending_form": null, "question_history": [], "answers": {}, "stalled_rounds": 0, "decision_reason": ""}}
+E   
+E   event: constraints_updated
+E   data: {"only_available": true, "difficulty": null, "excluded_terms": [], "learning_need": {"preferred_terms": [], "scenario": "learning", "field_status": {"topic": "confirmed", "learning_goal": "unset", "foundation": "unset", "basics_preference": "unset", "language_preference": "unset", "content_preference": "unset"}, "topic": "Java", "foundation": null, "learning_goal": null, "basics_preference": null, "language_preference": null, "content_preference": null, "orientation_required": false, "pending_fields": [], "asked_fields": [], "clarification_rounds": 0, "pending_form": null, "question_history": [], "answers": {}, "stalled_rounds": 0, "decision_reason": "user_requested_recommendation"}}
+E   
+E   event: message_start
+E   data: {"request_id": "08909000-5cfe-4aad-8fce-25086b81b9cc", "status": "retrieving"}
+E   
+E   event: constraints_updated
+E   data: {"only_available": true, "difficulty": null, "excluded_terms": [], "learning_need": {"preferred_terms": [], "scenario": "learning", "field_status": {"topic": "confirmed", "learning_goal": "unset", "foundation": "unset", "basics_preference": "unset", "language_preference": "unset", "content_preference": "unset"}, "topic": "Java", "foundation": null, "learning_goal": null, "basics_preference": null, "language_preference": null, "content_preference": null, "orientation_required": false, "pending_fields": [], "asked_fields": [], "clarification_rounds": 0, "pending_form": null, "question_history": [], "answers": {}, "stalled_rounds": 0, "decision_reason": "user_requested_recommendation"}}
+E   
+E   event: analysis
+E   data: {"turn_id": "d3edba46-b7ff-4221-8607-17f2276850c3", "excluded_profile_keys": [], "excluded_profile_evidence": [], "retry_stages": ["retrieving"], "retry_note": "", "attempt": 1, "status": "running", "elapsed_ms": 19, "steps": [{"id": "understanding", "label": "正在理解需求", "detail": "", "status": "complete", "elapsed_ms": 5}, {"id": "profile", "label": "正在读取学习画像", "detail": "核对本次陈述与有效画像。", "status": "complete", "elapsed_ms": 1}, {"id": "intent", "label": "正在明确本次需求", "detail": "", "status": "running", "elapsed_ms": 12}], "profile_evidence": [{"key": "topic:java", "value_json": {"topic": "Java", "level": "none", "basis": "self_report"}, "label": "学习基础", "value": "Java：未学习", "usage": "作为学习基础与难度选择的参考", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:46.108083+00:00", "evidence": "Java 零基础"}, {"key": "learning_goals", "value_json": ["学习 Java 入门"], "label": "学习目标", "value": "学习 Java 入门", "usage": "用于检索方向与目标匹配", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:46.108083+00:00", "evidence": "学习 Java 入门"}, {"key": "interests", "value_json": ["项目案例"], "label": "兴趣方向", "value": "项目案例", "usage": "作为内容偏好的参考", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:46.108083+00:00", "evidence": "项目案例"}, {"key": "major", "value_json": "计算机科学与技术", "label": "专业背景", "value": "计算机科学与技术", "usage": "作为专业相关性的参考", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:46.108083+00:00", "evidence": "计算机科学与技术"}, {"key": "difficulty_preference", "value_json": "beginner", "label": "难度偏好", "value": "轻松入门", "usage": "作为难度初筛参考，本次明确要求优先", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:46.108083+00:00", "evidence": "beginner"}], "comparisons": [], "summary": ""}
+E   
+E   event: analysis
+E   data: {"turn_id": "d3edba46-b7ff-4221-8607-17f2276850c3", "excluded_profile_keys": [], "excluded_profile_evidence": [], "retry_stages": ["retrieving"], "retry_note": "", "attempt": 1, "status": "running", "elapsed_ms": 23, "steps": [{"id": "understanding", "label": "正在理解需求", "detail": "", "status": "complete", "elapsed_ms": 5}, {"id": "profile", "label": "正在读取学习画像", "detail": "核对本次陈述与有效画像。", "status": "complete", "elapsed_ms": 1}, {"id": "intent", "label": "正在明确本次需求", "detail": "", "status": "running", "elapsed_ms": 16}], "profile_evidence": [{"key": "topic:java", "value_json": {"topic": "Java", "level": "none", "basis": "self_report"}, "label": "学习基础", "value": "Java：未学习", "usage": "作为学习基础与难度选择的参考", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:46.108083+00:00", "evidence": "Java 零基础"}, {"key": "learning_goals", "value_json": ["学习 Java 入门"], "label": "学习目标", "value": "学习 Java 入门", "usage": "用于检索方向与目标匹配", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:46.108083+00:00", "evidence": "学习 Java 入门"}, {"key": "interests", "value_json": ["项目案例"], "label": "兴趣方向", "value": "项目案例", "usage": "作为内容偏好的参考", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:46.108083+00:00", "evidence": "项目案例"}, {"key": "major", "value_json": "计算机科学与技术", "label": "专业背景", "value": "计算机科学与技术", "usage": "作为专业相关性的参考", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:46.108083+00:00", "evidence": "计算机科学与技术"}, {"key": "difficulty_preference", "value_json": "beginner", "label": "难度偏好", "value": "轻松入门", "usage": "作为难度初筛参考，本次明确要求优先", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:46.108083+00:00", "evidence": "beginner"}], "comparisons": [], "summary": ""}
+E   
+E   event: analysis
+E   data: {"turn_id": "d3edba46-b7ff-4221-8607-17f2276850c3", "excluded_profile_keys": [], "excluded_profile_evidence": [], "retry_stages": ["retrieving"], "retry_note": "", "attempt": 1, "status": "running", "elapsed_ms": 25, "steps": [{"id": "understanding", "label": "正在理解需求", "detail": "", "status": "complete", "elapsed_ms": 5}, {"id": "profile", "label": "正在读取学习画像", "detail": "核对本次陈述与有效画像。", "status": "complete", "elapsed_ms": 1}, {"id": "intent", "label": "正在明确本次需求", "detail": "", "status": "complete", "elapsed_ms": 16}, {"id": "retrieving", "label": "正在检索馆藏", "detail": "检索需求：请根据以下需求推荐真实馆藏图书。\n学习主题：Java\n只推荐在馆可借图书。", "status": "running", "elapsed_ms": 2}], "profile_evidence": [{"key": "topic:java", "value_json": {"topic": "Java", "level": "none", "basis": "self_report"}, "label": "学习基础", "value": "Java：未学习", "usage": "作为学习基础与难度选择的参考", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:46.108083+00:00", "evidence": "Java 零基础"}, {"key": "learning_goals", "value_json": ["学习 Java 入门"], "label": "学习目标", "value": "学习 Java 入门", "usage": "用于检索方向与目标匹配", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:46.108083+00:00", "evidence": "学习 Java 入门"}, {"key": "interests", "value_json": ["项目案例"], "label": "兴趣方向", "value": "项目案例", "usage": "作为内容偏好的参考", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:46.108083+00:00", "evidence": "项目案例"}, {"key": "major", "value_json": "计算机科学与技术", "label": "专业背景", "value": "计算机科学与技术", "usage": "作为专业相关性的参考", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:46.108083+00:00", "evidence": "计算机科学与技术"}, {"key": "difficulty_preference", "value_json": "beginner", "label": "难度偏好", "value": "轻松入门", "usage": "作为难度初筛参考，本次明确要求优先", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:46.108083+00:00", "evidence": "beginner"}], "comparisons": [], "summary": ""}
+E   
+E   event: analysis
+E   data: {"turn_id": "d3edba46-b7ff-4221-8607-17f2276850c3", "excluded_profile_keys": [], "excluded_profile_evidence": [], "retry_stages": ["retrieving"], "retry_note": "", "attempt": 1, "error_message": "馆藏数据尚未发布", "status": "error", "elapsed_ms": 33, "steps": [{"id": "understanding", "label": "正在理解需求", "detail": "", "status": "complete", "elapsed_ms": 5}, {"id": "profile", "label": "正在读取学习画像", "detail": "核对本次陈述与有效画像。", "status": "complete", "elapsed_ms": 1}, {"id": "intent", "label": "正在明确本次需求", "detail": "", "status": "complete", "elapsed_ms": 16}, {"id": "retrieving", "label": "正在检索馆藏", "detail": "检索需求：请根据以下需求推荐真实馆藏图书。\n学习主题：Java\n只推荐在馆可借图书。", "status": "error", "elapsed_ms": 10}], "profile_evidence": [{"key": "topic:java", "value_json": {"topic": "Java", "level": "none", "basis": "self_report"}, "label": "学习基础", "value": "Java：未学习", "usage": "作为学习基础与难度选择的参考", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:46.108083+00:00", "evidence": "Java 零基础"}, {"key": "learning_goals", "value_json": ["学习 Java 入门"], "label": "学习目标", "value": "学习 Java 入门", "usage": "用于检索方向与目标匹配", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:46.108083+00:00", "evidence": "学习 Java 入门"}, {"key": "interests", "value_json": ["项目案例"], "label": "兴趣方向", "value": "项目案例", "usage": "作为内容偏好的参考", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:46.108083+00:00", "evidence": "项目案例"}, {"key": "major", "value_json": "计算机科学与技术", "label": "专业背景", "value": "计算机科学与技术", "usage": "作为专业相关性的参考", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:46.108083+00:00", "evidence": "计算机科学与技术"}, {"key": "difficulty_preference", "value_json": "beginner", "label": "难度偏好", "value": "轻松入门", "usage": "作为难度初筛参考，本次明确要求优先", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:46.108083+00:00", "evidence": "beginner"}], "comparisons": [], "summary": ""}
+E   
+E   event: error
+E   data: {"code": "LIBRARY_NOT_READY", "message": "馆藏数据尚未发布", "request_id": "08909000-5cfe-4aad-8fce-25086b81b9cc"}
+________ test_mock_reservation_cancel_notifications_and_user_isolation ________
+tests\test_recommendation_flow.py:242: in test_mock_reservation_cancel_notifications_and_user_isolation
+    assert holding_id is not None
+E   assert None is not None
+_____________ test_anonymous_evaluation_scores_and_admin_summary ______________
+tests\test_recommendation_flow.py:282: in test_anonymous_evaluation_scores_and_admin_summary
+    recommendation = _recommendation_event(stream.text)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_recommendation_flow.py:86: in _recommendation_event
+    raise AssertionError(f"recommendation_ready event missing: {response_text}")
+E   AssertionError: recommendation_ready event missing: event: message_start
+E   data: {"request_id": "477500e6-6ba3-456a-8b7d-9686e05bf012", "message_id": "5cc1f92d-425f-4b44-b144-380d17298fbf", "status": "understanding"}
+E   
+E   event: analysis
+E   data: {"turn_id": "5cc1f92d-425f-4b44-b144-380d17298fbf", "status": "running", "elapsed_ms": 0, "steps": [{"id": "understanding", "label": "正在理解需求", "detail": "", "status": "running", "elapsed_ms": 0}], "profile_evidence": [], "comparisons": [], "summary": ""}
+E   
+E   event: analysis
+E   data: {"turn_id": "5cc1f92d-425f-4b44-b144-380d17298fbf", "status": "running", "elapsed_ms": 5, "steps": [{"id": "understanding", "label": "正在理解需求", "detail": "", "status": "complete", "elapsed_ms": 5}, {"id": "profile", "label": "正在读取学习画像", "detail": "核对本次陈述与有效画像。", "status": "running", "elapsed_ms": 0}], "profile_evidence": [], "comparisons": [], "summary": ""}
+E   
+E   event: analysis
+E   data: {"turn_id": "5cc1f92d-425f-4b44-b144-380d17298fbf", "status": "running", "elapsed_ms": 7, "steps": [{"id": "understanding", "label": "正在理解需求", "detail": "", "status": "complete", "elapsed_ms": 5}, {"id": "profile", "label": "正在读取学习画像", "detail": "核对本次陈述与有效画像。", "status": "complete", "elapsed_ms": 1}, {"id": "intent", "label": "正在明确本次需求", "detail": "", "status": "running", "elapsed_ms": 0}], "profile_evidence": [], "comparisons": [], "summary": ""}
+E   
+E   event: constraints_updated
+E   data: {"only_available": true, "difficulty": null, "excluded_terms": [], "learning_need": {"preferred_terms": [], "scenario": "general", "field_status": {"topic": "unset", "learning_goal": "unset", "foundation": "unset", "basics_preference": "unset", "language_preference": "unset", "content_preference": "unset"}, "topic": null, "foundation": null, "learning_goal": null, "basics_preference": null, "language_preference": null, "content_preference": null, "orientation_required": false, "pending_fields": [], "asked_fields": [], "clarification_rounds": 0, "pending_form": null, "question_history": [], "answers": {}, "stalled_rounds": 0, "decision_reason": ""}}
+E   
+E   event: constraints_updated
+E   data: {"only_available": true, "difficulty": null, "excluded_terms": [], "learning_need": {"preferred_terms": [], "scenario": "learning", "field_status": {"topic": "confirmed", "learning_goal": "confirmed", "foundation": "unset", "basics_preference": "unset", "language_preference": "unset", "content_preference": "unset"}, "topic": "数据库", "foundation": null, "learning_goal": "课程学习", "basics_preference": null, "language_preference": null, "content_preference": null, "orientation_required": false, "pending_fields": [], "asked_fields": [], "clarification_rounds": 0, "pending_form": null, "question_history": [], "answers": {}, "stalled_rounds": 0, "decision_reason": "user_requested_recommendation"}}
+E   
+E   event: message_start
+E   data: {"request_id": "477500e6-6ba3-456a-8b7d-9686e05bf012", "status": "retrieving"}
+E   
+E   event: constraints_updated
+E   data: {"only_available": true, "difficulty": null, "excluded_terms": [], "learning_need": {"preferred_terms": [], "scenario": "learning", "field_status": {"topic": "confirmed", "learning_goal": "confirmed", "foundation": "unset", "basics_preference": "unset", "language_preference": "unset", "content_preference": "unset"}, "topic": "数据库", "foundation": null, "learning_goal": "课程学习", "basics_preference": null, "language_preference": null, "content_preference": null, "orientation_required": false, "pending_fields": [], "asked_fields": [], "clarification_rounds": 0, "pending_form": null, "question_history": [], "answers": {}, "stalled_rounds": 0, "decision_reason": "user_requested_recommendation"}}
+E   
+E   event: analysis
+E   data: {"turn_id": "5cc1f92d-425f-4b44-b144-380d17298fbf", "excluded_profile_keys": [], "excluded_profile_evidence": [], "retry_stages": ["retrieving"], "retry_note": "", "attempt": 1, "status": "running", "elapsed_ms": 19, "steps": [{"id": "understanding", "label": "正在理解需求", "detail": "", "status": "complete", "elapsed_ms": 5}, {"id": "profile", "label": "正在读取学习画像", "detail": "核对本次陈述与有效画像。", "status": "complete", "elapsed_ms": 1}, {"id": "intent", "label": "正在明确本次需求", "detail": "", "status": "running", "elapsed_ms": 12}], "profile_evidence": [{"key": "learning_goals", "value_json": ["学习 Java 入门"], "label": "学习目标", "value": "学习 Java 入门", "usage": "用于检索方向与目标匹配", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:46.622675+00:00", "evidence": "学习 Java 入门"}, {"key": "interests", "value_json": ["项目案例"], "label": "兴趣方向", "value": "项目案例", "usage": "作为内容偏好的参考", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:46.622675+00:00", "evidence": "项目案例"}, {"key": "major", "value_json": "计算机科学与技术", "label": "专业背景", "value": "计算机科学与技术", "usage": "作为专业相关性的参考", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:46.622675+00:00", "evidence": "计算机科学与技术"}, {"key": "difficulty_preference", "value_json": "beginner", "label": "难度偏好", "value": "轻松入门", "usage": "作为难度初筛参考，本次明确要求优先", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:46.622675+00:00", "evidence": "beginner"}], "comparisons": [], "summary": ""}
+E   
+E   event: analysis
+E   data: {"turn_id": "5cc1f92d-425f-4b44-b144-380d17298fbf", "excluded_profile_keys": [], "excluded_profile_evidence": [], "retry_stages": ["retrieving"], "retry_note": "", "attempt": 1, "status": "running", "elapsed_ms": 22, "steps": [{"id": "understanding", "label": "正在理解需求", "detail": "", "status": "complete", "elapsed_ms": 5}, {"id": "profile", "label": "正在读取学习画像", "detail": "核对本次陈述与有效画像。", "status": "complete", "elapsed_ms": 1}, {"id": "intent", "label": "正在明确本次需求", "detail": "", "status": "running", "elapsed_ms": 16}], "profile_evidence": [{"key": "learning_goals", "value_json": ["学习 Java 入门"], "label": "学习目标", "value": "学习 Java 入门", "usage": "用于检索方向与目标匹配", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:46.622675+00:00", "evidence": "学习 Java 入门"}, {"key": "interests", "value_json": ["项目案例"], "label": "兴趣方向", "value": "项目案例", "usage": "作为内容偏好的参考", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:46.622675+00:00", "evidence": "项目案例"}, {"key": "major", "value_json": "计算机科学与技术", "label": "专业背景", "value": "计算机科学与技术", "usage": "作为专业相关性的参考", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:46.622675+00:00", "evidence": "计算机科学与技术"}, {"key": "difficulty_preference", "value_json": "beginner", "label": "难度偏好", "value": "轻松入门", "usage": "作为难度初筛参考，本次明确要求优先", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:46.622675+00:00", "evidence": "beginner"}], "comparisons": [], "summary": ""}
+E   
+E   event: analysis
+E   data: {"turn_id": "5cc1f92d-425f-4b44-b144-380d17298fbf", "excluded_profile_keys": [], "excluded_profile_evidence": [], "retry_stages": ["retrieving"], "retry_note": "", "attempt": 1, "status": "running", "elapsed_ms": 25, "steps": [{"id": "understanding", "label": "正在理解需求", "detail": "", "status": "complete", "elapsed_ms": 5}, {"id": "profile", "label": "正在读取学习画像", "detail": "核对本次陈述与有效画像。", "status": "complete", "elapsed_ms": 1}, {"id": "intent", "label": "正在明确本次需求", "detail": "", "status": "complete", "elapsed_ms": 16}, {"id": "retrieving", "label": "正在检索馆藏", "detail": "检索需求：请根据以下需求推荐真实馆藏图书。\n学习主题：数据库\n具体学习目标：课程学习\n只推荐在馆可借图书。", "status": "running", "elapsed_ms": 2}], "profile_evidence": [{"key": "learning_goals", "value_json": ["学习 Java 入门"], "label": "学习目标", "value": "学习 Java 入门", "usage": "用于检索方向与目标匹配", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:46.622675+00:00", "evidence": "学习 Java 入门"}, {"key": "interests", "value_json": ["项目案例"], "label": "兴趣方向", "value": "项目案例", "usage": "作为内容偏好的参考", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:46.622675+00:00", "evidence": "项目案例"}, {"key": "major", "value_json": "计算机科学与技术", "label": "专业背景", "value": "计算机科学与技术", "usage": "作为专业相关性的参考", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:46.622675+00:00", "evidence": "计算机科学与技术"}, {"key": "difficulty_preference", "value_json": "beginner", "label": "难度偏好", "value": "轻松入门", "usage": "作为难度初筛参考，本次明确要求优先", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:46.622675+00:00", "evidence": "beginner"}], "comparisons": [], "summary": ""}
+E   
+E   event: analysis
+E   data: {"turn_id": "5cc1f92d-425f-4b44-b144-380d17298fbf", "excluded_profile_keys": [], "excluded_profile_evidence": [], "retry_stages": ["retrieving"], "retry_note": "", "attempt": 1, "error_message": "馆藏数据尚未发布", "status": "error", "elapsed_ms": 31, "steps": [{"id": "understanding", "label": "正在理解需求", "detail": "", "status": "complete", "elapsed_ms": 5}, {"id": "profile", "label": "正在读取学习画像", "detail": "核对本次陈述与有效画像。", "status": "complete", "elapsed_ms": 1}, {"id": "intent", "label": "正在明确本次需求", "detail": "", "status": "complete", "elapsed_ms": 16}, {"id": "retrieving", "label": "正在检索馆藏", "detail": "检索需求：请根据以下需求推荐真实馆藏图书。\n学习主题：数据库\n具体学习目标：课程学习\n只推荐在馆可借图书。", "status": "error", "elapsed_ms": 9}], "profile_evidence": [{"key": "learning_goals", "value_json": ["学习 Java 入门"], "label": "学习目标", "value": "学习 Java 入门", "usage": "用于检索方向与目标匹配", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:46.622675+00:00", "evidence": "学习 Java 入门"}, {"key": "interests", "value_json": ["项目案例"], "label": "兴趣方向", "value": "项目案例", "usage": "作为内容偏好的参考", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:46.622675+00:00", "evidence": "项目案例"}, {"key": "major", "value_json": "计算机科学与技术", "label": "专业背景", "value": "计算机科学与技术", "usage": "作为专业相关性的参考", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:46.622675+00:00", "evidence": "计算机科学与技术"}, {"key": "difficulty_preference", "value_json": "beginner", "label": "难度偏好", "value": "轻松入门", "usage": "作为难度初筛参考，本次明确要求优先", "source_label": "注册资料", "nature": "用户提供", "source_message_id": null, "updated_at": "2026-12-07T04:14:46.622675+00:00", "evidence": "beginner"}], "comparisons": [], "summary": ""}
+E   
+E   event: error
+E   data: {"code": "LIBRARY_NOT_READY", "message": "馆藏数据尚未发布", "request_id": "477500e6-6ba3-456a-8b7d-9686e05bf012"}
+============================== warnings summary ===============================
+tests/test_launcher.py::test_start_creates_missing_local_config_and_reuses_it
+  C:\大学文件\项目\Library-AI-Agent\.venv\Lib\site-packages\_pytest\threadexception.py:58: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-94 (_readerthread)
+  
+  Traceback (most recent call last):
+    File "D:\prg\python\Lib\threading.py", line 1075, in _bootstrap_inner
+      self.run()
+    File "D:\prg\python\Lib\threading.py", line 1012, in run
+      self._target(*self._args, **self._kwargs)
+    File "D:\prg\python\Lib\subprocess.py", line 1599, in _readerthread
+      buffer.append(fh.read())
+                    ^^^^^^^^^
+    File "<frozen codecs>", line 322, in decode
+  UnicodeDecodeError: 'utf-8' codec can't decode byte 0xd5 in position 4: invalid continuation byte
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+tests/test_launcher.py::test_auto_uses_existing_home_config_and_stop_preserves_data
+  C:\大学文件\项目\Library-AI-Agent\.venv\Lib\site-packages\_pytest\threadexception.py:58: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-96 (_readerthread)
+  
+  Traceback (most recent call last):
+    File "D:\prg\python\Lib\threading.py", line 1075, in _bootstrap_inner
+      self.run()
+    File "D:\prg\python\Lib\threading.py", line 1012, in run
+      self._target(*self._args, **self._kwargs)
+    File "D:\prg\python\Lib\subprocess.py", line 1599, in _readerthread
+      buffer.append(fh.read())
+                    ^^^^^^^^^
+    File "<frozen codecs>", line 322, in decode
+  UnicodeDecodeError: 'utf-8' codec can't decode byte 0xd5 in position 4: invalid continuation byte
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+tests/test_launcher.py::test_explicit_home_generates_random_initial_password
+  C:\大学文件\项目\Library-AI-Agent\.venv\Lib\site-packages\_pytest\threadexception.py:58: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-98 (_readerthread)
+  
+  Traceback (most recent call last):
+    File "D:\prg\python\Lib\threading.py", line 1075, in _bootstrap_inner
+      self.run()
+    File "D:\prg\python\Lib\threading.py", line 1012, in run
+      self._target(*self._args, **self._kwargs)
+    File "D:\prg\python\Lib\subprocess.py", line 1599, in _readerthread
+      buffer.append(fh.read())
+                    ^^^^^^^^^
+    File "<frozen codecs>", line 322, in decode
+  UnicodeDecodeError: 'utf-8' codec can't decode byte 0xd5 in position 4: invalid continuation byte
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+tests/test_launcher.py::test_compose_failure_is_reported_as_failure
+  C:\大学文件\项目\Library-AI-Agent\.venv\Lib\site-packages\_pytest\threadexception.py:58: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-100 (_readerthread)
+  
+  Traceback (most recent call last):
+    File "D:\prg\python\Lib\threading.py", line 1075, in _bootstrap_inner
+      self.run()
+    File "D:\prg\python\Lib\threading.py", line 1012, in run
+      self._target(*self._args, **self._kwargs)
+    File "D:\prg\python\Lib\subprocess.py", line 1599, in _readerthread
+      buffer.append(fh.read())
+                    ^^^^^^^^^
+    File "<frozen codecs>", line 322, in decode
+  UnicodeDecodeError: 'utf-8' codec can't decode byte 0xd5 in position 4: invalid continuation byte
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+tests/test_password_reset_launcher.py::test_recovery_selects_stack_and_keeps_configuration[Auto-docker-compose.home.yml]
+  C:\大学文件\项目\Library-AI-Agent\.venv\Lib\site-packages\_pytest\threadexception.py:58: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-102 (_readerthread)
+  
+  Traceback (most recent call last):
+    File "D:\prg\python\Lib\threading.py", line 1075, in _bootstrap_inner
+      self.run()
+    File "D:\prg\python\Lib\threading.py", line 1012, in run
+      self._target(*self._args, **self._kwargs)
+    File "D:\prg\python\Lib\subprocess.py", line 1599, in _readerthread
+      buffer.append(fh.read())
+                    ^^^^^^^^^
+    File "<frozen codecs>", line 322, in decode
+  UnicodeDecodeError: 'utf-8' codec can't decode byte 0xd5 in position 4: invalid continuation byte
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+tests/test_password_reset_launcher.py::test_recovery_selects_stack_and_keeps_configuration[Home-docker-compose.home.yml]
+  C:\大学文件\项目\Library-AI-Agent\.venv\Lib\site-packages\_pytest\threadexception.py:58: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-104 (_readerthread)
+  
+  Traceback (most recent call last):
+    File "D:\prg\python\Lib\threading.py", line 1075, in _bootstrap_inner
+      self.run()
+    File "D:\prg\python\Lib\threading.py", line 1012, in run
+      self._target(*self._args, **self._kwargs)
+    File "D:\prg\python\Lib\subprocess.py", line 1599, in _readerthread
+      buffer.append(fh.read())
+                    ^^^^^^^^^
+    File "<frozen codecs>", line 322, in decode
+  UnicodeDecodeError: 'utf-8' codec can't decode byte 0xd5 in position 4: invalid continuation byte
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+tests/test_password_reset_launcher.py::test_recovery_selects_stack_and_keeps_configuration[Local-docker-compose.yml]
+  C:\大学文件\项目\Library-AI-Agent\.venv\Lib\site-packages\_pytest\threadexception.py:58: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-106 (_readerthread)
+  
+  Traceback (most recent call last):
+    File "D:\prg\python\Lib\threading.py", line 1075, in _bootstrap_inner
+      self.run()
+    File "D:\prg\python\Lib\threading.py", line 1012, in run
+      self._target(*self._args, **self._kwargs)
+    File "D:\prg\python\Lib\subprocess.py", line 1599, in _readerthread
+      buffer.append(fh.read())
+                    ^^^^^^^^^
+    File "<frozen codecs>", line 322, in decode
+  UnicodeDecodeError: 'utf-8' codec can't decode byte 0xd5 in position 4: invalid continuation byte
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+tests/test_password_reset_launcher.py::test_auto_uses_local_deployment_when_no_home_config_exists
+  C:\大学文件\项目\Library-AI-Agent\.venv\Lib\site-packages\_pytest\threadexception.py:58: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-108 (_readerthread)
+  
+  Traceback (most recent call last):
+    File "D:\prg\python\Lib\threading.py", line 1075, in _bootstrap_inner
+      self.run()
+    File "D:\prg\python\Lib\threading.py", line 1012, in run
+      self._target(*self._args, **self._kwargs)
+    File "D:\prg\python\Lib\subprocess.py", line 1599, in _readerthread
+      buffer.append(fh.read())
+                    ^^^^^^^^^
+    File "<frozen codecs>", line 322, in decode
+  UnicodeDecodeError: 'utf-8' codec can't decode byte 0xd5 in position 4: invalid continuation byte
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+tests/test_password_reset_launcher.py::test_recovery_reports_container_failure
+  C:\大学文件\项目\Library-AI-Agent\.venv\Lib\site-packages\_pytest\threadexception.py:58: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-110 (_readerthread)
+  
+  Traceback (most recent call last):
+    File "D:\prg\python\Lib\threading.py", line 1075, in _bootstrap_inner
+      self.run()
+    File "D:\prg\python\Lib\threading.py", line 1012, in run
+      self._target(*self._args, **self._kwargs)
+    File "D:\prg\python\Lib\subprocess.py", line 1599, in _readerthread
+      buffer.append(fh.read())
+                    ^^^^^^^^^
+    File "<frozen codecs>", line 322, in decode
+  UnicodeDecodeError: 'utf-8' codec can't decode byte 0xd5 in position 4: invalid continuation byte
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_admin_pipeline_api.py::test_admin_overview_and_setting_whitelist_hide_secrets
+FAILED tests/test_ai_tagging.py::test_ai_tags_are_cached_per_book_content - a...
+FAILED tests/test_ai_tagging.py::test_ai_tagging_rejects_unknown_book_id - as...
+FAILED tests/test_ai_tagging.py::test_ai_tagging_normalizes_enum_aliases_and_skips_unknown_values
+FAILED tests/test_auth_api.py::test_registration_preserves_leading_zeroes_and_normalizes_spaces
+FAILED tests/test_launcher.py::test_start_creates_missing_local_config_and_reuses_it
+FAILED tests/test_launcher.py::test_auto_uses_existing_home_config_and_stop_preserves_data
+FAILED tests/test_launcher.py::test_explicit_home_generates_random_initial_password
+FAILED tests/test_launcher.py::test_compose_failure_is_reported_as_failure - ...
+FAILED tests/test_models.py::test_all_required_tables_are_registered - Assert...
+FAILED tests/test_password_reset_launcher.py::test_recovery_selects_stack_and_keeps_configuration[Auto-docker-compose.home.yml]
+FAILED tests/test_password_reset_launcher.py::test_recovery_selects_stack_and_keeps_configuration[Home-docker-compose.home.yml]
+FAILED tests/test_password_reset_launcher.py::test_recovery_selects_stack_and_keeps_configuration[Local-docker-compose.yml]
+FAILED tests/test_password_reset_launcher.py::test_auto_uses_local_deployment_when_no_home_config_exists
+FAILED tests/test_recommendation_flow.py::test_real_top_five_available_fallback_and_user_isolation
+FAILED tests/test_recommendation_flow.py::test_feedback_state_and_conversation_constraints_affect_next_round
+FAILED tests/test_recommendation_flow.py::test_learning_path_only_uses_candidates_and_progress_is_consistent
+FAILED tests/test_recommendation_flow.py::test_mock_reservation_cancel_notifications_and_user_isolation
+FAILED tests/test_recommendation_flow.py::test_anonymous_evaluation_scores_and_admin_summary
+ERROR tests/test_borrowing_self_service.py::test_student_borrows_current_copy_and_sees_it_in_current_loans
+ERROR tests/test_borrowing_self_service.py::test_duplicate_click_is_idempotent_and_copy_is_exclusive
+ERROR tests/test_borrowing_self_service.py::test_returned_copy_can_be_borrowed_again
+ERROR tests/test_borrowing_self_service.py::test_unavailable_copy_is_rejected[book_status-loaned]
+ERROR tests/test_borrowing_self_service.py::test_unavailable_copy_is_rejected[circulation_status-not_lendable]
+ERROR tests/test_borrowing_self_service.py::test_missing_and_unpublished_copies_are_rejected
+ERROR tests/test_borrowing_self_service.py::test_copy_from_an_older_published_catalog_is_rejected
+ERROR tests/test_borrowing_self_service.py::test_student_cannot_supply_identity_dates_or_metadata[extra0]
+ERROR tests/test_borrowing_self_service.py::test_student_cannot_supply_identity_dates_or_metadata[extra1]
+ERROR tests/test_borrowing_self_service.py::test_student_cannot_supply_identity_dates_or_metadata[extra2]
+ERROR tests/test_borrowing_self_service.py::test_admin_cannot_use_student_self_service
+ERROR tests/test_borrowing_self_service.py::test_borrow_delegates_to_replaceable_school_adapter
+ERROR tests/test_borrowing_self_service.py::test_unconnected_adapter_never_reports_success
+ERROR tests/test_borrowing_self_service.py::test_student_renews_once_from_due_date_or_today[due_on0-2027-01-20]
+ERROR tests/test_borrowing_self_service.py::test_student_renews_once_from_due_date_or_today[due_on1-2027-01-06]
+ERROR tests/test_borrowing_self_service.py::test_student_renews_once_from_due_date_or_today[due_on2-2026-12-30]
+ERROR tests/test_borrowing_self_service.py::test_student_renews_once_from_due_date_or_today[due_on3-2026-12-30]
+ERROR tests/test_borrowing_self_service.py::test_student_renews_once_from_due_date_or_today[due_on4-2026-12-30]
+ERROR tests/test_borrowing_self_service.py::test_each_loan_has_its_own_renewal_and_reborrowing_resets_it
+ERROR tests/test_borrowing_self_service.py::test_renewal_is_scoped_to_reader_and_local_records
+ERROR tests/test_borrowing_self_service.py::test_renewal_requires_login_student_and_connected_adapter
+ERROR tests/test_borrowing_self_service.py::test_overdue_does_not_block_new_borrowing
+ERROR tests/test_borrowing_self_service.py::test_stale_session_cannot_consume_a_second_renewal
+19 failed, 336 passed, 9 warnings, 23 errors in 32.30s
+

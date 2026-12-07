@@ -460,44 +460,6 @@
           <article class="panel">
             <div class="panel-title">
               <div>
-                <h2>注册邀请码</h2>
-                <p>全站只使用一个固定邀请码；重新生成后，旧邀请码立即失效。</p>
-              </div>
-              <button class="primary" :disabled="busy" @click="generateInvite">
-                {{ inviteStatus?.configured ? "重新生成" : "生成邀请码" }}
-              </button>
-            </div>
-            <div class="p-5">
-              <p class="text-sm text-slate-500">
-                状态：
-                <strong
-                  :class="
-                    inviteStatus?.configured
-                      ? 'text-emerald-600'
-                      : 'text-amber-600'
-                  "
-                >{{ inviteStatus?.configured ? "已启用" : "尚未生成" }}</strong>
-              </p>
-              <div
-                v-if="generatedInviteCode"
-                class="mt-4 rounded-md border border-blue-200 bg-blue-50 p-4"
-              >
-                <p class="text-xs text-blue-600">
-                  邀请码只在本次生成后显示，请立即安全保存。
-                </p>
-                <div class="mt-2 flex flex-wrap items-center gap-3">
-                  <code
-                    class="rounded bg-white px-3 py-2 text-lg font-semibold tracking-widest text-slate-800"
-                    >{{ generatedInviteCode }}</code
-                  >
-                  <button class="link" @click="copyInvite">复制邀请码</button>
-                </div>
-              </div>
-            </div>
-          </article>
-          <article class="panel">
-            <div class="panel-title">
-              <div>
                 <h2>新增普通管理员</h2>
                 <p>
                   新建账号默认为普通管理员，可使用业务后台，但不能进入用户管理。
@@ -845,13 +807,10 @@ import {
 } from "@/api/admin";
 import {
   createManagedAdmin,
-  generateRegistrationInvite,
-  getRegistrationInviteStatus,
   listManagedUsers,
   resetManagedUserPassword,
   updateManagedUser,
   type ManagedUserData,
-  type RegistrationInviteStatusData,
 } from "@/api/adminUsers";
 import { useAuthStore } from "@/stores/auth";
 import {
@@ -880,8 +839,6 @@ const imports = ref<ImportBatchData[]>([]);
 const issues = ref<ImportIssueData[]>([]);
 const reviews = ref<TagReviewData[]>([]);
 const managedUsers = ref<ManagedUserData[]>([]);
-const inviteStatus = ref<RegistrationInviteStatusData | null>(null);
-const generatedInviteCode = ref("");
 const selected = ref<string[]>([]);
 const fileInput = ref<HTMLInputElement | null>(null);
 const busy = ref(false);
@@ -1062,7 +1019,6 @@ function selectSection(value: Section) {
   if (value === "evaluations") loadEvaluations();
   if (value === "users" && auth.isSuperAdmin) {
     loadManagedUsers();
-    loadInviteStatus();
   }
 }
 async function loadImports() {
@@ -1112,32 +1068,6 @@ async function saveAIProvider() {
 }
 async function loadManagedUsers() {
   managedUsers.value = await listManagedUsers(userQuery.value);
-}
-async function loadInviteStatus() {
-  inviteStatus.value = await getRegistrationInviteStatus();
-}
-async function generateInvite() {
-  busy.value = true;
-  generatedInviteCode.value = "";
-  message.value = "";
-  try {
-    const result = await generateRegistrationInvite();
-    inviteStatus.value = result;
-    generatedInviteCode.value = result.code;
-    messageIsError.value = false;
-    message.value = "新邀请码已生成，旧邀请码已失效。";
-  } catch (error) {
-    messageIsError.value = true;
-    message.value = getApiErrorMessage(error, "邀请码生成失败");
-  } finally {
-    busy.value = false;
-  }
-}
-async function copyInvite() {
-  if (!generatedInviteCode.value) return;
-  await navigator.clipboard.writeText(generatedInviteCode.value);
-  messageIsError.value = false;
-  message.value = "邀请码已复制。";
 }
 async function createAdminAccount() {
   message.value = "";

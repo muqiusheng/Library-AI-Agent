@@ -1,0 +1,23 @@
+
+> bookpath-frontend@2.0.0 test
+> vitest run
+
+
+ RUN  v3.2.7 C:/大学文件/项目/Library-AI-Agent/frontend
+
+ ✓ src/utils/conversationStarters.test.ts (9 tests) 9ms
+ ✓ src/utils/borrowing.test.ts (9 tests) 21ms
+ ✓ src/utils/registration.test.ts (17 tests) 7ms
+ ✓ src/api/conversations.test.ts (3 tests) 10ms
+ ✓ src/stores/readingInterest.test.ts (5 tests) 8ms
+ ✓ src/stores/profile.test.ts (5 tests) 9ms
+ ✓ src/stores/borrowing.test.ts (4 tests) 7ms
+ ✓ src/stores/conversation.test.ts (20 tests) 25ms
+ ✓ src/utils/profilePresentation.test.ts (4 tests) 29ms
+
+ Test Files  9 passed (9)
+      Tests  76 passed (76)
+   Start at  12:16:45
+   Duration  2.36s (transform 1.46s, setup 0ms, collect 3.80s, tests 125ms, environment 1ms, prepare 1.54s)
+
+

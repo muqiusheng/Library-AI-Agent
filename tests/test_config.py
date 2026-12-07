@@ -29,7 +29,7 @@ def test_production_rejects_default_secrets_and_disabled_rate_limit() -> None:
         )
 
 
-def test_production_can_open_rate_limited_registration_without_invite_code() -> None:
+def test_production_can_open_rate_limited_registration() -> None:
     settings = Settings(
         app_env="production",
         jwt_secret="production-jwt-secret-with-at-least-32-bytes",
@@ -38,7 +38,7 @@ def test_production_can_open_rate_limited_registration_without_invite_code() -> 
         rate_limit_enabled=True,
         _env_file=None,
     )
-    assert settings.registration_invite_code == ""
+    assert settings.registration_enabled is True
 
 
 def test_secure_production_settings_are_accepted() -> None:

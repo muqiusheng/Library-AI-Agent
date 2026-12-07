@@ -380,7 +380,6 @@ docker compose stop postgres
 | `JWT_ALGORITHM` | 默认 `HS256` |
 | `JWT_ACCESS_TOKEN_MINUTES` | Access Token 有效分钟数 |
 | `REGISTRATION_ENABLED` | 是否开放注册 |
-| `REGISTRATION_INVITE_CODE` | 注册邀请码；生产开放注册时建议设置 |
 | `MAX_ACCOUNT_COUNT` | 系统最大账号数量 |
 
 ### 4.4 限流与模型
@@ -480,7 +479,7 @@ docker compose logs --tail 100 backend
 - Docker 模式确认 API 为 `http://localhost:8000/api/v1`。
 - 原生模式确认 Uvicorn 运行在 `8001`，与 Vite 代理一致。
 - 若修改过前端端口或域名，把新来源加入 `APP_FRONTEND_ORIGINS`。
-- 生产模式下注册可能默认关闭，需要管理员配置注册开关与邀请码。
+- 生产模式下注册可能默认关闭，需要管理员配置注册开关；学生注册要求8位数字学号，且学号不可重复。
 
 ### 6.5 能登录，但没有推荐图书
 
@@ -651,7 +650,7 @@ https://bookpath-home.tail949c1c.ts.net
 
 换电脑、重新登录 Tailscale 或更换 Tailnet 后，域名可能变化，必须以 `tailscale funnel status` 的实际输出为准。建议关闭手机 Wi-Fi，使用手机流量访问公网地址，检查首页、登录和主要接口，确认服务确实可从外网访问。
 
-> Funnel 地址可以被互联网访问。开启前应确认生产密钥已经生成、管理员使用强密码、注册受到邀请码或注册开关保护，并且没有公开不应暴露的数据。
+> Funnel 地址可以被互联网访问。开启前应确认生产密钥已经生成、管理员使用强密码、按需设置注册开关和请求限流，并且没有公开不应暴露的数据。
 
 #### 查看容器运行状态
 
@@ -763,7 +762,7 @@ Set-Location "D:\data\Java\lgh\vs code\Library-AI-Agent"
 1. 使用 HTTPS 反向代理，不直接暴露开发服务器。
 2. 只开放必要端口，不对公网开放 PostgreSQL `5432`。
 3. 限制管理员账号数量，使用强密码并妥善保存；全新生产部署使用生成的随机初始密码，首次登录后在用户管理重置密码。
-4. 关闭自由注册，或启用足够长的注册邀请码。
+4. 按需配置注册开关、账号数量上限和注册请求限流。
 5. 定期备份 PostgreSQL、Chroma 和上传目录，并实际执行恢复演练。
 6. 配置日志轮转、磁盘空间和容器健康监控。
 7. 确认馆藏数据、用户数据和第三方模型调用符合授权与隐私要求。

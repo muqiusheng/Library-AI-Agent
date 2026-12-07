@@ -7,7 +7,6 @@ export interface RegistrationForm {
   password: string
   confirmPassword: string
   displayName: string
-  registrationCode: string
   grade: string
   major: string
   foundation: string
@@ -19,7 +18,7 @@ export interface RegistrationForm {
   careerDirection: string
 }
 
-export type RegistrationDraft = Omit<RegistrationForm, 'password' | 'confirmPassword' | 'registrationCode'> & {
+export type RegistrationDraft = Omit<RegistrationForm, 'password' | 'confirmPassword'> & {
   step: number
 }
 
@@ -28,7 +27,6 @@ export const emptyRegistrationForm = (): RegistrationForm => ({
   password: '',
   confirmPassword: '',
   displayName: '',
-  registrationCode: '',
   grade: '',
   major: '',
   foundation: '',
@@ -44,12 +42,15 @@ export function splitTags(value: string): string[] {
   return [...new Set(value.split(/[，,、\n]/).map((item) => item.trim()).filter(Boolean))]
 }
 
+export function isValidStudentNo(value: string): boolean {
+  return value.length === 8 && /^[0-9]{8}$/.test(value)
+}
+
 export function toRegisterPayload(form: RegistrationForm): RegisterPayload {
   return {
-    student_no: form.studentNo.trim(),
+    student_no: form.studentNo,
     password: form.password,
     display_name: form.displayName.trim() || undefined,
-    registration_code: form.registrationCode.trim() || undefined,
     profile: {
       grade: form.grade.trim(),
       major: form.major.trim(),
@@ -68,7 +69,6 @@ export function saveRegistrationDraft(form: RegistrationForm, step: number): voi
   const {
     password: _password,
     confirmPassword: _confirmPassword,
-    registrationCode: _registrationCode,
     ...safeFields
   } = form
   localStorage.setItem(REGISTRATION_DRAFT_KEY, JSON.stringify({ ...safeFields, step }))

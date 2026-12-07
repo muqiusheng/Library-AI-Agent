@@ -46,7 +46,6 @@ class Settings(BaseSettings):
     bootstrap_admin_password: SecretStr = SecretStr("BookPath@123")
 
     registration_enabled: bool = True
-    registration_invite_code: str = ""
     max_account_count: int = Field(default=50, ge=1, le=10000)
 
     rate_limit_enabled: bool = False

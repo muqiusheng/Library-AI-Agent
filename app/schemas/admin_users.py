@@ -32,12 +32,3 @@ class ManagedUserUpdate(BaseModel):
 
 class PasswordResetRequest(BaseModel):
     password: SecretStr = Field(min_length=8, max_length=16)
-
-
-class RegistrationInviteStatus(BaseModel):
-    configured: bool
-    updated_at: datetime | None = None
-
-
-class RegistrationInviteGenerated(RegistrationInviteStatus):
-    code: str = Field(min_length=12, max_length=12)

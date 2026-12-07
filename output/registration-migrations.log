@@ -1,0 +1,12 @@
+
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 37071af904d4, initial schema
+INFO  [alembic.runtime.migration] Running upgrade 37071af904d4 -> 9b6f3a2d1c44, add super administrator role
+INFO  [alembic.runtime.migration] Running upgrade 9b6f3a2d1c44 -> 3a5209ad7926, Add avatar_url to users
+INFO  [alembic.runtime.migration] Running upgrade 3a5209ad7926 -> 5c5c765a2d06
+INFO  [alembic.runtime.migration] Running upgrade 5c5c765a2d06 -> a74d192f0b31, Separate reading interest from progress and add historical popularity events.
+INFO  [alembic.runtime.migration] Running upgrade a74d192f0b31 -> c8d21f63a710, Add dataset content orientation and optional matching score.
+INFO  [alembic.runtime.migration] Running upgrade c8d21f63a710 -> d91e42ac7300, Local borrowing records and school reader identity integration boundary.
+INFO  [alembic.runtime.migration] Running upgrade d91e42ac7300 -> eb48f70e4c53, Store the dataset's book purpose labels.
+INFO  [alembic.runtime.migration] Running upgrade eb48f70e4c53 -> f629b23a810e, Remove the retired registration invitation setting.

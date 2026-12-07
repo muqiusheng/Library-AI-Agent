@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app.core.security import hash_password
-from app.db.models import SystemSetting, User, UserRole
+from app.db.models import User, UserRole
 from app.db.session import engine, get_db
 from app.main import app
 
@@ -65,6 +65,13 @@ def test_super_admin_can_manage_users(
     assert "password" not in created.text.lower()
     user_id = created.json()["data"]["id"]
 
+    login = client.post(
+        "/api/v1/auth/login", json={"student_no": student_no, "password": PASSWORD}
+    )
+    assert login.status_code == 200
+    assert login.json()["data"]["user"]["student_no"] == student_no
+    assert login.json()["data"]["user"]["role"] == "admin"
+
     listed = client.get("/api/v1/admin/users", params={"query": student_no})
     assert listed.status_code == 200
     assert [item["student_no"] for item in listed.json()["data"]] == [student_no]
@@ -80,35 +87,9 @@ def test_super_admin_can_manage_users(
     assert reset.status_code == 200
     assert "NewPass456!" not in reset.text
 
-    initial_invite = client.get("/api/v1/admin/users/registration-invite")
-    assert initial_invite.status_code == 200
-    assert initial_invite.json()["data"]["configured"] is False
-
-    generated = client.post("/api/v1/admin/users/registration-invite/generate")
-    assert generated.status_code == 200
-    invite_code = generated.json()["data"]["code"]
-    assert len(invite_code) == 12
-    stored_invite = _session.get(SystemSetting, "registration_invite")
-    assert stored_invite is not None
-    assert invite_code not in str(stored_invite.value_json)
-
-    registration = {
-        "student_no": f"invited-{uuid4().hex[:8]}",
-        "password": "SafePass123!",
-        "profile": {
-            "grade": "大一",
-            "major": "计算机科学与技术",
-            "foundation": "入门",
-            "learning_goals": ["课程学习"],
-        },
-    }
-    rejected = client.post("/api/v1/auth/register", json=registration)
-    assert rejected.status_code == 403
-    assert rejected.json()["error"]["code"] == "INVALID_REGISTRATION_CODE"
-    accepted = client.post(
-        "/api/v1/auth/register", json={**registration, "registration_code": invite_code}
-    )
-    assert accepted.status_code == 201
+    assert "/api/v1/admin/users/registration-invite" not in app.openapi()["paths"]
+    assert client.get("/api/v1/admin/users/registration-invite").status_code in {404, 405}
+    assert client.post("/api/v1/admin/users/registration-invite/generate").status_code == 404
 
 
 def test_normal_admin_cannot_manage_users(
@@ -131,5 +112,3 @@ def test_normal_admin_cannot_manage_users(
     forbidden = client.get("/api/v1/admin/users")
     assert forbidden.status_code == 403
     assert forbidden.json()["error"]["code"] == "SUPER_ADMIN_REQUIRED"
-    invite_forbidden = client.post("/api/v1/admin/users/registration-invite/generate")
-    assert invite_forbidden.status_code == 403

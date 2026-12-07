@@ -36,12 +36,11 @@
         <form class="mt-7 rounded-3xl bg-white p-5 shadow-card sm:p-8" novalidate @submit.prevent="next">
           <div v-if="step === 1" class="space-y-5">
             <div class="grid gap-5 sm:grid-cols-2">
-              <FormField v-model="form.studentNo" autocomplete="username" label="学号" placeholder="4–64 位字母、数字、- 或 _" :error="errors.studentNo" />
+              <FormField v-model="form.studentNo" autocomplete="username" label="学号" placeholder="请输入8位数字学号" inputmode="numeric" :error="errors.studentNo" />
               <FormField v-model="form.displayName" label="姓名或昵称（可选）" placeholder="推荐卡片中如何称呼你" />
             </div>
             <FormField v-model="form.password" autocomplete="new-password" label="密码" placeholder="8–16 位" type="password" :error="errors.password" />
             <FormField v-model="form.confirmPassword" autocomplete="new-password" label="确认密码" placeholder="再次输入密码" type="password" :error="errors.confirmPassword" />
-            <FormField v-model="form.registrationCode" autocomplete="off" label="邀请码（如管理员要求）" placeholder="未启用邀请码时可留空" type="password" />
             <p class="rounded-xl bg-paper px-4 py-3 text-xs leading-6 text-black/50">密码只用于本系统登录，不会保存在注册草稿或浏览器明文存储中。</p>
           </div>
 
@@ -128,6 +127,7 @@ import {
   clearRegistrationDraft,
   emptyRegistrationForm,
   loadRegistrationDraft,
+  isValidStudentNo,
   saveRegistrationDraft,
   splitTags,
   toRegisterPayload,
@@ -172,7 +172,7 @@ function toggleTag(field: 'learningGoals' | 'interests', value: string): void {
 
 function validateCurrentStep(): boolean {
   if (step.value === 1) {
-    errors.studentNo = /^[A-Za-z0-9_-]{4,64}$/.test(form.studentNo) ? '' : '请输入 4–64 位有效学号'
+    errors.studentNo = isValidStudentNo(form.studentNo) ? '' : '请输入8位数字学号'
     errors.password = form.password.length >= 8 && form.password.length <= 16 ? '' : '密码需要 8–16 位'
     errors.confirmPassword = form.confirmPassword === form.password ? '' : '两次输入的密码不一致'
     return !errors.studentNo && !errors.password && !errors.confirmPassword

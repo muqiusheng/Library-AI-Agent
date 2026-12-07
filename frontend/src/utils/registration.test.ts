@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 
 import {
   emptyRegistrationForm,
+  isValidStudentNo,
   loadRegistrationDraft,
   REGISTRATION_DRAFT_KEY,
   saveRegistrationDraft,
@@ -50,13 +51,24 @@ describe('registration helpers', () => {
       studentNo: '20260001',
       password: 'never-store-this-password',
       confirmPassword: 'never-store-this-password',
-      registrationCode: 'never-store-this-invite',
       major: '计算机科学与技术'
     }
     saveRegistrationDraft(form, 2)
     const raw = storage.get(REGISTRATION_DRAFT_KEY) ?? ''
     expect(raw).not.toContain('never-store-this-password')
-    expect(raw).not.toContain('never-store-this-invite')
     expect(loadRegistrationDraft()).toMatchObject({ studentNo: '20260001', step: 2 })
+  })
+
+  it.each(['20241820', '01234567'])('accepts an eight-digit student number: %s', (value) => {
+    expect(isValidStudentNo(value)).toBe(true)
+  })
+
+  it.each(['', '1234567', '123456789', '1234abcd', '1234 567', '２０２４１８２０', '١٢٣٤٥٦٧٨', '-1234567', ' 20241820', '20241820 ', '20241820\n'])('rejects an invalid student number: %s', (value) => {
+    expect(isValidStudentNo(value)).toBe(false)
+  })
+
+  it('keeps leading zeroes in the registration payload', () => {
+    const payload = toRegisterPayload({ ...emptyRegistrationForm(), studentNo: '01234567' })
+    expect(payload.student_no).toBe('01234567')
   })
 })

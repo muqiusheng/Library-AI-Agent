@@ -19,12 +19,10 @@ class ProfileRegistration(BaseModel):
 
 
 class RegisterRequest(BaseModel):
-    student_no: str = Field(pattern=r"^[A-Za-z0-9_-]{4,64}$")
+    student_no: str = Field(min_length=8, max_length=8, pattern=r"^[0-9]{8}$")
     password: SecretStr = Field(min_length=8, max_length=16)
     display_name: str | None = Field(default=None, max_length=100)
-    registration_code: SecretStr | None = Field(default=None, min_length=8, max_length=128)
     profile: ProfileRegistration
-
 
 class LoginRequest(BaseModel):
     student_no: str = Field(min_length=1, max_length=64)

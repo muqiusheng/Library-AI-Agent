@@ -47,7 +47,7 @@ def flow_client(monkeypatch: pytest.MonkeyPatch) -> Iterator[tuple[TestClient, S
 
 
 def _register_and_login(client: TestClient) -> dict[str, str]:
-    student_no = f"flow-{uuid4().hex[:10]}"
+    student_no = f"{uuid4().int % 100_000_000:08d}"
     password = "SafePass123!"
     registered = client.post(
         "/api/v1/auth/register",
@@ -127,9 +127,9 @@ def test_feedback_state_and_conversation_constraints_affect_next_round(
 ) -> None:
     client, _session = flow_client
     headers = _register_and_login(client)
-    conversation_id = client.post(
-        "/api/v1/conversations", json={}, headers=headers
-    ).json()["data"]["id"]
+    conversation_id = client.post("/api/v1/conversations", json={}, headers=headers).json()["data"][
+        "id"
+    ]
     first_stream = client.post(
         f"/api/v1/conversations/{conversation_id}/messages/stream",
         json={"content": "推荐 Java 入门图书", "only_available": False},
@@ -187,9 +187,9 @@ def test_learning_path_only_uses_candidates_and_progress_is_consistent(
     client, _session = flow_client
     owner = _register_and_login(client)
     other = _register_and_login(client)
-    conversation_id = client.post(
-        "/api/v1/conversations", json={}, headers=owner
-    ).json()["data"]["id"]
+    conversation_id = client.post("/api/v1/conversations", json={}, headers=owner).json()["data"][
+        "id"
+    ]
     stream = client.post(
         f"/api/v1/conversations/{conversation_id}/messages/stream",
         json={"content": "Java 零基础学习路线", "only_available": True},
@@ -206,9 +206,7 @@ def test_learning_path_only_uses_candidates_and_progress_is_consistent(
     assert created.status_code == 201
     path = created.json()["data"]
     assert [stage["position"] for stage in path["stages"]] == [1, 2, 3]
-    path_book_ids = {
-        book["book_id"] for stage in path["stages"] for book in stage["books"]
-    }
+    path_book_ids = {book["book_id"] for stage in path["stages"] for book in stage["books"]}
     assert path_book_ids == candidate_ids
     assert client.get(f"/api/v1/learning-paths/{path['id']}", headers=other).status_code == 404
 
@@ -273,9 +271,9 @@ def test_anonymous_evaluation_scores_and_admin_summary(
 ) -> None:
     client, session = flow_client
     owner = _register_and_login(client)
-    conversation_id = client.post(
-        "/api/v1/conversations", json={}, headers=owner
-    ).json()["data"]["id"]
+    conversation_id = client.post("/api/v1/conversations", json={}, headers=owner).json()["data"][
+        "id"
+    ]
     stream = client.post(
         f"/api/v1/conversations/{conversation_id}/messages/stream",
         json={"content": "数据库课程拓展阅读", "only_available": True},
@@ -297,9 +295,12 @@ def test_anonymous_evaluation_scores_and_admin_summary(
     assert created.status_code == 201
     assert "user_id" not in created.text
     assert client.post("/api/v1/evaluations", json=payload).status_code == 409
-    assert client.post(
-        "/api/v1/evaluations", json={**payload, "tester_code": "bad-score", "reason_score": 6}
-    ).status_code == 422
+    assert (
+        client.post(
+            "/api/v1/evaluations", json={**payload, "tester_code": "bad-score", "reason_score": 6}
+        ).status_code
+        == 422
+    )
 
     admin_no = f"evaluation-admin-{uuid4().hex[:8]}"
     session.add(

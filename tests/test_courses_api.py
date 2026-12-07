@@ -11,9 +11,9 @@ def test_public_course_catalog_exposes_stable_adapter_contract() -> None:
     items = response.json()["data"]
     assert items == [
         {
-            "code": "CS302",
-            "name": "Java Web 应用开发",
-            "category": "专业方向",
+            "code": "2505190",
+            "name": "面向对象程序设计(JAVA)",
+            "category": "编程基础",
             "source": "local",
         }
     ]
