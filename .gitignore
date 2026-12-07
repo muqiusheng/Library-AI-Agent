@@ -56,3 +56,7 @@ uploads/
 /outputs/book-metadata-full-*/audit-*.json
 /outputs/book-metadata-backfill-pilot-*/
 /outputs/book-metadata-full-*-backup-*/
+
+# Recommendation evaluation artifacts stay local; keep the final report reviewable.
+/output/recommendation-evaluation/*/*
+!/output/recommendation-evaluation/*/六用户图书推荐测试报告.docx

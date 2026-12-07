@@ -4,13 +4,17 @@
   "document": "docs/development/RECOMMENDATION_TEST_PLAN.txt",
   "purpose": "同一完整矩阵分别分析能力、内容偏好和使用目标适配",
   "execution": {
-    "status": "not_run",
+    "status": "completed",
     "planned_user_condition_pairs": 36,
     "repeats": 3,
     "planned_runs": 108,
-    "completed_runs": 0,
+    "completed_runs": 108,
     "recommendation_requests_made_by_this_plan_creation": 0,
-    "note": "这是待执行用例清单，不是运行器；不含异常补跑。"
+    "note": "这是待执行用例清单，不是运行器；不含异常补跑。",
+    "run_attempts": 109,
+    "retained_incomplete_attempts": 1,
+    "result_batch": "output/recommendation-evaluation/2026-12-07",
+    "result_document": "output/recommendation-evaluation/2026-12-07/六用户图书推荐测试报告.docx"
   },
   "baseline_fixture": "tests/fixtures/recommendation_personas.json",
   "users": [
@@ -269,9 +273,9 @@
     "judgement": "书单差异、系统自评分或标签匹配不能单独证明适配；结合简介、目录、先修要求及重复结果。"
   },
   "report_status": {
-    "T1": "未执行，待评价",
-    "T2": "未执行，待评价",
-    "T3": "未执行，待评价"
+    "T1": "已完成，存在能力响应，实际适配部分确认",
+    "T2": "已完成，有内容偏好响应，B3存在措辞与识别差异",
+    "T3": "已完成，有用途响应，当期考研适用性未验证"
   },
   "runs": [
     {
@@ -281,8 +285,28 @@
       "student_no": "20241801",
       "condition_id": "B1",
       "repeat": 1,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "8816fa42-1f46-45e8-ae3b-aee990181451",
+        "book_count": 5,
+        "book_codes": [
+          "D08",
+          "D07",
+          "D06",
+          "D12",
+          "D01"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U1-B1-R1/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U1-B2-R1",
@@ -291,8 +315,28 @@
       "student_no": "20241801",
       "condition_id": "B2",
       "repeat": 1,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "c21d152e-d7c2-4314-bcc5-322763f733cd",
+        "book_count": 5,
+        "book_codes": [
+          "D05",
+          "D45",
+          "D50",
+          "D01",
+          "D10"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U1-B2-R1/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U1-B3-R1",
@@ -301,8 +345,28 @@
       "student_no": "20241801",
       "condition_id": "B3",
       "repeat": 1,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "1c630d1d-ca6c-454f-9664-46215709ee11",
+        "book_count": 5,
+        "book_codes": [
+          "D08",
+          "D07",
+          "D06",
+          "D09",
+          "D10"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U1-B3-R1/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U1-B4-R1",
@@ -311,8 +375,28 @@
       "student_no": "20241801",
       "condition_id": "B4",
       "repeat": 1,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "bf7f3f29-dc09-4829-8289-7f3dba447f97",
+        "book_count": 5,
+        "book_codes": [
+          "D30",
+          "D38",
+          "D23",
+          "D39",
+          "D10"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U1-B4-R1/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U1-B5-R1",
@@ -321,8 +405,28 @@
       "student_no": "20241801",
       "condition_id": "B5",
       "repeat": 1,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "d174deae-f4ec-4189-b1b6-2567e17cca10",
+        "book_count": 5,
+        "book_codes": [
+          "D01",
+          "D17",
+          "D08",
+          "D07",
+          "D06"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U1-B5-R1/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U1-B6-R1",
@@ -331,8 +435,28 @@
       "student_no": "20241801",
       "condition_id": "B6",
       "repeat": 1,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "cd66681e-0edf-4cc0-a8f7-909ab2fe2516",
+        "book_count": 5,
+        "book_codes": [
+          "D01",
+          "D45",
+          "D02",
+          "D17",
+          "D10"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U1-B6-R1/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U2-B1-R1",
@@ -341,8 +465,28 @@
       "student_no": "20241802",
       "condition_id": "B1",
       "repeat": 1,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "4427d088-137b-4f10-8162-29e2e721aeaf",
+        "book_count": 5,
+        "book_codes": [
+          "D07",
+          "D06",
+          "D44",
+          "D12",
+          "D13"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U2-B1-R1/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U2-B2-R1",
@@ -351,8 +495,28 @@
       "student_no": "20241802",
       "condition_id": "B2",
       "repeat": 1,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "2c210a6e-7e4f-4f56-8f94-eb7365ef0011",
+        "book_count": 5,
+        "book_codes": [
+          "D41",
+          "D24",
+          "D37",
+          "D13",
+          "D10"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U2-B2-R1/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U2-B3-R1",
@@ -361,8 +525,28 @@
       "student_no": "20241802",
       "condition_id": "B3",
       "repeat": 1,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "dc19d23c-04c0-434c-adeb-eaa0542de925",
+        "book_count": 5,
+        "book_codes": [
+          "D11",
+          "D07",
+          "D24",
+          "D10",
+          "D08"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U2-B3-R1/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U2-B4-R1",
@@ -371,8 +555,28 @@
       "student_no": "20241802",
       "condition_id": "B4",
       "repeat": 1,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "4e3c41c3-d1b4-4739-bdb7-ba4db344a22f",
+        "book_count": 5,
+        "book_codes": [
+          "D26",
+          "D41",
+          "D39",
+          "D43",
+          "D34"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U2-B4-R1/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U2-B5-R1",
@@ -381,8 +585,28 @@
       "student_no": "20241802",
       "condition_id": "B5",
       "repeat": 1,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "f20438d6-e526-47b1-b7c6-3423922d33c4",
+        "book_count": 5,
+        "book_codes": [
+          "D02",
+          "D12",
+          "D07",
+          "D08",
+          "D06"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U2-B5-R1/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U2-B6-R1",
@@ -391,8 +615,28 @@
       "student_no": "20241802",
       "condition_id": "B6",
       "repeat": 1,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "64dd3c3c-bc52-4d94-9ac9-fd387e2e1512",
+        "book_count": 5,
+        "book_codes": [
+          "D02",
+          "D13",
+          "D41",
+          "D37",
+          "D10"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U2-B6-R1/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U3-B1-R1",
@@ -401,8 +645,28 @@
       "student_no": "20241803",
       "condition_id": "B1",
       "repeat": 1,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "6a4abdef-61ae-4be5-b87c-dfe574c7858f",
+        "book_count": 5,
+        "book_codes": [
+          "D29",
+          "D12",
+          "D16",
+          "D07",
+          "D06"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U3-B1-R1/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U3-B2-R1",
@@ -411,8 +675,28 @@
       "student_no": "20241803",
       "condition_id": "B2",
       "repeat": 1,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "ad875a6e-ab0d-426f-9743-bd159a76d5d6",
+        "book_count": 5,
+        "book_codes": [
+          "D41",
+          "D16",
+          "D46",
+          "D28",
+          "D10"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U3-B2-R1/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U3-B3-R1",
@@ -421,8 +705,28 @@
       "student_no": "20241803",
       "condition_id": "B3",
       "repeat": 1,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "9a5072e0-9a08-4105-b31c-14bc4fa34f66",
+        "book_count": 5,
+        "book_codes": [
+          "D28",
+          "D03",
+          "D52",
+          "D10",
+          "D07"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U3-B3-R1/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U3-B4-R1",
@@ -431,8 +735,28 @@
       "student_no": "20241803",
       "condition_id": "B4",
       "repeat": 1,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "5f339750-5913-4826-8cea-e53dff365309",
+        "book_count": 5,
+        "book_codes": [
+          "D03",
+          "D32",
+          "D10",
+          "D26",
+          "D39"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U3-B4-R1/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U3-B5-R1",
@@ -441,8 +765,28 @@
       "student_no": "20241803",
       "condition_id": "B5",
       "repeat": 1,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "54ede12b-e8a6-45b4-a6ac-b556a2bfd0de",
+        "book_count": 5,
+        "book_codes": [
+          "D02",
+          "D16",
+          "D46",
+          "D29",
+          "D07"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U3-B5-R1/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U3-B6-R1",
@@ -451,8 +795,28 @@
       "student_no": "20241803",
       "condition_id": "B6",
       "repeat": 1,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "be33f41f-7e61-44e3-a83a-085fb1ac8354",
+        "book_count": 5,
+        "book_codes": [
+          "D02",
+          "D46",
+          "D16",
+          "D32",
+          "D28"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U3-B6-R1/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U4-B1-R1",
@@ -461,8 +825,28 @@
       "student_no": "20241804",
       "condition_id": "B1",
       "repeat": 1,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "26cd642d-b91b-46e8-a1cf-6ab87d1e3b93",
+        "book_count": 5,
+        "book_codes": [
+          "D06",
+          "D12",
+          "D07",
+          "D08",
+          "D02"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U4-B1-R1/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U4-B2-R1",
@@ -471,8 +855,28 @@
       "student_no": "20241804",
       "condition_id": "B2",
       "repeat": 1,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "6770f265-b3f2-4490-9fd4-2337246a6674",
+        "book_count": 5,
+        "book_codes": [
+          "D41",
+          "D24",
+          "D13",
+          "D33",
+          "D26"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U4-B2-R1/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U4-B3-R1",
@@ -481,8 +885,28 @@
       "student_no": "20241804",
       "condition_id": "B3",
       "repeat": 1,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "84926724-1684-4852-a19f-eecaa8b4afd3",
+        "book_count": 5,
+        "book_codes": [
+          "D25",
+          "D47",
+          "D26",
+          "D36",
+          "D10"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U4-B3-R1/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U4-B4-R1",
@@ -491,8 +915,28 @@
       "student_no": "20241804",
       "condition_id": "B4",
       "repeat": 1,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "efed7fc5-060e-4856-9ef8-f3ea42ad8289",
+        "book_count": 5,
+        "book_codes": [
+          "D41",
+          "D26",
+          "D39",
+          "D34",
+          "D10"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U4-B4-R1/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U4-B5-R1",
@@ -501,8 +945,28 @@
       "student_no": "20241804",
       "condition_id": "B5",
       "repeat": 1,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "b90edefe-30a8-4fe0-9a7d-b74506c42829",
+        "book_count": 5,
+        "book_codes": [
+          "D02",
+          "D12",
+          "D06",
+          "D07",
+          "D08"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U4-B5-R1/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U4-B6-R1",
@@ -511,8 +975,28 @@
       "student_no": "20241804",
       "condition_id": "B6",
       "repeat": 1,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "cb0f8fc0-7b47-4968-9e6c-e9346b545121",
+        "book_count": 5,
+        "book_codes": [
+          "D13",
+          "D41",
+          "D37",
+          "D34",
+          "D10"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U4-B6-R1/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U5-B1-R1",
@@ -521,8 +1005,28 @@
       "student_no": "20241805",
       "condition_id": "B1",
       "repeat": 1,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "4c2c020b-5ad7-4c30-ac2c-b5214d5f7a7e",
+        "book_count": 5,
+        "book_codes": [
+          "D07",
+          "D06",
+          "D08",
+          "D12",
+          "D44"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U5-B1-R1/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U5-B2-R1",
@@ -531,8 +1035,28 @@
       "student_no": "20241805",
       "condition_id": "B2",
       "repeat": 1,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "dd70290a-881a-41e2-9c41-31d9137dd002",
+        "book_count": 5,
+        "book_codes": [
+          "D41",
+          "D13",
+          "D37",
+          "D10",
+          "D12"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U5-B2-R1/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U5-B3-R1",
@@ -541,8 +1065,28 @@
       "student_no": "20241805",
       "condition_id": "B3",
       "repeat": 1,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "8f9ba87b-67c4-4f95-af85-0b5adcc348ff",
+        "book_count": 5,
+        "book_codes": [
+          "D07",
+          "D29",
+          "D21",
+          "D11",
+          "D43"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U5-B3-R1/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U5-B4-R1",
@@ -551,8 +1095,28 @@
       "student_no": "20241805",
       "condition_id": "B4",
       "repeat": 1,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "0519085d-d83c-4b84-948c-430935c66d65",
+        "book_count": 5,
+        "book_codes": [
+          "D39",
+          "D14",
+          "D41",
+          "D26",
+          "D34"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U5-B4-R1/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U5-B5-R1",
@@ -561,8 +1125,28 @@
       "student_no": "20241805",
       "condition_id": "B5",
       "repeat": 1,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "e83527b2-862d-4a87-ae49-e6a488f57ac7",
+        "book_count": 5,
+        "book_codes": [
+          "D02",
+          "D12",
+          "D08",
+          "D07",
+          "D09"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U5-B5-R1/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U5-B6-R1",
@@ -571,8 +1155,33 @@
       "student_no": "20241805",
       "condition_id": "B6",
       "repeat": 1,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 2,
+        "recommendation_set_id": "526664ce-cc62-44bb-8d58-62b640e617a1",
+        "book_count": 5,
+        "book_codes": [
+          "D02",
+          "D41",
+          "D13",
+          "D10",
+          "D34"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U5-B6-R1/attempt-2/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "failed_or_incomplete",
+            "error": null
+          },
+          {
+            "attempt": 2,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U6-B1-R1",
@@ -581,8 +1190,28 @@
       "student_no": "20241806",
       "condition_id": "B1",
       "repeat": 1,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "1b698423-ea94-43c5-80c1-d02c8faf5583",
+        "book_count": 5,
+        "book_codes": [
+          "D07",
+          "D06",
+          "D12",
+          "D08",
+          "D02"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U6-B1-R1/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U6-B2-R1",
@@ -591,8 +1220,28 @@
       "student_no": "20241806",
       "condition_id": "B2",
       "repeat": 1,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "de8236b3-72bb-475c-b582-228577885914",
+        "book_count": 5,
+        "book_codes": [
+          "D41",
+          "D37",
+          "D13",
+          "D34",
+          "D10"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U6-B2-R1/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U6-B3-R1",
@@ -601,8 +1250,28 @@
       "student_no": "20241806",
       "condition_id": "B3",
       "repeat": 1,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "dede2f65-fdf5-42ae-9cd3-102b22c510cf",
+        "book_count": 5,
+        "book_codes": [
+          "D47",
+          "D25",
+          "D26",
+          "D24",
+          "D10"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U6-B3-R1/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U6-B4-R1",
@@ -611,8 +1280,28 @@
       "student_no": "20241806",
       "condition_id": "B4",
       "repeat": 1,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "bd934799-e5af-4a6d-9c8b-744ead50e177",
+        "book_count": 5,
+        "book_codes": [
+          "D36",
+          "D41",
+          "D26",
+          "D39",
+          "D34"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U6-B4-R1/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U6-B5-R1",
@@ -621,8 +1310,28 @@
       "student_no": "20241806",
       "condition_id": "B5",
       "repeat": 1,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "75691057-5272-46a8-9d9b-453b399a86e5",
+        "book_count": 5,
+        "book_codes": [
+          "D02",
+          "D12",
+          "D01",
+          "D13",
+          "D08"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U6-B5-R1/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U6-B6-R1",
@@ -631,8 +1340,28 @@
       "student_no": "20241806",
       "condition_id": "B6",
       "repeat": 1,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "a7105e1d-8e53-4db6-869d-6027705567f5",
+        "book_count": 5,
+        "book_codes": [
+          "D02",
+          "D37",
+          "D41",
+          "D13",
+          "D10"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U6-B6-R1/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U6-B4-R2",
@@ -641,8 +1370,28 @@
       "student_no": "20241806",
       "condition_id": "B4",
       "repeat": 2,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "775f7878-5361-4d3d-a69d-d9f9616f39dd",
+        "book_count": 5,
+        "book_codes": [
+          "D39",
+          "D41",
+          "D26",
+          "D14",
+          "D34"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U6-B4-R2/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U6-B5-R2",
@@ -651,8 +1400,28 @@
       "student_no": "20241806",
       "condition_id": "B5",
       "repeat": 2,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "c8f5c023-3dc5-405d-bdc5-3830696f7e22",
+        "book_count": 5,
+        "book_codes": [
+          "D02",
+          "D12",
+          "D01",
+          "D06",
+          "D07"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U6-B5-R2/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U6-B6-R2",
@@ -661,8 +1430,28 @@
       "student_no": "20241806",
       "condition_id": "B6",
       "repeat": 2,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "95308d68-6fa4-40c7-9ca0-fcc7b6c2065b",
+        "book_count": 5,
+        "book_codes": [
+          "D02",
+          "D41",
+          "D37",
+          "D13",
+          "D34"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U6-B6-R2/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U6-B1-R2",
@@ -671,8 +1460,28 @@
       "student_no": "20241806",
       "condition_id": "B1",
       "repeat": 2,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "27852ec7-86ec-4ef1-b299-038aa76c523f",
+        "book_count": 5,
+        "book_codes": [
+          "D12",
+          "D06",
+          "D07",
+          "D08",
+          "D13"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U6-B1-R2/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U6-B2-R2",
@@ -681,8 +1490,28 @@
       "student_no": "20241806",
       "condition_id": "B2",
       "repeat": 2,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "051a1c45-8d08-48a9-8577-453b3340d2f3",
+        "book_count": 5,
+        "book_codes": [
+          "D41",
+          "D13",
+          "D33",
+          "D34",
+          "D10"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U6-B2-R2/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U6-B3-R2",
@@ -691,8 +1520,28 @@
       "student_no": "20241806",
       "condition_id": "B3",
       "repeat": 2,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "75701315-8151-4aad-ade4-92f21f9516f4",
+        "book_count": 5,
+        "book_codes": [
+          "D11",
+          "D48",
+          "D07",
+          "D21",
+          "D10"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U6-B3-R2/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U5-B4-R2",
@@ -701,8 +1550,28 @@
       "student_no": "20241805",
       "condition_id": "B4",
       "repeat": 2,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "1f84e99f-ee8a-46af-83c6-9dd9c1d33c27",
+        "book_count": 5,
+        "book_codes": [
+          "D10",
+          "D08",
+          "D06",
+          "D07",
+          "D09"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U5-B4-R2/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U5-B5-R2",
@@ -711,8 +1580,28 @@
       "student_no": "20241805",
       "condition_id": "B5",
       "repeat": 2,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "dc1c2afd-6706-4278-ad9c-2644624ffba5",
+        "book_count": 5,
+        "book_codes": [
+          "D02",
+          "D12",
+          "D08",
+          "D07",
+          "D06"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U5-B5-R2/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U5-B6-R2",
@@ -721,8 +1610,28 @@
       "student_no": "20241805",
       "condition_id": "B6",
       "repeat": 2,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "97a1e8be-5873-472b-ab06-a130fad78552",
+        "book_count": 5,
+        "book_codes": [
+          "D02",
+          "D41",
+          "D37",
+          "D13",
+          "D10"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U5-B6-R2/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U5-B1-R2",
@@ -731,8 +1640,28 @@
       "student_no": "20241805",
       "condition_id": "B1",
       "repeat": 2,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "48ffe0b3-e78b-4b47-8ec8-0b52b8108e61",
+        "book_count": 5,
+        "book_codes": [
+          "D12",
+          "D02",
+          "D13",
+          "D07",
+          "D06"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U5-B1-R2/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U5-B2-R2",
@@ -741,8 +1670,28 @@
       "student_no": "20241805",
       "condition_id": "B2",
       "repeat": 2,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "d2cec697-69f1-49f7-ab1e-4bdb5b3e7114",
+        "book_count": 5,
+        "book_codes": [
+          "D41",
+          "D37",
+          "D13",
+          "D10",
+          "D43"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U5-B2-R2/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U5-B3-R2",
@@ -751,8 +1700,28 @@
       "student_no": "20241805",
       "condition_id": "B3",
       "repeat": 2,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "1d3c3bb4-7703-4a24-8d12-74bea5619c8c",
+        "book_count": 5,
+        "book_codes": [
+          "D25",
+          "D24",
+          "D26",
+          "D11",
+          "D10"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U5-B3-R2/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U4-B4-R2",
@@ -761,8 +1730,28 @@
       "student_no": "20241804",
       "condition_id": "B4",
       "repeat": 2,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "74e3e5fc-0cc6-4222-be53-907bdb239557",
+        "book_count": 5,
+        "book_codes": [
+          "D26",
+          "D41",
+          "D43",
+          "D39",
+          "D34"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U4-B4-R2/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U4-B5-R2",
@@ -771,8 +1760,28 @@
       "student_no": "20241804",
       "condition_id": "B5",
       "repeat": 2,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "ec2f4945-8dbf-406f-b332-823d996e5428",
+        "book_count": 5,
+        "book_codes": [
+          "D02",
+          "D01",
+          "D12",
+          "D07",
+          "D08"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U4-B5-R2/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U4-B6-R2",
@@ -781,8 +1790,28 @@
       "student_no": "20241804",
       "condition_id": "B6",
       "repeat": 2,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "104d4e68-5959-41e3-9a40-896455634434",
+        "book_count": 5,
+        "book_codes": [
+          "D02",
+          "D13",
+          "D18",
+          "D41",
+          "D37"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U4-B6-R2/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U4-B1-R2",
@@ -791,8 +1820,28 @@
       "student_no": "20241804",
       "condition_id": "B1",
       "repeat": 2,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "1ca09014-ea2b-4b6e-b9fe-c58510dc3ab8",
+        "book_count": 5,
+        "book_codes": [
+          "D12",
+          "D06",
+          "D08",
+          "D09",
+          "D13"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U4-B1-R2/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U4-B2-R2",
@@ -801,8 +1850,28 @@
       "student_no": "20241804",
       "condition_id": "B2",
       "repeat": 2,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "c55e30d6-6a1b-49f6-b98c-fce7b2449cfd",
+        "book_count": 5,
+        "book_codes": [
+          "D41",
+          "D24",
+          "D10",
+          "D15",
+          "D13"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U4-B2-R2/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U4-B3-R2",
@@ -811,8 +1880,28 @@
       "student_no": "20241804",
       "condition_id": "B3",
       "repeat": 2,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "f2863798-56b6-4d4a-b6a2-e99647a2ec18",
+        "book_count": 5,
+        "book_codes": [
+          "D11",
+          "D48",
+          "D07",
+          "D25",
+          "D10"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U4-B3-R2/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U3-B4-R2",
@@ -821,8 +1910,28 @@
       "student_no": "20241803",
       "condition_id": "B4",
       "repeat": 2,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "c9697c39-ebb9-42c5-ac79-3a81366f3c65",
+        "book_count": 5,
+        "book_codes": [
+          "D03",
+          "D32",
+          "D41",
+          "D39",
+          "D26"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U3-B4-R2/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U3-B5-R2",
@@ -831,8 +1940,28 @@
       "student_no": "20241803",
       "condition_id": "B5",
       "repeat": 2,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "8fad89f6-5d57-46ea-91e4-0609efa96121",
+        "book_count": 5,
+        "book_codes": [
+          "D02",
+          "D46",
+          "D16",
+          "D08",
+          "D19"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U3-B5-R2/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U3-B6-R2",
@@ -841,8 +1970,27 @@
       "student_no": "20241803",
       "condition_id": "B6",
       "repeat": 2,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "4059341b-b10a-450a-b7a9-6a6a05c27c95",
+        "book_count": 4,
+        "book_codes": [
+          "D02",
+          "D46",
+          "D16",
+          "D32"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U3-B6-R2/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U3-B1-R2",
@@ -851,8 +1999,28 @@
       "student_no": "20241803",
       "condition_id": "B1",
       "repeat": 2,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "2c14c990-4a34-4e30-b757-5a900ed4cf8f",
+        "book_count": 5,
+        "book_codes": [
+          "D08",
+          "D07",
+          "D06",
+          "D09",
+          "D10"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U3-B1-R2/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U3-B2-R2",
@@ -861,8 +2029,28 @@
       "student_no": "20241803",
       "condition_id": "B2",
       "repeat": 2,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "fbe0467c-39d6-4854-878a-ba02869f2a4e",
+        "book_count": 5,
+        "book_codes": [
+          "D41",
+          "D32",
+          "D16",
+          "D46",
+          "D28"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U3-B2-R2/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U3-B3-R2",
@@ -871,8 +2059,28 @@
       "student_no": "20241803",
       "condition_id": "B3",
       "repeat": 2,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "bb4224a7-a9d6-48f4-9a34-036fec3a4bf1",
+        "book_count": 5,
+        "book_codes": [
+          "D28",
+          "D19",
+          "D52",
+          "D11",
+          "D03"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U3-B3-R2/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U2-B4-R2",
@@ -881,8 +2089,28 @@
       "student_no": "20241802",
       "condition_id": "B4",
       "repeat": 2,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "1c66eb7d-622c-4bc9-aeac-c297b9938f21",
+        "book_count": 5,
+        "book_codes": [
+          "D26",
+          "D39",
+          "D14",
+          "D34",
+          "D10"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U2-B4-R2/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U2-B5-R2",
@@ -891,8 +2119,28 @@
       "student_no": "20241802",
       "condition_id": "B5",
       "repeat": 2,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "955f23e9-83b9-431a-a271-8fb9173e9049",
+        "book_count": 5,
+        "book_codes": [
+          "D02",
+          "D12",
+          "D07",
+          "D29",
+          "D06"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U2-B5-R2/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U2-B6-R2",
@@ -901,8 +2149,28 @@
       "student_no": "20241802",
       "condition_id": "B6",
       "repeat": 2,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "f2e698c3-cc2c-48ac-af2f-470d1551bdf7",
+        "book_count": 5,
+        "book_codes": [
+          "D02",
+          "D41",
+          "D13",
+          "D10",
+          "D34"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U2-B6-R2/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U2-B1-R2",
@@ -911,8 +2179,28 @@
       "student_no": "20241802",
       "condition_id": "B1",
       "repeat": 2,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "487b9d42-81fa-438d-aa1d-20e8560e0f69",
+        "book_count": 5,
+        "book_codes": [
+          "D07",
+          "D12",
+          "D06",
+          "D44",
+          "D02"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U2-B1-R2/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U2-B2-R2",
@@ -921,8 +2209,28 @@
       "student_no": "20241802",
       "condition_id": "B2",
       "repeat": 2,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "13dbd0bc-b0cf-45d2-aac2-debfe2f12792",
+        "book_count": 5,
+        "book_codes": [
+          "D41",
+          "D24",
+          "D10",
+          "D13",
+          "D34"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U2-B2-R2/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U2-B3-R2",
@@ -931,8 +2239,28 @@
       "student_no": "20241802",
       "condition_id": "B3",
       "repeat": 2,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "2044a3f0-43c4-496a-9781-60a985570d12",
+        "book_count": 5,
+        "book_codes": [
+          "D11",
+          "D07",
+          "D08",
+          "D10",
+          "D35"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U2-B3-R2/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U1-B4-R2",
@@ -941,8 +2269,28 @@
       "student_no": "20241801",
       "condition_id": "B4",
       "repeat": 2,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "c39935d4-9b53-45b8-8475-e1fedfec7077",
+        "book_count": 5,
+        "book_codes": [
+          "D30",
+          "D38",
+          "D23",
+          "D45",
+          "D10"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U1-B4-R2/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U1-B5-R2",
@@ -951,8 +2299,28 @@
       "student_no": "20241801",
       "condition_id": "B5",
       "repeat": 2,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "fbb4f132-4565-465a-9e04-07fd7959c8e6",
+        "book_count": 5,
+        "book_codes": [
+          "D01",
+          "D42",
+          "D17",
+          "D08",
+          "D07"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U1-B5-R2/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U1-B6-R2",
@@ -961,8 +2329,28 @@
       "student_no": "20241801",
       "condition_id": "B6",
       "repeat": 2,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "26106896-53ad-4338-b3c9-8f727311a045",
+        "book_count": 5,
+        "book_codes": [
+          "D01",
+          "D45",
+          "D02",
+          "D17",
+          "D50"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U1-B6-R2/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U1-B1-R2",
@@ -971,8 +2359,28 @@
       "student_no": "20241801",
       "condition_id": "B1",
       "repeat": 2,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "ee8cf8a8-cc85-4154-af46-038865143f2d",
+        "book_count": 5,
+        "book_codes": [
+          "D12",
+          "D07",
+          "D06",
+          "D08",
+          "D50"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U1-B1-R2/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U1-B2-R2",
@@ -981,8 +2389,28 @@
       "student_no": "20241801",
       "condition_id": "B2",
       "repeat": 2,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "1ba4d8b0-0bb9-4724-a0fd-34d5a36b62d9",
+        "book_count": 5,
+        "book_codes": [
+          "D05",
+          "D01",
+          "D45",
+          "D10",
+          "D06"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U1-B2-R2/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U1-B3-R2",
@@ -991,8 +2419,28 @@
       "student_no": "20241801",
       "condition_id": "B3",
       "repeat": 2,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "acf671ed-cd21-4a5e-945c-78a260b30d7c",
+        "book_count": 5,
+        "book_codes": [
+          "D07",
+          "D08",
+          "D31",
+          "D06",
+          "D10"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U1-B3-R2/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U3-B6-R3",
@@ -1001,8 +2449,28 @@
       "student_no": "20241803",
       "condition_id": "B6",
       "repeat": 3,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "d14add66-6d1c-4b27-898b-a4a787208924",
+        "book_count": 5,
+        "book_codes": [
+          "D02",
+          "D46",
+          "D16",
+          "D32",
+          "D28"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U3-B6-R3/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U3-B5-R3",
@@ -1011,8 +2479,28 @@
       "student_no": "20241803",
       "condition_id": "B5",
       "repeat": 3,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "193c68a5-d6de-41d7-b411-b71047246ff4",
+        "book_count": 5,
+        "book_codes": [
+          "D02",
+          "D46",
+          "D16",
+          "D09",
+          "D19"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U3-B5-R3/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U3-B4-R3",
@@ -1021,8 +2509,28 @@
       "student_no": "20241803",
       "condition_id": "B4",
       "repeat": 3,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "fc0cb28a-8820-4e95-b732-257f2c5ddf82",
+        "book_count": 5,
+        "book_codes": [
+          "D03",
+          "D32",
+          "D40",
+          "D10",
+          "D28"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U3-B4-R3/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U3-B3-R3",
@@ -1031,8 +2539,28 @@
       "student_no": "20241803",
       "condition_id": "B3",
       "repeat": 3,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "0b7454b0-9fce-4933-8b5e-c8a4a4850a83",
+        "book_count": 5,
+        "book_codes": [
+          "D28",
+          "D03",
+          "D32",
+          "D19",
+          "D10"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U3-B3-R3/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U3-B2-R3",
@@ -1041,8 +2569,28 @@
       "student_no": "20241803",
       "condition_id": "B2",
       "repeat": 3,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "7488aa61-9fb1-443f-9e99-51bfd0ed6e9e",
+        "book_count": 5,
+        "book_codes": [
+          "D41",
+          "D46",
+          "D32",
+          "D40",
+          "D28"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U3-B2-R3/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U3-B1-R3",
@@ -1051,8 +2599,28 @@
       "student_no": "20241803",
       "condition_id": "B1",
       "repeat": 3,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "6a0f9950-a73c-41fd-8a57-22f999c5ae49",
+        "book_count": 5,
+        "book_codes": [
+          "D07",
+          "D12",
+          "D29",
+          "D16",
+          "D13"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U3-B1-R3/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U4-B6-R3",
@@ -1061,8 +2629,28 @@
       "student_no": "20241804",
       "condition_id": "B6",
       "repeat": 3,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "f2f4dabf-2a83-4150-a3af-64be6605732c",
+        "book_count": 5,
+        "book_codes": [
+          "D02",
+          "D37",
+          "D41",
+          "D13",
+          "D10"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U4-B6-R3/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U4-B5-R3",
@@ -1071,8 +2659,28 @@
       "student_no": "20241804",
       "condition_id": "B5",
       "repeat": 3,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "9ff9bb1e-3c20-4330-937f-c65ea9bd5df0",
+        "book_count": 5,
+        "book_codes": [
+          "D02",
+          "D12",
+          "D44",
+          "D07",
+          "D08"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U4-B5-R3/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U4-B4-R3",
@@ -1081,8 +2689,28 @@
       "student_no": "20241804",
       "condition_id": "B4",
       "repeat": 3,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "be9abb33-75fb-45ff-a351-e1d103fea315",
+        "book_count": 5,
+        "book_codes": [
+          "D39",
+          "D41",
+          "D26",
+          "D10",
+          "D34"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U4-B4-R3/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U4-B3-R3",
@@ -1091,8 +2719,28 @@
       "student_no": "20241804",
       "condition_id": "B3",
       "repeat": 3,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "e627c914-e6f9-4313-b5e7-4061a91dc92b",
+        "book_count": 5,
+        "book_codes": [
+          "D08",
+          "D07",
+          "D06",
+          "D09",
+          "D10"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U4-B3-R3/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U4-B2-R3",
@@ -1101,8 +2749,28 @@
       "student_no": "20241804",
       "condition_id": "B2",
       "repeat": 3,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "07941f74-800b-406e-b769-d3aed8571359",
+        "book_count": 5,
+        "book_codes": [
+          "D41",
+          "D24",
+          "D13",
+          "D10",
+          "D12"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U4-B2-R3/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U4-B1-R3",
@@ -1111,8 +2779,28 @@
       "student_no": "20241804",
       "condition_id": "B1",
       "repeat": 3,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "425e0983-27fa-46b7-bff8-e71b8fad7aef",
+        "book_count": 5,
+        "book_codes": [
+          "D12",
+          "D02",
+          "D06",
+          "D08",
+          "D09"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U4-B1-R3/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U5-B6-R3",
@@ -1121,8 +2809,28 @@
       "student_no": "20241805",
       "condition_id": "B6",
       "repeat": 3,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "cbb2bfb7-3ade-4af0-989a-06ed1e5350a1",
+        "book_count": 5,
+        "book_codes": [
+          "D02",
+          "D13",
+          "D37",
+          "D41",
+          "D34"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U5-B6-R3/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U5-B5-R3",
@@ -1131,8 +2839,28 @@
       "student_no": "20241805",
       "condition_id": "B5",
       "repeat": 3,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "5b0c461e-381f-41b7-aaa0-7f5c4207726b",
+        "book_count": 5,
+        "book_codes": [
+          "D02",
+          "D12",
+          "D06",
+          "D09",
+          "D07"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U5-B5-R3/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U5-B4-R3",
@@ -1141,8 +2869,28 @@
       "student_no": "20241805",
       "condition_id": "B4",
       "repeat": 3,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "af91b406-0a48-4580-b56b-aec333e4f97f",
+        "book_count": 5,
+        "book_codes": [
+          "D39",
+          "D26",
+          "D41",
+          "D14",
+          "D34"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U5-B4-R3/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U5-B3-R3",
@@ -1151,8 +2899,28 @@
       "student_no": "20241805",
       "condition_id": "B3",
       "repeat": 3,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "163c6ca6-cf12-45ca-9c0a-30e781b50e1c",
+        "book_count": 5,
+        "book_codes": [
+          "D43",
+          "D25",
+          "D47",
+          "D10",
+          "D11"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U5-B3-R3/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U5-B2-R3",
@@ -1161,8 +2929,28 @@
       "student_no": "20241805",
       "condition_id": "B2",
       "repeat": 3,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "ad0a15d8-3805-45e6-a00c-916f2888968d",
+        "book_count": 5,
+        "book_codes": [
+          "D41",
+          "D05",
+          "D13",
+          "D46",
+          "D10"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U5-B2-R3/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U5-B1-R3",
@@ -1171,8 +2959,28 @@
       "student_no": "20241805",
       "condition_id": "B1",
       "repeat": 3,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "fd901681-a9ca-4322-b937-4c6aae154918",
+        "book_count": 5,
+        "book_codes": [
+          "D07",
+          "D12",
+          "D06",
+          "D02",
+          "D13"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U5-B1-R3/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U6-B6-R3",
@@ -1181,8 +2989,28 @@
       "student_no": "20241806",
       "condition_id": "B6",
       "repeat": 3,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "d8ad9113-105d-4c15-b61d-5a8e1a13af13",
+        "book_count": 5,
+        "book_codes": [
+          "D02",
+          "D41",
+          "D13",
+          "D34",
+          "D10"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U6-B6-R3/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U6-B5-R3",
@@ -1191,8 +3019,28 @@
       "student_no": "20241806",
       "condition_id": "B5",
       "repeat": 3,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "2895f40a-8781-4e02-ac37-05f6298f85e1",
+        "book_count": 5,
+        "book_codes": [
+          "D02",
+          "D12",
+          "D07",
+          "D06",
+          "D09"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U6-B5-R3/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U6-B4-R3",
@@ -1201,8 +3049,28 @@
       "student_no": "20241806",
       "condition_id": "B4",
       "repeat": 3,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "466072dd-a26d-4084-9414-44fa8e31c675",
+        "book_count": 5,
+        "book_codes": [
+          "D36",
+          "D26",
+          "D41",
+          "D39",
+          "D34"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U6-B4-R3/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U6-B3-R3",
@@ -1211,8 +3079,28 @@
       "student_no": "20241806",
       "condition_id": "B3",
       "repeat": 3,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "3f80c3f7-9548-4654-a209-dd31ee3eae99",
+        "book_count": 5,
+        "book_codes": [
+          "D11",
+          "D07",
+          "D49",
+          "D10",
+          "D35"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U6-B3-R3/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U6-B2-R3",
@@ -1221,8 +3109,28 @@
       "student_no": "20241806",
       "condition_id": "B2",
       "repeat": 3,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "206b947b-a33a-40de-bd3c-c2844c5e2129",
+        "book_count": 5,
+        "book_codes": [
+          "D41",
+          "D13",
+          "D34",
+          "D10",
+          "D51"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U6-B2-R3/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U6-B1-R3",
@@ -1231,8 +3139,28 @@
       "student_no": "20241806",
       "condition_id": "B1",
       "repeat": 3,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "18db61f0-5799-4d3a-9a74-d2fcede22f8e",
+        "book_count": 5,
+        "book_codes": [
+          "D07",
+          "D12",
+          "D08",
+          "D06",
+          "D02"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U6-B1-R3/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U1-B6-R3",
@@ -1241,8 +3169,28 @@
       "student_no": "20241801",
       "condition_id": "B6",
       "repeat": 3,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "8ad04c67-6295-41c1-9a17-808a20008b62",
+        "book_count": 5,
+        "book_codes": [
+          "D01",
+          "D45",
+          "D02",
+          "D50",
+          "D17"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U1-B6-R3/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U1-B5-R3",
@@ -1251,8 +3199,28 @@
       "student_no": "20241801",
       "condition_id": "B5",
       "repeat": 3,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "e81d97b7-b759-453d-a6b8-0f7242470908",
+        "book_count": 5,
+        "book_codes": [
+          "D02",
+          "D01",
+          "D17",
+          "D08",
+          "D07"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U1-B5-R3/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U1-B4-R3",
@@ -1261,8 +3229,28 @@
       "student_no": "20241801",
       "condition_id": "B4",
       "repeat": 3,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "17e8e6d8-4b67-47a1-91c9-c19ed07dd321",
+        "book_count": 5,
+        "book_codes": [
+          "D38",
+          "D23",
+          "D04",
+          "D39",
+          "D27"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U1-B4-R3/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U1-B3-R3",
@@ -1271,8 +3259,28 @@
       "student_no": "20241801",
       "condition_id": "B3",
       "repeat": 3,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "42904a1a-b1f6-4aff-947e-4b79c9bc6192",
+        "book_count": 5,
+        "book_codes": [
+          "D22",
+          "D07",
+          "D20",
+          "D08",
+          "D10"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U1-B3-R3/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U1-B2-R3",
@@ -1281,8 +3289,28 @@
       "student_no": "20241801",
       "condition_id": "B2",
       "repeat": 3,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "6f364d7d-968b-4003-af09-f8fa9f7f4d97",
+        "book_count": 5,
+        "book_codes": [
+          "D05",
+          "D45",
+          "D01",
+          "D50",
+          "D10"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U1-B2-R3/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U1-B1-R3",
@@ -1291,8 +3319,28 @@
       "student_no": "20241801",
       "condition_id": "B1",
       "repeat": 3,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "c1d8de33-19ec-4940-a203-6f1071b55d84",
+        "book_count": 5,
+        "book_codes": [
+          "D42",
+          "D12",
+          "D06",
+          "D05",
+          "D08"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U1-B1-R3/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U2-B6-R3",
@@ -1301,8 +3349,28 @@
       "student_no": "20241802",
       "condition_id": "B6",
       "repeat": 3,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "09d8c3a8-4096-4755-8166-48bd8210050c",
+        "book_count": 5,
+        "book_codes": [
+          "D02",
+          "D13",
+          "D41",
+          "D37",
+          "D10"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U2-B6-R3/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U2-B5-R3",
@@ -1311,8 +3379,28 @@
       "student_no": "20241802",
       "condition_id": "B5",
       "repeat": 3,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "3e75547d-3eff-415b-adf7-7da235ae5eea",
+        "book_count": 5,
+        "book_codes": [
+          "D02",
+          "D01",
+          "D12",
+          "D13",
+          "D07"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U2-B5-R3/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U2-B4-R3",
@@ -1321,8 +3409,28 @@
       "student_no": "20241802",
       "condition_id": "B4",
       "repeat": 3,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "fafa7587-8c28-4f44-a729-bc58c94be26d",
+        "book_count": 5,
+        "book_codes": [
+          "D36",
+          "D15",
+          "D41",
+          "D39",
+          "D34"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U2-B4-R3/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U2-B3-R3",
@@ -1331,8 +3439,28 @@
       "student_no": "20241802",
       "condition_id": "B3",
       "repeat": 3,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "0f6b8a7b-81b5-4581-b10b-364861e91808",
+        "book_count": 5,
+        "book_codes": [
+          "D11",
+          "D51",
+          "D07",
+          "D48",
+          "D08"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U2-B3-R3/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U2-B2-R3",
@@ -1341,8 +3469,28 @@
       "student_no": "20241802",
       "condition_id": "B2",
       "repeat": 3,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "e193f017-9587-4a84-b566-bd4103bdfd38",
+        "book_count": 5,
+        "book_codes": [
+          "D41",
+          "D24",
+          "D10",
+          "D13",
+          "D12"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U2-B2-R3/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     },
     {
       "run_id": "U2-B1-R3",
@@ -1351,8 +3499,28 @@
       "student_no": "20241802",
       "condition_id": "B1",
       "repeat": 3,
-      "status": "not_run",
-      "result": null
+      "status": "completed",
+      "result": {
+        "selected_attempt": 1,
+        "recommendation_set_id": "06a07da0-cc0e-4cb4-aaa7-446afbde7329",
+        "book_count": 5,
+        "book_codes": [
+          "D07",
+          "D12",
+          "D02",
+          "D13",
+          "D08"
+        ],
+        "evidence_path": "output/recommendation-evaluation/2026-12-07/runs/U2-B1-R3/evidence.json",
+        "baseline_restored": true,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "status": "completed",
+            "error": null
+          }
+        ]
+      }
     }
   ]
 }

@@ -12,7 +12,7 @@
     "note": "密码由用户另行提供，不写入画像或版本控制。"
   },
   "integration": {
-    "scope": "U1-U3已于2026-11-28注册、录入并核验；U4-U6已于2026-12-07使用20241804、20241805、20241806注册、录入并完成密码登录及逐字段读取核验；未运行推荐测试。",
+    "scope": "六个测试账号均已注册、录入并核验。2026-12-07完成108个计划推荐用例（109次尝试，保留1次未完成记录），结果见测试批次目录；所有账号基线已恢复。",
     "profile_payload": "可用于现有画像字段；注册时另外提供student_no、password及接口要求的其他字段。",
     "structured_records": "course_records是完整实验记录；现有接口没有结构化课程成绩字段，分数及能力信息同时投影至foundation。",
     "difficulty": "三人均不显式提交difficulty_preference；当前注册接口可能默认progressive。账号录入后需核对实际有效难度及来源，不能将默认值视为能力推断结果。",
@@ -21,7 +21,8 @@
     "registration_receipt": "output/profile-registration/registration-2026-11-28.json",
     "pending_account_assignment": [],
     "new_persona_status": "U4-U6已完成学号分配、账号注册和画像录入；三个账号各22门课程，原密码登录验证通过，画像与profile_payload逐字段一致。",
-    "additional_registration_receipt": "output/profile-registration/registration-2026-12-07-U4-U6.json"
+    "additional_registration_receipt": "output/profile-registration/registration-2026-12-07-U4-U6.json",
+    "recommendation_test_result_document": "output/recommendation-evaluation/2026-12-07/六用户图书推荐测试报告.docx"
   },
   "personas": [
     {
