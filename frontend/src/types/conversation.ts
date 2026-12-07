@@ -5,6 +5,7 @@ export interface ClarificationQuestion {
   id: string
   label: string
   placeholder: string
+  target_field?: 'learning_goal' | null
 }
 
 export interface ClarificationFormData {

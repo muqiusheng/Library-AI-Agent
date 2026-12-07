@@ -67,7 +67,7 @@ class NeedExtraction(BaseModel):
     )
     learning_goal: str | None = Field(
         default=None,
-        max_length=2000,
+        max_length=8000,
     )
     basics_preference: Literal["first", "skip", "any"] | None = None
 
@@ -400,18 +400,22 @@ class NeedClarificationService:
     @staticmethod
     def _apply_submission(state: LearningNeedState, submission: ClarificationSubmission) -> None:
         assert state.pending_form is not None
-        for item in state.pending_form.questions:
+        # Apply the overall goal before appending task details, regardless of form order.
+        for item in sorted(
+            state.pending_form.questions, key=lambda item: item.id != "learning_goal"
+        ):
             value = submission.answers.get(item.id, "").strip()
             status = "confirmed"
             if not value or value in {"跳过", "不想回答", "先不回答"}:
                 status = "skipped"
             elif value in {"不知道", "不清楚", "不确定"}:
                 status = "unknown"
-            state.answers[item.id] = NeedAnswer(
+            answer = NeedAnswer(
                 label=item.label,
                 value=value if status == "confirmed" else "",
                 status=status,
             )
+            NeedClarificationService._store_answer(state, item, answer)
             if item.id in NEED_FIELDS:
                 if status != "confirmed":
                     state.field_status[item.id] = status
@@ -419,6 +423,8 @@ class NeedClarificationService:
                 elif item.id in {"topic", "foundation", "learning_goal"}:
                     setattr(state, item.id, value)
                     state.field_status[item.id] = "confirmed"
+                    if item.id == "learning_goal":
+                        state.scenario = "general"
         if submission.additional_notes.strip():
             previous = state.answers.get("additional_notes")
             state.answers["additional_notes"] = NeedAnswer(
@@ -435,10 +441,44 @@ class NeedClarificationService:
             )
 
     @staticmethod
+    def _store_answer(
+        state: LearningNeedState,
+        question: ClarificationQuestion,
+        answer: NeedAnswer,
+    ) -> None:
+        previous = state.answers.get(question.id)
+        state.answers[question.id] = answer
+        if not question.updates_learning_goal or answer.status != "confirmed" or not answer.value:
+            return
+        goal = state.learning_goal or ""
+        if question.id == "learning_goal":
+            goal = answer.value
+        else:
+            if previous and previous.value != answer.value:
+                goal = "\n".join(part for part in goal.splitlines() if part != previous.value)
+            if answer.value not in goal:
+                # Only user answers belong here; question labels may list unchosen purposes.
+                goal = "\n".join(filter(None, [goal, answer.value]))
+        if goal != state.learning_goal:
+            state.learning_goal = goal
+            state.field_status["learning_goal"] = "confirmed"
+            state.scenario = "general"
+
+    @staticmethod
     def _control_update(state: LearningNeedState, text: str) -> NeedExtraction | None:
-        if state.topic and "learning_goal" in state.pending_fields and text in {
-            *PURPOSE_LABELS, "课程入门", "准备考试", "完成项目", "完成论文", "兴趣阅读",
-        }:
+        if (
+            state.topic
+            and "learning_goal" in state.pending_fields
+            and text
+            in {
+                *PURPOSE_LABELS,
+                "课程入门",
+                "准备考试",
+                "完成项目",
+                "完成论文",
+                "兴趣阅读",
+            }
+        ):
             return NeedExtraction(learning_goal=text, field_status={"learning_goal": "confirmed"})
         if state.pending_form and text in {
             "跳过",
@@ -466,9 +506,12 @@ class NeedClarificationService:
 
     @staticmethod
     def _merge(state: LearningNeedState, extracted: NeedExtraction) -> LearningNeedState:
-        labels = {item.id: item.label for item in state.question_history}
-        for key, value in extracted.answer_updates.items():
-            if key in labels and value.strip():
+        questions = {item.id: item for item in state.question_history}
+        for key, value in sorted(
+            extracted.answer_updates.items(),
+            key=lambda item: item[0] != "learning_goal",
+        ):
+            if key in questions and value.strip():
                 status = (
                     "skipped"
                     if value.strip() == "跳过"
@@ -476,11 +519,12 @@ class NeedClarificationService:
                     if value.strip() in {"不知道", "不清楚", "不确定"}
                     else "confirmed"
                 )
-                state.answers[key] = NeedAnswer(
-                    label=labels[key],
+                answer = NeedAnswer(
+                    label=questions[key].label,
                     value=value.strip() if status == "confirmed" else "",
                     status=status,
                 )
+                NeedClarificationService._store_answer(state, questions[key], answer)
         if extracted.orientation_required is not None:
             state.orientation_required = extracted.orientation_required
         if extracted.preferred_terms is not None:
@@ -586,6 +630,7 @@ class NeedClarificationService:
 
         context = {
             "current_state": state.model_dump(mode="json"),
+            "purpose_options": list(PURPOSE_LABELS),
             "profile_reference": profile,
             "history": [
                 {
@@ -600,7 +645,8 @@ class NeedClarificationService:
         system_prompt = (
             "你负责提取图书推荐需求，并动态决定是否需要澄清以及具体问什么，"
             "同时处理选书澄清期间的学习咨询，不编造书目或馆藏。"
-            "scenario 按用途选择 learning=学习入门、exam=课程考试、research=项目论文、"
+            "scenario 是粗粒度对话场景，不与用途分类一一对应；"
+            "learning=课程学习、技能学习或工具查阅，exam=明确考试备考，research=项目或学术任务，"
             "interest=兴趣阅读、general=尚不明确；本轮未提供场景信息时返回 null。"
             "泛泛的“推荐几本书”不是有效 topic，缺少主题时返回 null。"
             "field_status 只包含本轮明确变化的字段：不知道为 unknown、拒答为 skipped、"
@@ -671,6 +717,16 @@ class NeedClarificationService:
             "不要把软偏好或被排除的词混入学习主题。"
             "learning_goal 保存用户的具体用途、任务、应用场景、"
             "希望解决的问题，以及明确的时间要求。"
+            "用途分类以输入 purpose_options 为准，该列表来自程序，不自行增加固定分类。"
+            "明确匹配时可在learning_goal中使用对应名称，同时保留具体任务、范围和时间，"
+            "例如‘考试备考，准备两周后的Java期末考试’，不能只剩分类名称。"
+            "用途可以有多种，也可以尚未明确；不要强迫用户选择一种，不要凭背景猜测用途。"
+            "课程学习不等于考试备考，只有明确考试、备考、期末等任务才采用exam场景。"
+            "学术工作支持指论文写作、文献管理、检索综述、研究方法等工作支持。"
+            "‘写机器学习论文’不自动等于需要学术工作支持类书籍；"
+            "应区分技术主题资料与论文写作、研究方法资料，只有影响书单时才追问。"
+            "用途与内容偏好独立：项目实践不代表只要实践内容，备考也不代表只要题集。"
+            "不能仅凭用途设置content_preference或orientation_required等严格条件。"
             "例如用户说“想学数据挖掘，用于毕业论文的客户流失预测”，"
             "topic 为“数据挖掘”，"
             "learning_goal 为“用于毕业论文，研究客户流失预测”。"
@@ -678,6 +734,8 @@ class NeedClarificationService:
             "返回合并后的完整目标，保留仍然有效的用途和要求。"
             "用户明确撤销或修改某个目标时，以最新表达为准，"
             "不要继续保留已撤销的目标；明确取消全部具体目标时返回空字符串。"
+            "支持多用途及否定、替换，例如‘课程学习兼顾考试备考’保留两项；"
+            "‘不是备考，是做项目’只保留项目用途及仍有效的任务细节，不保留备考用途。"
             "本轮没有涉及目标时返回 null，由程序保留原值。"
             "切换主题时只提取新主题的目标，不沿用旧主题的用途。"
             "不要凭空推测目标，也不要把本次任务当作长期兴趣。"
@@ -687,11 +745,18 @@ class NeedClarificationService:
             "只有答案会明显改变书单时才 next_action=ask；没有固定问题顺序或总轮数限制。"
             "questions 最多3项，通常1至2项，每项只问一个核心信息，使用自然中文填空题。"
             "每项包含 id、label、placeholder，placeholder 给贴合当前需求的简短填写示例。"
+            "询问总体用途时id必须使用learning_goal，不另造purpose字段。"
+            "询问具体任务、考试范围或阅读障碍等用途细节时，可以使用自定义id，"
+            "但必须设置target_field=learning_goal，使答案进入用途匹配与排序。"
             "id 是稳定的英文下划线标识；属于已有字段时必须沿用 topic、learning_goal、"
             "foundation、basics_preference、language_preference、content_preference。"
             "其他有价值的问题可用 project_task、reading_obstacle、exam_scope 等新标识。"
             "不重复询问 question_history 里已经问过的含义相同的问题，即使换一个id也不可以；"
             "answers 和 field_status 中已确认、不知道、跳过或不限的内容都不要重问。"
+            "用户已说准备期末、做毕业设计或查接口时，不再泛问‘用来做什么’。"
+            "根据用途只补关键缺口：备考可问考试范围，项目可问具体任务，"
+            "工具查阅可问工具或版本，通识了解可问关注角度；"
+            "这些只是选择问题的参考，不是必须填写的清单或固定顺序。"
             "例如用户做毕设可先问项目解决什么问题；用户说理论懂但不会用可问实践卡在哪里；"
             "用户已说明会Python、做销量预测、偏实践时可以直接推荐，不必再问基础和风格。"
             "缺少选书方向时先澄清方向，不能将“推荐几本书”等泛泛描述当作有效主题。"

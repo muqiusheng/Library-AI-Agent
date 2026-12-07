@@ -3,6 +3,7 @@
 from dataclasses import dataclass, field
 from typing import Literal
 
+from app.core.book_purposes import requested_book_purposes
 from app.schemas.conversation import (
     ClarificationQuestion,
     ConstraintRead,
@@ -34,8 +35,20 @@ class NeedPolicyService:
         if not state.topic and not state.learning_goal:
             return "general"
         text = f"{state.topic or ''} {state.learning_goal or ''}".casefold()
+        # An explicit task takes precedence over a subject or book-title keyword.
+        purposes = requested_book_purposes(state.learning_goal or "") or requested_book_purposes(
+            state.topic or ""
+        )
+        for scenario, labels in (
+            ("exam", {"考试备考"}),
+            ("research", {"项目实践", "学术工作支持"}),
+            ("learning", {"课程学习", "工具查阅"}),
+            ("interest", {"通识了解"}),
+        ):
+            if labels.intersection(purposes):
+                return scenario
         for scenario, words in (
-            ("exam", ("考试", "考研", "备考", "课程", "四六级")),
+            ("exam", ("四六级",)),
             ("research", ("论文", "项目", "研究", "预测", "开发", "毕业设计")),
             ("interest", ("小说", "散文", "诗歌", "文学", "兴趣阅读")),
         ):

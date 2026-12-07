@@ -66,6 +66,21 @@ class ClarificationQuestion(BaseModel):
     id: str = Field(pattern=r"^[a-z][a-z0-9_]{0,63}$")
     label: str = Field(min_length=1, max_length=160)
     placeholder: str = Field(default="", max_length=240)
+    target_field: Literal["learning_goal"] | None = None
+
+    @property
+    def updates_learning_goal(self) -> bool:
+        # Preserve forms created before target_field was available.
+        return self.target_field == "learning_goal" or self.id in {
+            "learning_goal",
+            "purpose",
+            "book_purpose",
+            "reading_purpose",
+            "usage_purpose",
+            "project_task",
+            "reading_obstacle",
+            "exam_scope",
+        }
 
 
 class ClarificationForm(BaseModel):
@@ -114,7 +129,7 @@ class LearningNeedState(BaseModel):
     foundation: str | None = Field(default=None, max_length=1000)
     learning_goal: str | None = Field(
         default=None,
-        max_length=2000,
+        max_length=8000,
     )
     basics_preference: Literal["first", "skip", "any"] | None = None
 
