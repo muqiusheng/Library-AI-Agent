@@ -27,6 +27,7 @@
     <ol v-else-if="!error" class="mt-5 divide-y divide-black/5 rounded-2xl bg-white px-4 sm:px-6">
       <li v-for="book in result.items" :key="book.book_id" class="flex gap-4 py-5 sm:gap-6">
         <span v-if="!mine" class="w-7 shrink-0 pt-1 text-xl font-semibold tabular-nums" :class="(book.rank || 0) <= 3 ? 'text-sage' : 'text-black/30'">{{ book.rank }}</span>
+        <button type="button" class="shrink-0 self-start rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy" :aria-label="`查看《${book.title}》详情`" @click="selected = book"><BookCover :src="book.cover_url" :title="book.title" size="sm" /></button>
         <div class="min-w-0 flex-1"><button class="text-left text-base font-semibold leading-6 hover:underline" @click="selected = book">{{ book.title }}</button><p class="mt-1 text-xs text-black/45">{{ book.responsible_person || '责任者未注明' }}</p><div class="mt-3 flex flex-wrap items-center justify-between gap-3"><p class="text-xs text-black/45"><span v-if="!mine" class="mr-3"><strong class="font-semibold text-navy">{{ book.heat_count }}</strong> 人标记想读</span><span v-else class="mr-3">{{ book.added_at ? new Date(book.added_at).toLocaleDateString('zh-CN') + ' 加入' : '' }}</span><strong class="font-medium text-sage">{{ book.available_count }}</strong> 本可借 · {{ book.holdings_count }} 个副本</p><WantReadButton :book-id="book.book_id" /></div></div>
       </li>
     </ol>
@@ -39,6 +40,7 @@
 import { computed, ref, watch } from 'vue'
 import { getPopular, getWanted, type BookList, type InterestBook } from '@/api/readingInterest'
 import { useReadingInterestStore } from '@/stores/readingInterest'
+import BookCover from '@/components/common/BookCover.vue'
 import WantReadButton from './WantReadButton.vue'
 import BookDetailDrawer from './BookDetailDrawer.vue'
 const props = defineProps<{ mine?: boolean; admin?: boolean }>()

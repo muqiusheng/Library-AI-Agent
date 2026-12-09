@@ -16,8 +16,9 @@
         <thead><tr><th class="cell font-medium text-ink/60" scope="col">比较维度</th><th v-for="book in chosen" :key="book.book_id" class="cell align-top font-semibold text-navy" scope="col">{{ book.title }}</th></tr></thead>
         <tbody>
           <tr><th class="cell" scope="row">本轮结果</th><td v-for="book in chosen" :key="book.book_id" class="cell">{{ book.selection_note || (book.selected ? '已入选' : '未入选') }}</td></tr>
-          <tr><th class="cell" scope="row">适配依据</th><td v-for="book in chosen" :key="book.book_id" class="cell"><span class="mb-1 block text-[11px] text-ink/55">{{ book.method === 'llm' ? '简介分析' : '规则初筛' }}</span>{{ book.reason }}</td></tr>
+          <tr><th class="cell" scope="row">适配依据</th><td v-for="book in chosen" :key="book.book_id" class="cell"><span class="mb-1 block text-[11px] text-ink/55">{{ book.method === 'llm' ? '简介与目录分析' : '规则初筛' }}</span>{{ book.reason }}</td></tr>
           <tr><th class="cell" scope="row">简介摘录</th><td v-for="book in chosen" :key="book.book_id" class="cell">{{ book.description_excerpt || '暂无简介，内容与先修要求无法确认。' }}</td></tr>
+          <tr><th class="cell" scope="row">目录摘要</th><td v-for="book in chosen" :key="book.book_id" class="cell">{{ book.toc_excerpt || '暂无目录信息' }}</td></tr>
           <tr><th class="cell" scope="row">主题标签</th><td v-for="book in chosen" :key="book.book_id" class="cell">{{ book.topics?.join('、') || '未标注' }}</td></tr>
           <tr><th class="cell" scope="row">难度标签</th><td v-for="book in chosen" :key="book.book_id" class="cell">{{ difficulty(book.difficulty) }}</td></tr>
           <tr><th class="cell" scope="row">可借副本</th><td v-for="book in chosen" :key="book.book_id" class="cell tabular-nums">{{ book.available_count }} 本</td></tr>

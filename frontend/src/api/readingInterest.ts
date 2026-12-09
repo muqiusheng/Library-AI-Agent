@@ -13,6 +13,7 @@ export interface InterestBook extends BookStatus {
   title: string
   responsible_person: string | null
   isbn: string | null
+  cover_url?: string | null
   holdings_count: number
   available_count: number
   rank?: number
@@ -29,6 +30,7 @@ export interface CatalogDetail extends InterestBook {
   publisher: string | null
   publication_year: number | null
   description: string | null
+  toc?: string | null
   holdings: HoldingCard[]
 }
 export async function getBookStatuses(book_ids: string[]): Promise<BookStatus[]> {

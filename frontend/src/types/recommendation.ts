@@ -28,6 +28,7 @@ export interface RecommendationCardData {
   publisher: string | null
   publication_year: number | null
   description: string | null
+  cover_url?: string | null
   content_orientation?: ContentOrientation | null
   topics: string[]
   difficulty: string

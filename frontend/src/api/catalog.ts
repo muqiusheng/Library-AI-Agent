@@ -9,6 +9,7 @@ export interface CatalogBook {
   isbn: string | null
   publisher: string | null
   publication_year: number | null
+  cover_url?: string | null
   holdings_count: number
   available_count: number
 }

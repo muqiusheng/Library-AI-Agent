@@ -5,7 +5,17 @@
       <div v-else-if="error && !detail" class="rounded-3xl bg-white p-8"><p role="alert">{{ error }}</p><button class="mt-4 rounded-xl border px-4 py-2" @click="$emit('close')">关闭</button></div>
       <template v-else-if="detail">
       <div class="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl bg-white p-5 shadow-2xl sm:p-8">
-        <header class="flex items-start justify-between gap-4"><div><p class="text-xs font-semibold uppercase tracking-[0.16em] text-sage">馆藏详情</p><h2 class="mt-2 text-2xl font-semibold text-navy">{{ detail.title }}</h2><p class="mt-2 text-sm text-black/45">{{ detail.responsible_person || '责任者未注明' }}</p></div><button class="jelly-hover grid h-10 w-10 place-items-center rounded-xl border border-black/10 text-xl" aria-label="关闭详情" @click="$emit('close')">×</button></header>
+        <header class="flex items-start justify-between gap-4">
+          <div class="flex min-w-0 items-start gap-4">
+            <BookCover :src="detail.cover_url" :title="detail.title" size="lg" />
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-semibold uppercase tracking-[0.16em] text-sage">馆藏详情</p>
+              <h2 class="mt-2 text-2xl font-semibold text-navy">{{ detail.title }}</h2>
+              <p class="mt-2 text-sm text-black/45">{{ detail.responsible_person || '责任者未注明' }}</p>
+            </div>
+          </div>
+          <button class="jelly-hover grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-black/10 text-xl" aria-label="关闭详情" @click="$emit('close')">×</button>
+        </header>
         <div class="mt-5 flex flex-wrap items-center gap-3"><WantReadButton :book-id="detail.book_id" show-heat /><ReadingProgressSelect :book-id="detail.book_id" /></div>
         <p class="mt-4 rounded-xl bg-sage/10 px-4 py-3 text-sm leading-6 text-moss">{{ borrowingSource === 'school' ? '借阅将由学校图书馆系统办理，取书请按图书馆流程进行。' : '当前支持本地借阅登记，尚未同步学校系统。实际取书请按图书馆流程办理。' }}</p>
         <div v-if="borrowResult" role="status" class="mt-3 rounded-xl border border-sage/20 bg-sage/5 p-4 text-sm leading-6 text-navy">
@@ -17,6 +27,18 @@
         <div class="mt-6 grid grid-cols-2 gap-3 rounded-2xl bg-paper p-4 text-sm"><div><p class="text-xs text-black/40">ISBN</p><p class="mt-1 font-medium">{{ detail.isbn || '未提供' }}</p></div><div><p class="text-xs text-black/40">出版社 / 年份</p><p class="mt-1 font-medium">{{ detail.publisher || '未提供' }} {{ detail.publication_year || '' }}</p></div></div>
         <p class="mt-3 text-sm text-black/55">内容取向 <span class="ml-2 inline-block rounded-full bg-paper px-3 py-1 text-xs text-navy">{{ contentOrientationLabel(detail.content_orientation) }}</span></p>
         <p v-if="detail.description" class="mt-6 text-sm leading-7 text-black/60">{{ detail.description }}</p>
+        <section v-if="tocLines.length" class="mt-6 rounded-2xl border border-black/8 bg-paper/70 p-4">
+          <button
+            type="button"
+            class="flex min-h-10 w-full items-center justify-between gap-3 text-left text-sm font-semibold text-navy focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+            :aria-expanded="tocExpanded"
+            @click="tocExpanded = !tocExpanded"
+          >
+            <span>图书目录 <span class="ml-1.5 text-xs font-normal text-black/45">共 {{ tocLines.length }} 行</span></span>
+            <span class="shrink-0 text-xs font-medium text-sage">{{ tocExpanded ? '收起' : '展开查看' }}</span>
+          </button>
+          <div v-if="tocExpanded" class="mt-3 max-h-72 overflow-y-auto border-t border-black/8 pt-3 text-xs leading-6 text-ink/75 whitespace-pre-wrap">{{ detail.toc }}</div>
+        </section>
         <MatchBreakdown class="mt-6" v-if="book?.scores && book.total_score !== undefined" :scores="book.scores" :total="book.total_score" />
         <section class="mt-7">
           <h3 class="font-semibold text-navy">馆藏副本（{{ detail.holdings_count }}）</h3>
@@ -51,8 +73,9 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, reactive, ref, watch } from 'vue'
+import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { contentOrientationLabel } from '@/utils/contentOrientation'
+import { splitTocLines } from '@/utils/media'
 import { createReservation } from '@/api/notifications'
 import { borrowBook, getBorrowing } from '@/api/borrowing'
 import { getCatalogDetail, type CatalogDetail } from '@/api/readingInterest'
@@ -61,6 +84,7 @@ import { useReadingInterestStore } from '@/stores/readingInterest'
 import type { BorrowingRecord, BorrowResult } from '@/types/borrowing'
 import type { RecommendationCardData } from '@/types/recommendation'
 import { getApiErrorMessage } from '@/utils/apiError'
+import BookCover from '@/components/common/BookCover.vue'
 import MatchBreakdown from './MatchBreakdown.vue'
 import WantReadButton from './WantReadButton.vue'
 import ReadingProgressSelect from './ReadingProgressSelect.vue'
@@ -69,6 +93,8 @@ const props = defineProps<{ book: (Pick<RecommendationCardData, 'book_id' | 'tit
 const emit = defineEmits<{ close: [] }>()
 const dialog = ref<HTMLDialogElement | null>(null)
 const detail = ref<CatalogDetail | null>(null), loading = ref(false), error = ref('')
+const tocExpanded = ref(false)
+const tocLines = computed(() => splitTocLines(detail.value?.toc))
 const interest = useReadingInterestStore()
 const auth = useAuthStore()
 const borrowing = ref<string | null>(null)
@@ -77,7 +103,7 @@ const borrowingSource = ref<'local' | 'school' | 'none'>('none')
 const borrowedLoans = reactive<Record<string, BorrowingRecord>>({})
 const borrowErrors = reactive<Record<string, string>>({})
 watch(() => props.book?.book_id, async (id) => {
-  detail.value = null; error.value = ''; borrowResult.value = null; borrowingSource.value = 'none'
+  detail.value = null; error.value = ''; borrowResult.value = null; borrowingSource.value = 'none'; tocExpanded.value = false
   for (const key of Object.keys(borrowedLoans)) delete borrowedLoans[key]
   for (const key of Object.keys(borrowErrors)) delete borrowErrors[key]
   if (!id) { dialog.value?.close(); return }

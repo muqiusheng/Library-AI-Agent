@@ -31,6 +31,7 @@ export interface BookComparison {
   reason: string
   method: 'llm' | 'rule'
   description_excerpt: string
+  toc_excerpt?: string
   available_count: number
   scores: Record<string, number>
   selected?: boolean

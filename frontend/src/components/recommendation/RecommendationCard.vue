@@ -1,7 +1,7 @@
 <template>
   <article class="jelly-hover rounded-2xl border border-black/8 bg-white p-4 shadow-sm sm:p-5">
     <div class="flex gap-4">
-      <div class="grid h-28 w-20 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-navy to-navy-light px-2 text-center text-xs font-semibold leading-5 text-white">{{ coverText }}</div>
+      <BookCover :src="book.cover_url" :title="book.title" :fallback-text="coverText" size="md" />
       <div class="min-w-0 flex-1">
         <div class="flex items-start justify-between gap-3">
           <div><h4 class="text-base font-semibold leading-6 text-navy sm:text-lg">{{ book.title }}</h4><p class="mt-1 text-xs text-black/45">{{ book.responsible_person || '责任者未注明' }}<span v-if="book.publication_year"> · {{ book.publication_year }}</span></p></div>
@@ -32,6 +32,7 @@ import { computed, ref } from 'vue'
 import { contentOrientationLabel } from '@/utils/contentOrientation'
 import { sendFeedback, type FeedbackType } from '@/api/engagement'
 import type { RecommendationCardData } from '@/types/recommendation'
+import BookCover from '@/components/common/BookCover.vue'
 import MatchBreakdown from './MatchBreakdown.vue'
 import WantReadButton from './WantReadButton.vue'
 import ReadingProgressSelect from './ReadingProgressSelect.vue'

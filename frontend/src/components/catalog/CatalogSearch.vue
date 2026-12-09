@@ -50,13 +50,18 @@
           <ul v-if="result.items.length" class="divide-y divide-ink/10">
             <li v-for="book in result.items" :key="book.book_id" class="py-6">
               <article class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
-                <div class="min-w-0 flex-1">
-                  <h3 class="text-lg font-semibold leading-7 text-navy">
-                    <button type="button" class="rounded text-left [overflow-wrap:anywhere] hover:underline hover:underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-navy" @click="$emit('detail', book)">{{ book.title }}</button>
-                  </h3>
-                  <p class="mt-2 break-words text-sm text-ink/70">{{ book.responsible_person || '作者未注明' }}</p>
-                  <p class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs leading-5 text-ink/50"><span>{{ book.publisher || '出版社未注明' }}</span><span>{{ book.publication_year ? `${book.publication_year} 年` : '出版年未注明' }}</span></p>
-                  <p class="mt-2 break-all text-xs text-ink/40">ISBN {{ book.isbn || '未提供' }}</p>
+                <div class="flex min-w-0 flex-1 items-start gap-4">
+                  <button type="button" class="shrink-0 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy" :aria-label="`查看《${book.title}》详情`" @click="$emit('detail', book)">
+                    <BookCover :src="book.cover_url" :title="book.title" size="sm" />
+                  </button>
+                  <div class="min-w-0 flex-1">
+                    <h3 class="text-lg font-semibold leading-7 text-navy">
+                      <button type="button" class="rounded text-left [overflow-wrap:anywhere] hover:underline hover:underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-navy" @click="$emit('detail', book)">{{ book.title }}</button>
+                    </h3>
+                    <p class="mt-2 break-words text-sm text-ink/70">{{ book.responsible_person || '作者未注明' }}</p>
+                    <p class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs leading-5 text-ink/50"><span>{{ book.publisher || '出版社未注明' }}</span><span>{{ book.publication_year ? `${book.publication_year} 年` : '出版年未注明' }}</span></p>
+                    <p class="mt-2 break-all text-xs text-ink/40">ISBN {{ book.isbn || '未提供' }}</p>
+                  </div>
                 </div>
                 <div class="flex shrink-0 items-center justify-between gap-4 sm:flex-col sm:items-end sm:gap-3">
                   <p class="text-xs text-ink/55">馆藏 {{ book.holdings_count }} 册 <span class="ml-2 font-medium" :class="book.available_count ? 'text-moss' : 'text-ink/45'">{{ book.available_count ? `可借 ${book.available_count} 册` : '暂无可借副本' }}</span></p>
@@ -88,6 +93,7 @@
 </template>
 
 <script setup lang="ts">
+import BookCover from '@/components/common/BookCover.vue'
 import { onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { searchCatalog, type CatalogBook, type CatalogSearchField, type CatalogSearchParams, type CatalogSearchResult } from '@/api/catalog'
