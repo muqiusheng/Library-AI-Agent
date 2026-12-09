@@ -182,7 +182,7 @@ def finish(output, rows, books, client, manifest, args, m):
                 toc.setdefault("method", "published_text")
                 toc["text"] = m.re.sub(r"<br\s*/?>", "\n", toc["text"], flags=m.re.I).replace("__eol__", "\n")
                 quality = m.toc_record(toc["text"], toc.get("url"))
-                toc["level"] = quality["level"]
+                toc["level"] = "detailed" if toc.get("published_tree_has_children") else quality["level"]
                 if toc.get("completeness", "unchecked") == "unchecked":
                     toc["completeness"] = quality["completeness"]
             if row[source]["status"] == "not_attempted":
@@ -264,6 +264,15 @@ def run_full(args, m):
         raise ValueError(f"Full output must be exactly {OUTPUT}")
     if args.sources.split(",") != list(m.SOURCES):
         raise ValueError("Full run must include all configured sources")
+    reopen_phase6 = getattr(args, "reopen_phase6", False)
+    phase6_original = {}
+    if reopen_phase6:
+        backup = OUTPUT.with_name(OUTPUT.name + "-backup-pre-phase6")
+        hashes = json.loads((backup / "phase6-backup-manifest.json").read_text(encoding="utf-8"))
+        for name, checksum in hashes.items():
+            if digest(backup / name) != checksum:
+                raise ValueError(f"Phase 6 backup checksum mismatch: {name}")
+        phase6_original = {r["row"]: r for r in read_jsonl(backup / "metadata.jsonl")}
     population, books = m.read_sample(WORKBOOK, None, args.seed)
     if population != EXPECTED or len(books) != EXPECTED:
         raise ValueError(f"Expected {EXPECTED} input books, found {population}")
@@ -273,8 +282,26 @@ def run_full(args, m):
     fingerprint = digest(WORKBOOK)
     if manifest_file.exists():
         manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
-        if manifest["sha256"] != fingerprint or manifest["path"] != str(WORKBOOK.resolve()):
+        if manifest["path"] != str(WORKBOOK.resolve()):
             raise ValueError("Checkpoint belongs to a different input file")
+        if manifest["sha256"] != fingerprint:
+            saved_input_file = output / "input.json"
+            if not args.resume or not saved_input_file.exists():
+                raise ValueError("Checkpoint belongs to a different input file")
+            saved_books = json.loads(saved_input_file.read_text(encoding="utf-8"))
+            core_fields = ("row", "catalog_id", "title", "isbn", "isbn_raw", "publisher", "year", "volume")
+            if len(saved_books) != len(books) or any(
+                tuple(a.get(field) for field in core_fields) != tuple(b.get(field) for field in core_fields)
+                for a, b in zip(saved_books, books, strict=True)
+            ):
+                raise ValueError("Checkpoint belongs to a different input file")
+            historical = manifest.setdefault("historical_sha256s", [])
+            if manifest["sha256"] not in historical:
+                historical.append(manifest["sha256"])
+            manifest["sha256"] = fingerprint
+            manifest["size_bytes"] = WORKBOOK.stat().st_size
+            manifest["sha256_migrated_at"] = m.now()
+            m.write_json(manifest_file, manifest)
         if not args.resume and not args.validate_only:
             raise ValueError("Output already initialized; use --resume")
     else:
@@ -297,8 +324,9 @@ def run_full(args, m):
         rows.append(row)
     journal = output / "progress.jsonl"
     events = read_jsonl(journal, repair=True)
+    allowed_fingerprints = {fingerprint, *manifest.get("historical_sha256s", [])}
     for event in events:
-        if event.get("input_sha256") != fingerprint:
+        if event.get("input_sha256") not in allowed_fingerprints:
             raise ValueError("Journal input fingerprint mismatch")
         k = tuple(event["key"])
         if k not in by_key:
@@ -306,6 +334,7 @@ def run_full(args, m):
         row = by_key[k]
         if event["event"] == "import":
             row.update(event["record"])
+            row["record_id"] = f"{fingerprint[:16]}:excel:{row['row']}"
         elif event["event"] == "source":
             row[event["source"]] = event["result"]
             if event["source"] not in row["completed_sources"]:
@@ -609,6 +638,114 @@ def run_full(args, m):
             prior.setdefault("validation", {})["processed_all"] = False
             prior["phase4_reopened_records"] = len(phase4_records)
             m.write_json(summary_file, prior)
+    reopen_phase5 = getattr(args, "reopen_phase5", False)
+    phase5_records = set()
+    if reopen_phase5:
+        for transient_host in (
+            "api.pup.cn",
+            "www.cip.com.cn",
+            "www.ptpress.com.cn",
+            "www.crup.com.cn",
+            "www.phei.com.cn",
+            "www.tup.com.cn",
+            "www.xduph.com",
+        ):
+            h_stop = state.get("stopped_hosts", {}).get(transient_host)
+            if h_stop and h_stop[0] != "access_restricted":
+                del state["stopped_hosts"][transient_host]
+        phase5_route_prefixes = (
+            "publisher:北京大学",
+            "publisher:化学工业",
+            "publisher:人民邮电",
+            "publisher:中国人民大学",
+            "publisher:电子工业",
+            "publisher:清华",
+            "publisher:西安电子科技",
+        )
+        for route in list(state.get("source_stops", {})):
+            if route.startswith(phase5_route_prefixes):
+                del state["source_stops"][route]
+        for route in list(state.get("source_failures", {})):
+            if route.startswith(phase5_route_prefixes):
+                state["source_failures"][route] = 0
+        phase5_id = "phase5_reopen_v1"
+        for row in rows:
+            assets = m.selected_assets(row)
+            if assets["cover"] and assets["toc"]:
+                continue
+            repairs = row.get("adapter_repairs", [])
+            if phase5_id in repairs:
+                continue
+            pub_name = m.publisher_key(row)
+            raw_pub = (row.get("publisher_name") or "").strip()
+            should_reopen = False
+            if any(p in pub_name for p in ("北京大学出版社", "化学工业出版社", "中国人民大学出版社", "人民邮电出版社")):
+                should_reopen = True
+            elif (
+                any(p in pub_name for p in ("电子工业出版社", "清华大学出版社", "西安电子科技大学出版社"))
+                and not assets["toc"]
+                and row["publisher"]["status"] == "matched"
+            ):
+                should_reopen = True
+            elif (
+                raw_pub.endswith((",", "，"))
+                and any(p in pub_name for p in m.NATIVE_PUBLISHERS)
+                and row["publisher"]["status"] == "source_unconfigured"
+            ):
+                should_reopen = True
+            if should_reopen:
+                row["processing_complete"] = False
+                row["completed_sources"] = [s for s in row["completed_sources"] if s != "publisher"]
+                row.setdefault("adapter_repairs", []).append(phase5_id)
+                phase5_records.add(row["row"])
+                append_event(journal, {"event": "adapter_reset", "key": list(key(row)),
+                                       "input_sha256": fingerprint, "source": "publisher", "repair": phase5_id})
+        summary_file = output / "summary.json"
+        if summary_file.exists() and phase5_records:
+            prior = json.loads(summary_file.read_text(encoding="utf-8"))
+            prior["run_status"] = "phase5_backfilling"
+            prior.setdefault("validation", {})["processed_all"] = False
+            prior["phase5_reopened_records"] = len(phase5_records)
+            m.write_json(summary_file, prior)
+    phase6_records = set()
+    if reopen_phase6:
+        import book_metadata_phase6 as phase6
+
+        admitted_file = ROOT / "outputs/book-metadata-phase6-pilot-20261208/accepted-sources.json"
+        admitted = {}
+        if admitted_file.exists():
+            admitted = json.loads(admitted_file.read_text(encoding="utf-8"))
+            if not set(admitted).issubset(set(phase6.NEW_PUBLISHERS)):
+                raise ValueError("Unknown Phase 6 admission publisher")
+            for item in admitted.values():
+                if not item.get("validated") or digest(ROOT / item["pilot_results"]) != item["pilot_sha256"]:
+                    raise ValueError("Phase 6 pilot admission is unverified or stale")
+        for row in rows:
+            original = phase6_original[row["row"]]
+            official = row["publisher"]
+            if official.get("upgrade_notes", {}).get("phase") == phase6.TAG:
+                if not phase6.upgrade_reason(original["toc"], official.get("toc"), official):
+                    official["rejected_upgrade_notes"] = official.pop("upgrade_notes")
+                    official["toc"] = original["publisher"].get("toc")
+                    append_event(journal, {"event": "source", "key": list(key(row)),
+                                          "input_sha256": fingerprint, "source": "publisher", "result": official})
+            assets = m.selected_assets(row)
+            new_gap = any(m.publisher_key(row).startswith(p) for p in admitted) and not (assets["cover"] and assets["toc"])
+            candidate = phase6.eligible(original, m) or new_gap
+            if candidate and phase6.TAG not in row.get("adapter_repairs", []):
+                row["processing_complete"] = False
+                row["completed_sources"] = [s for s in row["completed_sources"] if s != "publisher"]
+                row.setdefault("adapter_repairs", []).append(phase6.TAG)
+                append_event(journal, {"event": "adapter_reset", "key": list(key(row)),
+                                      "input_sha256": fingerprint, "source": "publisher", "repair": phase6.TAG})
+            if candidate and not row.get("processing_complete"):
+                phase6_records.add(row["row"])
+            for source in m.SOURCES:
+                result, _ = phase6.repair_source(row[source], m)
+                if result != row[source]:
+                    row[source] = result
+                    append_event(journal, {"event": "source", "key": list(key(row)),
+                                          "input_sha256": fingerprint, "source": source, "result": result})
     imported = {origin for r in rows for origin in r.get("reuse_origins", [])}
     for origin in args.reuse_from:
         origin = origin.resolve()
@@ -689,6 +826,10 @@ def run_full(args, m):
         report({"event": "phase3_start", "records_reopened": len(phase3_records), "time": m.now()})
     if reopen_phase4:
         report({"event": "phase4_start", "records_reopened": len(phase4_records), "time": m.now()})
+    if reopen_phase5:
+        report({"event": "phase5_start", "records_reopened": len(phase5_records), "time": m.now()})
+    if reopen_phase6:
+        report({"event": "phase6_start", "records_reopened": len(phase6_records), "time": m.now()})
 
     def process_book(row, book):
         def source_order():
@@ -701,6 +842,10 @@ def run_full(args, m):
         for source in source_order():
             decorate(row, m)
             needs = {k for k in ("cover", "toc") if not row[k]}
+            upgrading = (reopen_phase6 and row["row"] in phase6_records and source == "publisher"
+                         and phase6.eligible(phase6_original[row["row"]], m))
+            if upgrading:
+                needs.add("toc")
             if not needs:
                 break
             if source in row["completed_sources"]:
@@ -721,11 +866,26 @@ def run_full(args, m):
                     result = {**m.empty_result("source_suspended"), "errors": [stop], "checked_at": m.now()}
                 else:
                     requested = {**book, "title": book["title"] + (" " + book["volume"] if book["volume"] else "")}
-                    result = m.collect(client, requested, source, output, urls, previous=row[source], needs=needs)
+                    previous = copy.deepcopy(row[source])
+                    if upgrading:
+                        previous["toc"] = None
+                    result = m.collect(client, requested, source, output, urls, previous=previous, needs=needs)
             except Exception as error:
                 result = copy.deepcopy(row[source])
                 result.update(status="parse_error", checked_at=m.now())
                 result.setdefault("errors", []).append(f"{type(error).__name__}: {error}")
+            if upgrading:
+                old_toc = phase6_original[row["row"]]["toc"]
+                reason = phase6.upgrade_reason(old_toc, result.get("toc"), result)
+                if reason:
+                    result["previous_toc"] = copy.deepcopy(old_toc)
+                    result["upgrade_notes"] = {"phase": phase6.TAG, "reason": reason,
+                                               "old_chars": len(old_toc["text"]),
+                                               "new_chars": len(result["toc"]["text"])}
+                    result["toc"].setdefault("previous_text", old_toc["text"])
+                else:
+                    result["phase6_upgrade_rejected"] = True
+                    result["toc"] = row[source].get("toc")
             for kind in ("cover", "toc"):
                 if row[source].get(kind) and not result.get(kind):
                     result[kind] = row[source][kind]

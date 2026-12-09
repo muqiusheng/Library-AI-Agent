@@ -6,25 +6,26 @@
   "sources": {
     "publisher": {
       "counts": {
-        "cover": 2955,
-        "toc": 3015,
-        "both": 2608
+        "cover": 3010,
+        "toc": 3457,
+        "both": 2725
       },
       "rates_percent": {
-        "cover": 44.63,
-        "toc": 45.54,
-        "both": 39.39
+        "cover": 45.46,
+        "toc": 52.21,
+        "both": 41.16
       },
       "statuses": {
-        "matched": 3406,
-        "source_unconfigured": 1156,
-        "not_found": 1517,
-        "no_official_url": 410,
+        "matched": 3839,
+        "source_unconfigured": 1112,
+        "not_found": 1484,
+        "no_official_url": 123,
         "request_error": 22,
         "source_suspended": 7,
-        "access_restricted": 97,
-        "server_unavailable": 5,
-        "version_unverified": 1
+        "server_unavailable": 6,
+        "access_restricted": 23,
+        "version_unverified": 2,
+        "robots_disallowed": 3
       }
     },
     "ituring": {
@@ -74,9 +75,9 @@
         "both": 0
       },
       "rates_percent": {
-        "cover": 0.0,
-        "toc": 0.0,
-        "both": 0.0
+        "cover": 0,
+        "toc": 0,
+        "both": 0
       },
       "statuses": {
         "access_restricted": 5333,
@@ -144,14 +145,14 @@
     },
     "combined": {
       "counts": {
-        "cover": 5654,
-        "toc": 4498,
-        "both": 4464
+        "cover": 5709,
+        "toc": 4829,
+        "both": 4797
       },
       "rates_percent": {
-        "cover": 85.39,
-        "toc": 67.94,
-        "both": 67.42
+        "cover": 86.23,
+        "toc": 72.93,
+        "both": 72.45
       },
       "statuses": {
         "total": 6621
@@ -159,11 +160,11 @@
     }
   },
   "network": {
-    "network_requests": 33989,
-    "downloaded_bytes": 2029818765,
-    "cache_hits": 1668,
-    "retries": 445,
-    "logged_requests": 33984,
+    "network_requests": 35153,
+    "downloaded_bytes": 2052444008,
+    "cache_hits": 2309,
+    "retries": 452,
+    "logged_requests": 35148,
     "malformed_historical_request_log_lines": [
       3874,
       15016
@@ -182,12 +183,16 @@
     "www.phei.com.cn": [
       "request_error",
       "robots request failed"
+    ],
+    "api.pup.cn": [
+      "robots_disallowed",
+      "URL disallowed by robots.txt"
     ]
   },
-  "updated_at": "2026-12-02T13:38:28+00:00",
+  "updated_at": "2026-12-08T12:43:11+00:00",
   "directory_completeness": {
-    "unchecked": 4428,
-    "excerpt": 70
+    "unchecked": 4802,
+    "excerpt": 27
   },
   "publishers": {
     "China Machine Press": {
@@ -211,14 +216,14 @@
     "Publishing House of Electronics Industry": {
       "sample": 6,
       "cover": 6,
-      "toc": 5,
-      "both": 5
+      "toc": 6,
+      "both": 6
     },
     "人民邮电出版社": {
       "sample": 1030,
-      "cover": 1015,
-      "toc": 865,
-      "both": 863
+      "cover": 1026,
+      "toc": 1008,
+      "both": 1008
     },
     "机械工业出版社": {
       "sample": 936,
@@ -252,15 +257,15 @@
     },
     "化学工业出版社": {
       "sample": 152,
-      "cover": 130,
-      "toc": 55,
-      "both": 55
+      "cover": 152,
+      "toc": 152,
+      "both": 152
     },
     "清华大学出版社": {
       "sample": 1703,
       "cover": 1702,
-      "toc": 1681,
-      "both": 1681
+      "toc": 1692,
+      "both": 1692
     },
     "电子科技大学出版社": {
       "sample": 17,
@@ -294,9 +299,9 @@
     },
     "北京大学出版社": {
       "sample": 75,
-      "cover": 74,
-      "toc": 25,
-      "both": 25
+      "cover": 75,
+      "toc": 72,
+      "both": 72
     },
     "清华大学出版": {
       "sample": 1,
@@ -313,8 +318,8 @@
     "电子工业出版社": {
       "sample": 743,
       "cover": 735,
-      "toc": 702,
-      "both": 700
+      "toc": 709,
+      "both": 707
     },
     "中国电力出版社": {
       "sample": 93,
@@ -324,9 +329,9 @@
     },
     "中国水利水电出版社": {
       "sample": 203,
-      "cover": 170,
-      "toc": 24,
-      "both": 24
+      "cover": 171,
+      "toc": 28,
+      "both": 28
     },
     "科学出版社": {
       "sample": 203,
@@ -360,9 +365,9 @@
     },
     "中国人民大学出版社": {
       "sample": 20,
-      "cover": 13,
-      "toc": 6,
-      "both": 6
+      "cover": 20,
+      "toc": 20,
+      "both": 20
     },
     "北京航空航天大学出版社": {
       "sample": 71,
@@ -373,8 +378,8 @@
     "西安电子科技大学出版社": {
       "sample": 120,
       "cover": 120,
-      "toc": 117,
-      "both": 117
+      "toc": 118,
+      "both": 118
     },
     "安徽大学出版社": {
       "sample": 1,
@@ -684,9 +689,9 @@
     },
     "天津大学出版社": {
       "sample": 11,
-      "cover": 2,
-      "toc": 1,
-      "both": 1
+      "cover": 11,
+      "toc": 7,
+      "both": 7
     },
     "中国传媒大学出版社": {
       "sample": 1,
@@ -894,7 +899,7 @@
     },
     "西安交通大学出版社": {
       "sample": 16,
-      "cover": 2,
+      "cover": 6,
       "toc": 2,
       "both": 2
     },
@@ -1344,34 +1349,34 @@
     }
   },
   "input_path": "C:\\大学文件\\项目\\Library-AI-Agent\\resources\\knowledge_base\\books\\可借_2021-2022_外文图书清单_已标注.xlsx",
-  "input_sha256": "7c9b88ca6dbc140d94e3a35f7f7fab42b1e71543db6555ac5f9552bcc07df36e",
+  "input_sha256": "6419bdf9203da1ed06c9c3a01a8f13bf4dc9eaebf01ca6e4c97bd23e19ccdf4f",
   "input_count": 6621,
   "processed_count": 6621,
   "denominator": 6621,
   "schema_version": 3,
   "started_at": "2026-11-30T09:38:31+00:00",
-  "finished_at": "2026-12-02T13:38:28+00:00",
+  "finished_at": "2026-12-08T12:43:11+00:00",
   "zero_budget": true,
-  "runtime_seconds": 187197.6,
+  "runtime_seconds": 702280.3,
   "directory_levels": {
-    "detailed": 4204,
-    "chapter_only": 294
+    "detailed": 4530,
+    "chapter_only": 299
   },
   "missing_fields": {
-    "cover": 967,
-    "toc": 2123
+    "cover": 912,
+    "toc": 1792
   },
-  "manual_review_count": 6228,
+  "manual_review_count": 6245,
   "reuse": {
     "mapped_records": 100,
     "records_with_reused_assets": 87,
     "selected_assets": {
       "cover": 84,
-      "toc": 70
+      "toc": 69
     },
     "new_selected_assets": {
-      "cover": 5570,
-      "toc": 4428
+      "cover": 5625,
+      "toc": 4760
     },
     "any_reused_assets": {
       "cover": 84,
@@ -1380,7 +1385,7 @@
   },
   "connection_recovery_records": 3078,
   "validation": {
-    "verified_cover_files": 5672,
+    "verified_cover_files": 5727,
     "excluded_placeholder_files": 14,
     "excluded_wrong_book_images": 2,
     "same_image_multiple_isbns": [],
@@ -1396,36 +1401,35 @@
     "dangdang": "Repeated source failures after cooldown: Client error '405 Not Allowed' for url 'https://product.dangdang.com/12399297786.html'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/405; Client error '405 Not Allowed' for url 'https://product.dangdang.com/12555774487.html'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/405; Client error '405 Not Allowed' for url 'https://product.dangdang.com/29858777.html'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/405"
   },
   "missing_reason_counts": {
-    "publisher:not_found": 756,
-    "ituring:not_applicable": 1990,
-    "epubit:not_applicable": 1990,
-    "tenlong:access_restricted": 2157,
-    "aijiaocai:matched": 391,
-    "sanmin:not_found": 415,
-    "dangdang:matched": 140,
-    "publisher:no_official_url": 323,
-    "aijiaocai:not_found": 1766,
-    "publisher:matched": 130,
-    "ituring:not_found": 166,
-    "epubit:matched": 7,
-    "publisher:source_unconfigured": 846,
-    "sanmin:matched": 1741,
-    "dangdang:not_found": 4,
-    "epubit:version_unverified": 160,
-    "dangdang:request_error": 58,
+    "publisher:not_found": 794,
+    "ituring:not_applicable": 1802,
+    "epubit:not_applicable": 1802,
+    "tenlong:access_restricted": 1824,
+    "aijiaocai:matched": 344,
+    "sanmin:not_found": 411,
+    "dangdang:matched": 119,
+    "publisher:no_official_url": 47,
+    "aijiaocai:not_found": 1480,
+    "publisher:matched": 122,
+    "ituring:not_found": 22,
+    "epubit:matched": 2,
+    "publisher:source_unconfigured": 832,
+    "sanmin:matched": 1412,
+    "dangdang:not_found": 3,
+    "dangdang:request_error": 48,
     "dangdang:version_unverified": 10,
-    "publisher:access_restricted": 97,
-    "dangdang:source_suspended": 1945,
+    "dangdang:source_suspended": 1644,
+    "publisher:access_restricted": 23,
+    "epubit:version_unverified": 20,
     "publisher:request_error": 4,
-    "publisher:version_unverified": 1,
-    "sanmin:version_unverified": 1,
-    "ituring:matched": 1
+    "publisher:version_unverified": 2,
+    "sanmin:version_unverified": 1
   },
   "acceptance": {
     "input_fingerprint_and_record_identity": true,
     "csv_bom_and_row_mapping": true,
-    "image_dimensions_and_hashes_checked": 5672,
-    "source_tocs_checked": 4507,
+    "image_dimensions_and_hashes_checked": 5727,
+    "source_tocs_checked": 4949,
     "original_sample_records_mapped": 100,
     "reused_source_assets_preserved": {
       "cover": 102,
@@ -1433,15 +1437,15 @@
     },
     "historical_outputs_retained": true,
     "git_ignore_rules_verified": true,
-    "stratified_sample_size": 160,
-    "toc_contamination_flags": 23,
+    "stratified_sample_size": 161,
+    "toc_contamination_flags": 24,
     "unresolved_toc_contamination_flags": 0,
     "different_isbn_image_groups": 0,
     "toc_mix_warning_count": 105,
-    "small_cover_warning_count": 0,
+    "small_cover_warning_count": 1,
     "title_identity_warning_count": 77,
     "manual_toc_reviews": 132,
-    "manual_cover_reviews": 119
+    "manual_cover_reviews": 133
   },
   "requests_by_host": {
     "www.sanmin.com.tw": 6188,
@@ -1456,10 +1460,10 @@
     "www.tup.com.cn": 6613,
     "cdn-tiny.ryjiaoyu.com": 33,
     "file.ituring.com.cn": 88,
-    "www.phei.com.cn": 2290,
+    "www.phei.com.cn": 2322,
     "www.ecsponline.com": 544,
     "search.dangdang.com": 450,
-    "cdn.ptpress.cn": 133,
+    "cdn.ptpress.cn": 144,
     "product.dangdang.com": 1822,
     "img3m2.ddimg.cn": 10,
     "img3m4.ddimg.cn": 15,
@@ -1472,10 +1476,95 @@
     "img3m8.ddimg.cn": 3,
     "img3m5.ddimg.cn": 12,
     "www.bitpress.com.cn": 204,
-    "www.xduph.com": 201,
+    "www.xduph.com": 206,
     "service.buaapress.com.cn": 115,
     "www.sinobook.com.cn": 9,
-    "www.51eds.com": 96,
-    "www.buptpress.com": 176
+    "www.51eds.com": 113,
+    "www.buptpress.com": 176,
+    "www.ptpress.com.cn": 495,
+    "api.pup.cn": 108,
+    "www.cip.com.cn": 131,
+    "www.crup.com.cn": 42,
+    "www.shuizhishi.cn": 323
+  },
+  "phase6": {
+    "before": {
+      "total": 6621,
+      "cover": 5695,
+      "toc": 4819,
+      "both": 4787,
+      "excerpt": 70,
+      "suspected_truncation": 58,
+      "chapter_only": 342,
+      "single_line": 69,
+      "unknown": 21
+    },
+    "after": {
+      "total": 6621,
+      "cover": 5709,
+      "toc": 4829,
+      "both": 4797,
+      "excerpt": 27,
+      "suspected_truncation": 33,
+      "chapter_only": 299,
+      "single_line": 0,
+      "unknown": 0
+    },
+    "upgrades_by_publisher": {
+      "人民邮电出版社": 41,
+      "电子工业出版社": 56,
+      "中国铁道出版社有限公司": 14
+    },
+    "eligible_by_publisher": {
+      "机械工业出版社": 41,
+      "人民邮电出版社": 79,
+      "北京大学出版社": 6,
+      "电子工业出版社": 75,
+      "中国铁道出版社有限公司": 19,
+      "化学工业出版社": 9,
+      "中国人民大学出版社": 2,
+      "西安电子科技大学出版社": 2,
+      "科学出版社": 1
+    },
+    "increments_by_publisher": {
+      "中国水利水电出版社": {
+        "cover": 1,
+        "toc": 4,
+        "both": 4
+      },
+      "天津大学出版社": {
+        "cover": 9,
+        "toc": 6,
+        "both": 6
+      },
+      "西安交通大学出版社": {
+        "cover": 4,
+        "toc": 0,
+        "both": 0
+      }
+    },
+    "quality_reductions": {
+      "excerpt": 43,
+      "suspected_truncation": 25,
+      "chapter_only": 43,
+      "single_line": 69,
+      "unknown": 21
+    },
+    "acceptance": {
+      "new_cover_count": 14,
+      "new_toc_count": 10,
+      "substantive_new_or_upgraded_tocs": 121,
+      "new_toc_mix_warning_count": 0,
+      "new_web_pollution_count": 0,
+      "new_title_variant_count": 0,
+      "short_tocs_below_200": 0,
+      "opening_or_large_gap_warnings": 0,
+      "asset_preservation_errors": 0,
+      "different_isbn_image_groups": 0,
+      "new_covers_visually_reviewed": 14,
+      "small_covers_visually_reviewed": 1,
+      "paper_fullness_not_claimed": true
+    },
+    "audit_report": "outputs/book-metadata-phase6-pilot-20261208/phase6-audit.json"
   }
 }

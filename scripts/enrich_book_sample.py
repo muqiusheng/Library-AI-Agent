@@ -37,27 +37,34 @@ SINOBOOK_PUBLISHERS = (
     "天津大学出版社",
 )
 PUBLISHERS = {
+    "电子科技大学出版社": {"uestcp.com.cn"},
+    "西安交通大学出版社": {"xjtupress.com"},
+    "天津大学出版社": {"tjupress.com.cn"},
     "清华大学出版社": {"tup.com.cn", "tup.tsinghua.edu.cn", "wqbook.wqxuetang.com"},
     "机械工业出版社": {"cmpedu.com", "cmpbook.com", "cmpreading.com"},
     "人民邮电出版社": {"ptpress.com.cn", "epubit.com", "ryjiaoyu.com"},
     "电子工业出版社": {"phei.com.cn", "phei.cn"},
     "化学工业出版社": {"cip.com.cn"},
     "科学出版社": {"sciencep.com", "ecsp.com.cn", "book.sciencereading.cn", "ecsponline.com"},
-    "中国水利水电出版社": {"waterpub.com.cn", "waterpub.com"},
+    "中国水利水电出版社": {"waterpub.com.cn", "waterpub.com", "shuizhishi.cn"},
     "东南大学出版社": {"seupress.com"},
     "西安电子科技大学出版社": {"xduph.com"},
     "北京理工大学出版社": {"bitpress.com.cn"},
     "北京航空航天大学出版社": {"buaapress.com.cn"},
     "北京邮电大学出版社": {"buptpress.com"},
     "中国铁道出版社": {"51eds.com"},
-    **{name: {"sinobook.com.cn"} for name in SINOBOOK_PUBLISHERS},
+    "北京大学出版社": {"api.pup.cn", "pup.cn", "sinobook.com.cn"},
+    "中国人民大学出版社": {"crup.com.cn", "sinobook.com.cn"},
+    **{name: {"sinobook.com.cn"} for name in SINOBOOK_PUBLISHERS if name not in ("北京大学出版社", "中国人民大学出版社", "天津大学出版社")},
 }
 NATIVE_PUBLISHERS = (
+    "电子科技大学出版社", "西安交通大学出版社", "天津大学出版社", "中国水利水电出版社",
     "清华大学出版社",
     "机械工业出版社",
     "人民邮电出版社",
     "科学出版社",
     "电子工业出版社",
+    "化学工业出版社",
     "西安电子科技大学出版社",
     "北京理工大学出版社",
     "北京航空航天大学出版社",
@@ -97,13 +104,18 @@ TRANSIENT_RETRY_HOSTS = {
     "www.51eds.com",
     "www.sinobook.com.cn",
     "www.buptpress.com",
+    "api.pup.cn",
+    "www.cip.com.cn",
+    "www.ptpress.com.cn",
+    "www.crup.com.cn",
 }
-HEADING_SELECTORS = ("h1.book-name", ".bookxq_title", "p.course-title", "td.tdbname", "span.s_bookName", "h1", "#book-metadata h2")
+HEADING_SELECTORS = (".book-title > span", "h1.book-name", ".bookxq_title", "p.course-title", "td.tdbname", "span.s_bookName", "h1", "#book-metadata h2")
 SECONDHAND_PATTERN = re.compile(r"非全新|几成新|\d成新|实拍图|正版旧书|二手书", re.I)
 COVER_PLACEHOLDER = re.compile(
-    r"default|placeholder|no[_-]?(?:cover|book|image|img)|noimg|/00000\.", re.I
+    r"default|placeholder|no[_-]?(?:cover|book|image|img)|noimg|img_lazy\.gif|no_image_book\.|/cover/default\.|/00000\.|/book404\.", re.I
 )
 PLACEHOLDER_SHA256 = {
+    "e16ccc0f6184a954ecd3687365787d47a8696dbdfcef10228b57ad6e18b052b7",  # shuizhishi book404.png
     "45f36b45ac6df5498f654a3831b3ca6a57817dac6b3cfd717be3c7c3bbf3255c",  # dangdang 暂无图片
 }
 TOC_NUMBER = re.compile(
@@ -148,6 +160,7 @@ class CachedClient:
     def __init__(self, output, interval):
         self.cache = output / "cache"
         self.cache.mkdir(exist_ok=True)
+        self.readonly_caches = []
         self.output = output
         self.interval = interval
         self.last_request = {}
@@ -159,7 +172,7 @@ class CachedClient:
         self.session_forms = {}
         self.client = httpx.Client(
             timeout=httpx.Timeout(20, connect=12),
-            follow_redirects=True,
+            follow_redirects=False,
             headers={"User-Agent": "BookPath-metadata-pilot/2.0"},
         )
 
@@ -204,6 +217,7 @@ class CachedClient:
             return self._request_locked(method, url, **kwargs)
 
     def _request_locked(self, method, url, **kwargs):
+        redirect_depth = kwargs.pop("_redirect_depth", 0)
         refresh_cache = kwargs.pop("refresh_cache", False)
         skip_robots = kwargs.pop("skip_robots", False)
         cache_kwargs = dict(kwargs)
@@ -213,6 +227,13 @@ class CachedClient:
         key = hashlib.sha256(json.dumps([method, url, cache_kwargs], sort_keys=True).encode()).hexdigest()
         metadata = self.cache / (key + ".json")
         body = self.cache / (key + ".bin")
+        if not metadata.exists() or not body.exists():
+            for cache in self.readonly_caches:
+                if (cache / (key + ".json")).exists() and (cache / (key + ".bin")).exists():
+                    metadata, body = cache / (key + ".json"), cache / (key + ".bin")
+                    break
+        if refresh_cache:
+            metadata, body = self.cache / (key + ".json"), self.cache / (key + ".bin")
         if not refresh_cache and metadata.exists() and body.exists():
             cached = json.loads(metadata.read_text(encoding="utf-8"))
             self.response_times[cached["url"]] = cached.get("fetched_at")
@@ -226,19 +247,31 @@ class CachedClient:
         host = urlsplit(url).netloc
         if host in self.stopped_hosts:
             raise SourceUnavailable(*self.stopped_hosts[host])
-        is_image_cdn = skip_robots or host in IMAGE_CDN_HOSTS or host.endswith(".ddimg.cn")
+        # Phase 6 observes robots on image origins as well as detail origins.
+        is_image_cdn = False
         if not is_image_cdn:
             if host not in self.robots:
                 robots_url = urljoin(url, "/robots.txt")
                 rules = RobotFileParser()
                 try:
                     response = self._send("GET", robots_url)
-                    if response.status_code in (401, 403, 429):
+                    for _ in range(5):
+                        if not response.is_redirect:
+                            break
+                        robots_url = urljoin(str(response.url), response.headers["location"])
+                        redirect_host = urlsplit(robots_url).netloc
+                        if redirect_host in self.stopped_hosts:
+                            raise SourceUnavailable(*self.stopped_hosts[redirect_host])
+                        with self.host_locks.setdefault(redirect_host, threading.RLock()):
+                            response = self._send("GET", robots_url)
+                    if response.status_code in (401, 403, 405, 429):
                         self.stopped_hosts[host] = (
                             "access_restricted",
                             f"robots HTTP {response.status_code}",
                         )
                         raise SourceUnavailable(*self.stopped_hosts[host])
+                    if response.is_redirect or response.status_code >= 500:
+                        raise SourceUnavailable("request_error", "robots unavailable")
                     lines = (
                         response.text.splitlines()
                         if response.is_success and "<html" not in response.text[:300].lower()
@@ -250,6 +283,7 @@ class CachedClient:
                     raise SourceUnavailable(*self.stopped_hosts[host]) from error
                 self.robots[host] = rules
             if not self.robots[host].can_fetch("BookPath-metadata-pilot", url):
+                self.stopped_hosts[host] = ("robots_disallowed", "URL disallowed by robots.txt")
                 raise SourceUnavailable("robots_disallowed", "URL disallowed by robots.txt")
             crawl_delay = self.robots[host].crawl_delay("BookPath-metadata-pilot") or self.robots[host].crawl_delay("*")
             if crawl_delay:
@@ -272,6 +306,17 @@ class CachedClient:
             if response.status_code in (401, 403, 405, 429):
                 self.stopped_hosts[host] = ("access_restricted", f"HTTP {response.status_code}")
                 raise SourceUnavailable(*self.stopped_hosts[host])
+            if response.is_redirect:
+                depth = redirect_depth
+                if depth >= 5:
+                    raise SourceUnavailable("request_error", "too many redirects")
+                target = urljoin(str(response.url), response.headers["location"])
+                redirected = dict(kwargs)
+                redirected.pop("params", None)
+                redirected.pop("data", None)
+                redirected.pop("json", None)
+                redirected["_redirect_depth"] = depth + 1
+                return self.request("GET", target, **redirected)
             if response.status_code >= 500 and attempt + 1 < max_attempts:
                 self.counts["retries"] += 1
                 time.sleep(3 * (attempt + 1))
@@ -357,13 +402,18 @@ def publisher_domains(book):
 
 
 def publisher_key(book):
-    value = book.get("publisher_name") or book["publisher"]
-    if "china machine press" in value.casefold():
+    value = (book.get("publisher_name") or book.get("publisher") or "").strip().rstrip(",， ")
+    lowered = value.casefold()
+    if "china machine press" in lowered:
         return "机械工业出版社"
-    if "tsinghua university press" in value.casefold():
+    if "tsinghua university press" in lowered:
         return "清华大学出版社"
-    if "publishing house of electronics industry" in value.casefold():
+    if "publishing house of electronics industry" in lowered:
         return "电子工业出版社"
+    if "southeast university press" in lowered:
+        return "东南大学出版社"
+    if "china electric power press" in lowered:
+        return "中国电力出版社"
     return value
 
 
@@ -489,9 +539,88 @@ def platform_candidates(client, book, source):
     return []
 
 
+def _api_markup(title, isbn, image, catalog_html, edition=None):
+    edition_line = f"<p>版次: {html.escape(str(edition))}</p>" if edition else ""
+    return (
+        f'<article id="book-metadata"><h1>{html.escape(title or "")}</h1>'
+        f'<p>ISBN: {html.escape(isbn or "")}</p>{edition_line}'
+        f'<img src="{html.escape(image or "", quote=True)}"></article>'
+        f'<div id="book-toc">{catalog_html or ""}</div>'
+    )
+
+
+def _format_isbn_hyphen(isbn, raw_isbn="", prefix_len=3):
+    raw_clean = (raw_isbn or "").strip()
+    if raw_clean and "-" in raw_clean and re.sub(r"[^\dXx]", "", raw_clean).upper() == isbn:
+        return raw_clean
+    if isbn and len(isbn) == 13 and isbn.startswith("9787"):
+        return f"{isbn[:3]}-{isbn[3]}-{isbn[4:4 + prefix_len]}-{isbn[4 + prefix_len:12]}-{isbn[12]}"
+    return isbn
+
+
 def source_page(client, url, source):
     if source in ("ituring", "epubit"):
         return platform_page(client, url, source)
+    if source == "publisher":
+        parsed = urlsplit(url)
+        host = parsed.hostname or ""
+        if host.endswith(("uestcp.com.cn", "xjtupress.com", "tjupress.com.cn", "shuizhishi.cn")):
+            from book_metadata_phase6 import source_page as phase6_page
+            return phase6_page(client, url, sys.modules[__name__])
+        if host.endswith("ptpress.com.cn") and "/api/app-api/" in parsed.path:
+            payload = client.get(url, headers={"tenant-id": "1", "Accept": "application/json"}).json()
+            data = payload.get("data") or {}
+            title = data.get("name") or ""
+            isbn = data.get("isbn") or ""
+            edition = data.get("edition") or ""
+            image = data.get("logoUrl") or ""
+            catalog = data.get("bookDirectory") or ""
+            if catalog and not re.search(r"<(?:p|br|div|li|ul|ol|span|strong|b)\b", catalog, re.I):
+                catalog = html.escape(catalog).replace("\r\n", "\n").replace("\n", "<br/>")
+            soup = BeautifulSoup(_api_markup(title, isbn, image, catalog, edition=edition), "lxml")
+            soup["metadata_api"] = url
+            return soup, url
+        if host == "api.pup.cn" and "/pkusite-web/book/get" in parsed.path:
+            payload = client.get(url).json()
+            data = payload.get("obj") or {}
+            title = (data.get("bookTitle") or "").strip()
+            version = str(data.get("bookVersion") or "").strip()
+            if version.isdigit() and int(version) > 0 and "版" not in title:
+                title = f"{title}（第{version}版）"
+            isbn = data.get("bookIsbn") or ""
+            cover_path = (data.get("bookCover") or "").strip()
+            image = (
+                cover_path
+                if cover_path.startswith(("http://", "https://"))
+                else f"https://api.pup.cn/filestore/{cover_path.lstrip('/')}"
+                if cover_path
+                else ""
+            )
+            catalog = html.escape(data.get("bookCatalog") or "").replace("\r\n", "\n").replace("\n", "<br/>")
+            soup = BeautifulSoup(_api_markup(title, isbn, image, catalog), "lxml")
+            soup["metadata_api"] = url
+            return soup, url
+        if host.endswith("cip.com.cn") and "/api/portal/books/" in parsed.path:
+            payload = client.get(
+                url,
+                headers={"Referer": "https://www.cip.com.cn/html/book-detail.html", "Accept": "application/json"},
+            ).json()
+            data = payload.get("Data") or {}
+            title = data.get("BookName") or ""
+            isbn = data.get("IsbnSerialCode") or data.get("IsbnCode") or ""
+            image = (data.get("CoverImage") or data.get("ThumbnailImage") or "").strip()
+            if not image:
+                book_code = (
+                    (data.get("InitBookCode") or "").strip()
+                    or (data.get("SpBookCode") or "").strip()
+                    or (data.get("BookCode") or "").strip()
+                )
+                if book_code:
+                    image = f"https://www.cip.com.cn/res/image?cd={book_code}&w=760&h=1080"
+            catalog = html.escape(data.get("Catalog") or "").replace("\r\n", "\n").replace("\n", "<br/>")
+            soup = BeautifulSoup(_api_markup(title, isbn, image, catalog), "lxml")
+            soup["metadata_api"] = url
+            return soup, url
     soup, final = page(client, url)
     if source == "dangdang":
         raw_html = str(soup)
@@ -575,12 +704,15 @@ def selected_assets(row):
 
 
 def toc_record(text, url):
+    from book_metadata_phase6 import classify_level
+
+    level = "detailed" if re.search(r"\b\d+[.．\ue010]\d+|(?:条目|條目|\bitem)\s*\d+", text, re.I) else "chapter_only" if TOC_NUMBER.search(text) else "unknown"
     return {
         "text": text,
         "url": url,
         "fetched_at": now(),
         "method": "published_text",
-        "level": "detailed" if re.search(r"\b\d+[.．\ue010]\d+|(?:条目|條目|\bitem)\s*\d+", text, re.I) else "chapter_only" if TOC_NUMBER.search(text) else "unknown",
+        "level": classify_level(text, level),
         "completeness": "excerpt"
         if re.search(r"(?:\.{3,}|…+)\s*$|目录节选|目錄節選|部分目录|查看完整目录|完整目錄請|(?:^|\n)\s*\d+(?:[.．]\d+)+\s*$", text)
         else "unchecked",
@@ -595,6 +727,9 @@ def aijiaocai_candidates(client, book):
 def publisher_candidates(client, book):
     publisher = publisher_key(book)
     isbn = book["isbn"]
+    if publisher.startswith(("电子科技大学出版社", "西安交通大学出版社", "天津大学出版社", "中国水利水电出版社")):
+        from book_metadata_phase6 import candidates
+        return candidates(client, book, sys.modules[__name__])
     if "清华大学出版社" in publisher:
         search = "https://www.tup.com.cn/booksCenter/booklist"
         lock = client.host_locks.setdefault(urlsplit(search).netloc, threading.RLock())
@@ -623,7 +758,47 @@ def publisher_candidates(client, book):
         return links(soup, base, r"/books/book/\d+\.htm")
     if "人民邮电出版社" in publisher:
         soup, base = page(client, query("https://www.ryjiaoyu.com/search", q=isbn))
-        return links(soup, base, r"/book/details/\d+")
+        ry_urls = links(soup, base, r"/book/details/\d+")
+        pt_urls = []
+        pt_terms = []
+        raw_isbn = (book.get("isbn_raw") or "").strip()
+        if raw_isbn and "-" in raw_isbn and re.sub(r"[^\dXx]", "", raw_isbn).upper() == isbn:
+            pt_terms.append(raw_isbn)
+        if isbn and isbn.startswith("9787115") and len(isbn) == 13:
+            pt_terms.append(_format_isbn_hyphen(isbn, raw_isbn=raw_isbn, prefix_len=3))
+        if isbn:
+            pt_terms.append(isbn)
+        for term in dict.fromkeys(pt_terms):
+            response = client.get(
+                query(
+                    "https://www.ptpress.com.cn/api/app-api/ws/bookInfo/getAppBookInfoList",
+                    pageNo=1,
+                    pageSize=8,
+                    keyword=term,
+                ),
+                headers={"tenant-id": "1", "Accept": "application/json"},
+            )
+            payload = response.json()
+            records = (payload.get("data") or {}).get("list") or []
+            for item in records[:3]:
+                code = (item.get("code") or "").strip()
+                if code:
+                    pt_urls.append(
+                        query("https://www.ptpress.com.cn/api/app-api/ws/bookInfo/getAppBookInfo", code=code)
+                    )
+            if pt_urls:
+                break
+        return list(dict.fromkeys([*ry_urls, *pt_urls]))
+    if "化学工业出版社" in publisher:
+        api_url = f"https://www.cip.com.cn/api/portal/books/{isbn}"
+        response = client.get(
+            api_url,
+            headers={"Referer": "https://www.cip.com.cn/html/book-detail.html", "Accept": "application/json"},
+        )
+        payload = response.json()
+        if payload.get("Success") and payload.get("Data"):
+            return [api_url]
+        return []
     if "科学出版社" in publisher:
         soup, base = page(client, query("https://www.ecsponline.com/search.php", keywords=isbn))
         return links(soup, base, r"goods\.php\?id=\d+")
@@ -692,6 +867,54 @@ def publisher_candidates(client, book):
             if box and isbn in re.sub(r"[-－\s]", "", box.get_text()):
                 matched.append(urljoin(base, a["href"]))
         return list(dict.fromkeys(matched))
+    if "北京大学出版社" in publisher:
+        pup_urls = []
+        try:
+            response = client.get(
+                query("https://api.pup.cn/pkusite-web/book/index", bookIsbn=isbn, pageNum=1, pageSize=5)
+            )
+            payload = response.json()
+            items = payload.get("obj") or []
+            pup_urls = [
+                query("https://api.pup.cn/pkusite-web/book/get", bookId=item["bookId"])
+                for item in items[:3]
+                if item.get("bookId")
+            ]
+        except httpx.HTTPStatusError as error:
+            if error.response.status_code != 404:
+                raise
+        if pup_urls:
+            return pup_urls
+        if "www.sinobook.com.cn" in client.stopped_hosts:
+            return []
+    if "中国人民大学出版社" in publisher:
+        terms = []
+        raw_isbn = (book.get("isbn_raw") or "").strip()
+        if raw_isbn and "-" in raw_isbn and re.sub(r"[^\dXx]", "", raw_isbn).upper() == isbn:
+            terms.append(raw_isbn)
+        if isbn and isbn.startswith("9787300") and len(isbn) == 13:
+            terms.append(_format_isbn_hyphen(isbn, raw_isbn=raw_isbn, prefix_len=3))
+        if isbn:
+            terms.append(isbn)
+        crup_urls = []
+        for term in dict.fromkeys(terms):
+            response = client.post(
+                "http://www.crup.com.cn/Book/BindCourseList",
+                data={"Keywords": term, "Page": "1", "OrderByType": "1", "Type": ""},
+            )
+            response.raise_for_status()
+            models = response.json().get("model") or []
+            exact = [
+                m for m in models
+                if m.get("ID") and normalize_isbn(m.get("ISBN"))[1] == isbn
+            ]
+            for item in (exact or models)[:3]:
+                if item.get("ID"):
+                    crup_urls.append(f"http://www.crup.com.cn/Book/TextDetail?doi={item['ID']}")
+            if crup_urls:
+                return list(dict.fromkeys(crup_urls))
+        if "www.sinobook.com.cn" in client.stopped_hosts:
+            return []
     if any(p in publisher for p in SINOBOOK_PUBLISHERS):
         terms = []
         raw_isbn = (book.get("isbn_raw") or "").strip()
@@ -774,7 +997,7 @@ def title_agrees(soup, title, isbn):
             return False
     else:
         regions = soup.select(
-            "#book-metadata, .ProdAttr, .book_info, .bookxq_detail, .book-detail-info, .course-detail-right, table.tblBrow, .right_list_count"
+            "#book-metadata, .ProdAttr, .book_info, .bookxq_detail, .book-detail-info, .book-detail, .course-detail-right, table.tblBrow, .right_list_count"
         )
         front = unicodedata.normalize(
             "NFKC",
@@ -801,14 +1024,20 @@ def title_agrees(soup, title, isbn):
             )
         if isbn13 != isbn:
             return False
-    edition_pattern = r"第\s*(\d+)\s*版"
+    from book_metadata_phase6 import number_key
+    edition_pattern = r"第\s*([零一二三四五六七八九十\d]+)\s*版"
     requested_edition = re.search(edition_pattern, unicodedata.normalize("NFKC", title))
     actual_edition = re.search(edition_pattern, unicodedata.normalize("NFKC", source_title))
-    if requested_edition and actual_edition and requested_edition[1] != actual_edition[1]:
+    if requested_edition and actual_edition and number_key(requested_edition[1]) != number_key(actual_edition[1]):
         return False
     requested_volume = re.search(r"([上中下])\s*[册冊卷]", title)
     actual_volume = re.search(r"([上中下])\s*[册冊卷]", source_title)
-    return not (requested_volume and actual_volume and requested_volume[1] != actual_volume[1])
+    if requested_volume and actual_volume and requested_volume[1] != actual_volume[1]:
+        return False
+    volume_pattern = r"第\s*([零一二三四五六七八九十\d]+)\s*[卷册冊]"
+    requested_part = re.search(volume_pattern, title)
+    actual_part = re.search(volume_pattern, source_title)
+    return not (requested_part and actual_part and number_key(requested_part[1]) != number_key(actual_part[1]))
 
 
 def cover_candidate(soup, base, isbn):
@@ -838,6 +1067,8 @@ def cover_candidate(soup, base, isbn):
         image = soup.select_one("img[src*='/bkimg/']")
     if image is None and domain.endswith("buptpress.com"):
         image = soup.select_one("img[src*='/bookimages/']")
+    if image is None and domain.endswith("crup.com.cn"):
+        image = soup.select_one("img[src*='/ShowPic/Show']")
     if image is None:
         image = soup.select_one("#book-metadata img")
     if image:
@@ -853,7 +1084,59 @@ def cover_candidate(soup, base, isbn):
     return None
 
 
-def toc_text(element):
+DEDICATED_TOC_PROSE_GUARD = re.compile(
+    r"内容简介|编辑推荐|作者简介|本书具有以下特色|本书以[“\"]", re.I
+)
+DEDICATED_TOC_HEAD_PATTERN = re.compile(
+    r"^(?:(?:实训|实例|实验|案例|项目|任务|专题|单元|模块)\s*[\d一二三四五六七八九十]+|"
+    r"第\s*\d+\s*计|第\s*[一二三四五六七八九十]+\s*套|第\s*[IVX]+\s*部分|"
+    r"[A-Z]\d{0,2}课|[A-Z]\d+(?:[.．]\d+)+|EX\d+_\d+)",
+    re.I,
+)
+DEDICATED_TOC_NUM_LINE = re.compile(r"^(?:\d{1,3}\s+[\u4e00-\u9fffA-Za-z]|\d{2}-\d{2}\s+\S)")
+DEDICATED_TOC_PAGE_TAIL = re.compile(r"(?:\s|[/\t]|\.{2,}|…+)(\d{1,4})\s*$")
+
+
+def _looks_like_structured_toc(text):
+    if DEDICATED_TOC_PROSE_GUARD.search(text):
+        return False
+    lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
+    if len(lines) < 4:
+        return False
+    lengths = [len(re.sub(r"\s+", "", ln)) for ln in lines]
+    if lengths[0] > 100 or (sum(lengths) / len(lengths)) > 45:
+        return False
+    period_ratio = sum("。" in ln for ln in lines) / len(lines)
+    if period_ratio >= 0.15:
+        return False
+    normalized_lines = [unicodedata.normalize("NFKC", ln) for ln in lines]
+    if sum(bool(DEDICATED_TOC_HEAD_PATTERN.match(ln)) for ln in normalized_lines) >= 2:
+        return True
+    if sum(bool(DEDICATED_TOC_NUM_LINE.match(ln)) for ln in normalized_lines) >= 3:
+        return True
+    pages = []
+    for ln in normalized_lines:
+        match = DEDICATED_TOC_PAGE_TAIL.search(ln)
+        if match:
+            val = int(match.group(1))
+            if 1 <= val <= 2500:
+                pages.append(val)
+    if len(pages) >= 4:
+        non_decreasing = sum(b >= a for a, b in zip(pages, pages[1:]))
+        if non_decreasing / (len(pages) - 1) >= 0.75:
+            return True
+    if (
+        len(lines) >= 10
+        and (sum(lengths) / len(lengths)) <= 25
+        and max(lengths) <= 50
+        and period_ratio == 0
+        and sum(ln.endswith(("篇", "部分", "章", "节")) for ln in lines) >= 2
+    ):
+        return True
+    return False
+
+
+def toc_text(element, *, dedicated=False):
     if element is None:
         return None
     lines = []
@@ -867,8 +1150,17 @@ def toc_text(element):
         if line and line not in ("目录", "目錄", "目次", "目錄大綱"):
             lines.append(line)
     text = "\n".join(lines)
+    if len(text) < 20:
+        return None
+    if any("。" in ln for ln in lines) and not _has_headed_toc_lines(text):
+        if not (dedicated and _looks_like_structured_toc(text)):
+            return None
     numbered = TOC_NUMBER.findall(unicodedata.normalize("NFKC", text))
-    return text if len(text) >= 20 and len(numbered) >= 2 else None
+    if len(numbered) >= 2:
+        return text
+    if dedicated and _looks_like_structured_toc(text):
+        return text
+    return None
 
 
 def _has_headed_toc_lines(text):
@@ -892,7 +1184,7 @@ def contents(client, soup, base):
             raise SourceUnavailable("unexpected_response", str(payload.get("msg")))
         data = payload.get("data") or {}
         catalog = data.get("bookCatalog") or chapter_list_html(data.get("catalog") or [])
-        text = toc_text(BeautifulSoup(f"<div>{catalog}</div>", "lxml").div)
+        text = toc_text(BeautifulSoup(f"<div>{catalog}</div>", "lxml").div, dedicated=True)
         return text, base
     if soup.get("dangdang_spu"):
         try:
@@ -928,7 +1220,7 @@ def contents(client, soup, base):
         divs = soup.select(".book_inner_content")
         for idx, p in enumerate(titles):
             if re.sub(r"\s+", "", p.get_text()) in {"目录", "图书目录"} and idx < len(divs):
-                text = toc_text(divs[idx])
+                text = toc_text(divs[idx], dedicated=True)
                 if text:
                     return text, base
         return None, None
@@ -936,17 +1228,19 @@ def contents(client, soup, base):
         for section in soup.select(".IntroSection"):
             heading = section.select_one("h2")
             if heading and heading.get_text(strip=True) in ("目次", "目錄", "目錄大綱"):
-                return toc_text(section.select_one(".SectionBody")), base
+                return toc_text(section.select_one(".SectionBody"), dedicated=True), base
         return None, None
     host = urlsplit(base).hostname or ""
     if host.endswith("xduph.com"):
-        text = toc_text(soup.select_one("ul#catalogul"))
-        return (text, base) if _has_headed_toc_lines(text) else (None, None)
+        text = toc_text(soup.select_one("ul#catalogul"), dedicated=True)
+        if text and (_has_headed_toc_lines(text) or _looks_like_structured_toc(text)):
+            return text, base
+        return None, None
     if host.endswith("bitpress.com.cn"):
-        text = toc_text(soup.select_one(".bookxq_ml"))
+        text = toc_text(soup.select_one(".bookxq_ml"), dedicated=True)
         return (text, base) if text else (None, None)
     if host.endswith("buaapress.com.cn"):
-        text = toc_text(soup.select_one("#section2"))
+        text = toc_text(soup.select_one("#section2"), dedicated=True)
         return (text, base) if text else (None, None)
     if host.endswith("51eds.com"):
         nav = soup.select_one(".textbook-introduce-nav")
@@ -956,42 +1250,52 @@ def contents(client, soup, base):
             lis = ul.find_all("li", recursive=False) if ul else []
             for sp, li in zip(spans, lis):
                 if re.sub(r"\s+", "", sp.get_text()) in {"目录", "图书目录"}:
-                    text = toc_text(li)
+                    text = toc_text(li, dedicated=True)
                     return (text, base) if _has_headed_toc_lines(text) else (None, None)
         return None, None
     if host.endswith("sinobook.com.cn"):
         for td in soup.select("td.tdCaptionD"):
             if "目录" in re.sub(r"\s+", "", td.get_text()):
                 tr_next = td.parent.find_next_sibling("tr") if td.parent else None
-                text = toc_text(tr_next)
+                text = toc_text(tr_next, dedicated=True)
                 return (text, base) if _has_headed_toc_lines(text) else (None, None)
         return None, None
     if host.endswith("buptpress.com"):
         for box in soup.select("div.book_introduce"):
             label = box.select_one("p.p_zdsa")
             if label and re.sub(r"\s+", "", label.get_text()) in {"目录介绍", "目录", "图书目录"}:
-                text = toc_text(box.select_one("div.book_introduce_count"))
+                text = toc_text(box.select_one("div.book_introduce_count"), dedicated=True)
                 return (text, base) if _has_headed_toc_lines(text) else (None, None)
         return None, None
+    if host.endswith("crup.com.cn"):
+        node = soup.select_one("div.dir-con[data-index='1']")
+        if node is None:
+            for cand in soup.select("div.dir-con"):
+                first = next((ln.strip() for ln in cand.get_text("\n", strip=True).splitlines() if ln.strip()), "")
+                if re.sub(r"\s+", "", first) in {"目录", "图书目录"}:
+                    node = cand
+                    break
+        text = toc_text(node, dedicated=True)
+        return (text, base) if text else (None, None)
     for node in soup.select(".tpml, #CHAPTERLIST, .catalogue-main, #book-toc"):
-        text = toc_text(node)
+        text = toc_text(node, dedicated=True)
         if text:
             return text, base
     heading = soup.select_one("#Intro5")
     if heading:
-        text = toc_text(heading.find_next_sibling(class_="SectionBody"))
+        text = toc_text(heading.find_next_sibling(class_="SectionBody"), dedicated=True)
         if text:
             return text, base
     linked = links(soup, base, r"(?:^|/)bookcatalog\?")
     if linked:
         detail, final = page(client, linked[0])
-        direct = toc_text(detail.select_one(".sub_0130 .article"))
+        direct = toc_text(detail.select_one(".sub_0130 .article"), dedicated=True)
         if direct:
             return direct, final
         heading = detail.find(string=re.compile(r"^\s*图书目录\s*$"))
         if heading:
             for parent in list(heading.parents)[:5]:
-                result = toc_text(parent)
+                result = toc_text(parent, dedicated=True)
                 if result:
                     return result, final
     for heading in soup.find_all(
@@ -1055,17 +1359,26 @@ def collect(client, book, source, output, extra_urls, previous=None, needs=None)
     if not domains:
         result["status"] = "source_unconfigured"
         return result
-    if not known_detail:
+    need_ptpress_fallback = (
+        source == "publisher"
+        and "人民邮电出版社" in publisher_key(book)
+        and bool(needs)
+        and bool(known_detail)
+        and "ptpress.com.cn" not in known_detail
+    )
+    if not known_detail or need_ptpress_fallback:
         try:
             candidates = list(
                 dict.fromkeys([*candidates, *source_candidates(client, book, source)])
             )
-            result["status"] = "not_found"
+            if not known_detail:
+                result["status"] = "not_found"
         except (httpx.HTTPError, SourceUnavailable, ValueError) as error:
             result["errors"].append(str(error))
-            result["status"] = getattr(error, "status", "request_error")
+            if not known_detail:
+                result["status"] = getattr(error, "status", "request_error")
     result["candidate_urls"] = list(dict.fromkeys(candidates))
-    for url in [url for url in candidates if allowed(url, domains)][:3]:
+    for url in [url for url in candidates if allowed(url, domains)][:6]:
         try:
             soup, final = source_page(client, url, source)
             if not allowed(final, domains) or not title_agrees(soup, book["title"], book["isbn"]):
@@ -1091,6 +1404,8 @@ def collect(client, book, source, output, extra_urls, previous=None, needs=None)
         }
         if soup.get("metadata_api"):
             result["metadata_api"] = soup["metadata_api"]
+        if soup.get("toc_excerpt_rejected"):
+            result["toc_completeness_note"] = soup["toc_excerpt_rejected"]
         if "cover" in needs and not result["cover"]:
             try:
                 image = cover_candidate(soup, final, book["isbn"])
@@ -1105,6 +1420,14 @@ def collect(client, book, source, output, extra_urls, previous=None, needs=None)
                 text, toc_url = contents(client, soup, final)
                 if text:
                     result["toc"] = toc_record(text, toc_url)
+                    if soup.get("published_directory_tree"):
+                        result["toc"]["method"] = "published_directory_tree"
+                        result["toc"]["front_matter_headings"] = json.loads(soup["front_matter_headings"])
+                        if soup.get("directory_raw_text") != text:
+                            result["toc"]["raw_text"] = soup["directory_raw_text"]
+                        if soup.get("directory_tree_detailed") == "True":
+                            result["toc"]["level"] = "detailed"
+                            result["toc"]["published_tree_has_children"] = True
                     result["toc"]["fetched_at"] = client.response_times.get(soup.get("toc_api") or soup.get("metadata_api") or toc_url)
                 image_toc = bool(soup.get("has_image_toc")) or any(
                     node.select_one("img") for node in soup.select(".tpml, #CHAPTERLIST, .catalogue-main, #book-toc")
@@ -1303,6 +1626,8 @@ def main():
     parser.add_argument("--reopen-phase2", action="store_true", help="Reopen missing records for Phase 2 (Sanmin retry, PHEI retry, XDUPH/BITPRESS/BUAA official adapters)")
     parser.add_argument("--reopen-phase3", action="store_true", help="Reopen missing records for Phase 3 (51EDS railway, Sinobook university presses, and Sanmin/PHEI residual errors)")
     parser.add_argument("--reopen-phase4", action="store_true", help="Reopen missing records for Phase 4 (BUPT Press official adapter)")
+    parser.add_argument("--reopen-phase5", action="store_true", help="Reopen missing records for Phase 5 (PUP/CIP/PTPRESS/CRUP official adapters and structured TOC parser fixes)")
+    parser.add_argument("--reopen-phase6", action="store_true", help="Upgrade degraded third-party TOCs through official adapters; apply lossless formatting")
     parser.add_argument("--sources", default=",".join(SOURCES))
     parser.add_argument("--interval", type=float, default=2.5)
     parser.add_argument("--sample-only", action="store_true")
@@ -1322,8 +1647,8 @@ def main():
             parser.error("--all cannot be combined with --baseline or --sample; use --reuse-from")
         from book_metadata_full import run_full
         return run_full(args, sys.modules[__name__])
-    if args.reuse_from or args.validate_only or args.recover_connection_refused or args.reopen_backfill or args.reopen_phase2 or args.reopen_phase3 or args.reopen_phase4:
-        parser.error("--reuse-from, --validate-only, --recover-connection-refused, --reopen-backfill, --reopen-phase2, --reopen-phase3, and --reopen-phase4 require --all")
+    if args.reuse_from or args.validate_only or args.recover_connection_refused or args.reopen_backfill or args.reopen_phase2 or args.reopen_phase3 or args.reopen_phase4 or args.reopen_phase5 or args.reopen_phase6:
+        parser.error("--reuse-from, --validate-only, --recover-connection-refused, --reopen-backfill, and --reopen-phase2 through --reopen-phase6 require --all")
     baseline_summary = None
     if args.baseline:
         if args.baseline.resolve() == args.output.resolve():

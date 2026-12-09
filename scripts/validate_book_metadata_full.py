@@ -66,6 +66,8 @@ def validate():
                 assert cover["path"].startswith(f"covers/{source}/")
                 assert full.digest(file) == cover["sha256"]
                 assert not adapters.COVER_PLACEHOLDER.search(cover["url"])
+                with Image.open(file) as verified_image:
+                    verified_image.verify()
                 with Image.open(file) as image:
                     assert image.size == (cover["width"], cover["height"])
                     assert file.suffix.lower() == {"JPEG": ".jpg", "PNG": ".png", "WEBP": ".webp", "GIF": ".gif"}[image.format]
@@ -96,7 +98,8 @@ def validate():
                 if found:
                     flags.append({"row": row["row"], "source": source, "issue": "possible_toc_contamination",
                                   "evidence": toc["text"][max(0, found.start()-70):found.end()+100]})
-                mix_found = toc_mix_pattern.search(toc["text"])
+                from book_metadata_phase6 import audit_text
+                mix_found = toc_mix_pattern.search(audit_text(toc))
                 first_line = next((ln.strip() for ln in toc["text"].splitlines() if ln.strip()), "")
                 first_compact = re.sub(r"\s+", "", first_line)
                 long_intro_head = len(first_compact) > 120 and not adapters.TOC_NUMBER.search(first_line)
@@ -136,6 +139,7 @@ def validate():
                                 "ratio": round(ratio, 3),
                             })
     duplicate_images = [items for items in fingerprints.values() if len({r["isbn"] for r in items}) > 1]
+    assert not duplicate_images, "Different ISBNs share a cover image hash"
 
     old_dir = full.ROOT / "outputs/book-metadata-pilot-20261130-v2"
     old = full.read_jsonl(old_dir / "metadata.jsonl")

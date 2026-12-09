@@ -176,7 +176,7 @@ class FullRunTests(unittest.TestCase):
         self.assertIn("1.1 会员登录功能实现", text)
         self.assertIn("1.2 网站地图", text)
 
-    def test_image_cdn_skips_robots_403_but_stops_on_image_403(self):
+    def test_image_cdn_observes_robots_restrictions(self):
         calls = []
 
         def respond(request):
@@ -191,12 +191,10 @@ class FullRunTests(unittest.TestCase):
             client = adapters.CachedClient(Path(temporary), 2.5)
             client.client.close()
             client.client = httpx.Client(transport=httpx.MockTransport(respond))
-            res = client.get("https://cdn-tiny.ryjiaoyu.com/ok.jpg", skip_robots=True)
-            self.assertEqual(res.status_code, 200)
-            self.assertNotIn("/robots.txt", calls)
             with self.assertRaises(adapters.SourceUnavailable) as ctx:
-                client.get("https://cdn-tiny.ryjiaoyu.com/blocked.jpg", skip_robots=True)
+                client.get("https://cdn-tiny.ryjiaoyu.com/ok.jpg", skip_robots=True)
             self.assertEqual(ctx.exception.status, "access_restricted")
+            self.assertEqual(calls, ["/robots.txt"])
             client.close()
 
     def test_phei_post_search_adapter(self):
@@ -920,6 +918,309 @@ class FullRunTests(unittest.TestCase):
             self.assertIn("www.sinobook.com.cn", state["stopped_hosts"])
             self.assertNotIn("www.buptpress.com", state["stopped_hosts"])
             self.assertEqual(state["source_stops"], {"dangdang": "HTTP 405"})
+
+    def test_publisher_key_cleans_trailing_commas_and_english_aliases(self):
+        self.assertEqual(adapters.publisher_key({"publisher": "东南大学出版社,"}), "东南大学出版社")
+        self.assertEqual(adapters.publisher_key({"publisher": "人民邮电出版社， "}), "人民邮电出版社")
+        self.assertEqual(adapters.publisher_key({"publisher": "China Machine Press,"}), "机械工业出版社")
+        self.assertEqual(adapters.publisher_key({"publisher": "Southeast University Press,"}), "东南大学出版社")
+        self.assertEqual(adapters.publisher_key({"publisher": "China Electric Power Press,"}), "中国电力出版社")
+
+    def test_dedicated_toc_text_accepts_structured_tocs_and_rejects_prose(self):
+        cases = [
+            "<div>实训1 主机发现与信息收集\t1<br/>实训2 SNMP服务信息收集与利用\t10<br/>实训3 文件上传渗透测试\t24<br/>实训4 Web渗透测试\t37</div>",
+            "<div>实例01 简易电子琴<br/>设计思路/硬件设计<br/>实例02 四路抢答器<br/>实例03 电子调光灯</div>",
+            "<div>A 入门篇<br/>A01课 基本概述 2<br/>A01.1 软件功能 2<br/>A01.2 应用场景 5<br/>A02课 进阶操作 10</div>",
+            "<div>01 我的三观 / 1<br/>面对世界 / 2<br/>面对社会 / 3<br/>面对人生 / 4<br/>价值取向 / 6</div>",
+            "<div>1 A Survey of Computer Graphics 25<br/>2 Computer Graphics Hardware 33<br/>3 Computer Graphics Software 59<br/>4 Output Primitives 85</div>",
+            "<div>IT系统建设方法论和架构篇<br/>我看IT系统四象限<br/>我看Oracle数据库版本演变史<br/>Oracle产品贵吗？<br/>Oracle标准服务贵吗？<br/>Oracle高级客户服务贵吗？<br/>设计开发和优化篇<br/>老生常谈性能优化<br/>再谈索引<br/>初识数据仓库</div>",
+        ]
+        for markup in cases:
+            node = adapters.BeautifulSoup(markup, "lxml").div
+            self.assertIsNotNone(adapters.toc_text(node, dedicated=True), msg=markup[:60])
+
+        prose = adapters.BeautifulSoup(
+            "<div>随着人工智能和大数据技术的迅猛发展，两者深度融合、协同赋能，已广泛应用于医疗、金融、教育等领域，深刻改变着社会生产模式与人们的生活方式。<br/>"
+            "本书以“理论与实践并重、技术与伦理结合”为编写理念，注重知识的系统性与前沿性。<br/>"
+            "本书具有以下特色。<br/>"
+            "（1）内容全面：涵盖AI发展、AIGC技术、Python编程、数据安全及应用案例，适合初学者及进阶学习者。</div>",
+            "lxml",
+        ).div
+        prose_chapter_summary = adapters.BeautifulSoup(
+            "<div>随着计算机技术的发展，立体视觉技术发挥着重要作用。<br/>"
+            "本书系统介绍立体视觉理论基础。全书共8章。第1章为绪论，对研究现状进行了论述。第2章为目标特征识别，内容包括特征概述。第3章为相机标定。</div>",
+            "lxml",
+        ).div
+        self.assertIsNone(adapters.toc_text(prose, dedicated=True))
+        self.assertIsNone(adapters.toc_text(prose, dedicated=False))
+        self.assertIsNone(adapters.toc_text(prose_chapter_summary, dedicated=True))
+        self.assertIsNone(adapters.toc_text(prose_chapter_summary, dedicated=False))
+        # dedicated=False keeps strict TOC_NUMBER >= 2 requirement
+        shixun = adapters.BeautifulSoup(cases[0], "lxml").div
+        self.assertIsNone(adapters.toc_text(shixun, dedicated=False))
+
+    def test_phase5_official_adapters_pup_cip_ptpress_crup_with_guards(self):
+        png_bytes = io.BytesIO()
+        adapters.Image.new("RGB", (180, 240), (30, 80, 160)).save(png_bytes, format="PNG")
+        valid_png = png_bytes.getvalue()
+
+        def respond(request):
+            host = request.url.host
+            path = request.url.path
+            if path == "/robots.txt":
+                return httpx.Response(404, request=request)
+            if host == "api.pup.cn":
+                if path == "/pkusite-web/book/index":
+                    return httpx.Response(200, json={"isSuccess": "true", "obj": [{"bookId": "pup-1"}]}, request=request)
+                if path == "/pkusite-web/book/get":
+                    bid = request.url.params.get("bookId")
+                    if bid == "pup-1":
+                        return httpx.Response(200, json={"isSuccess": "true", "obj": {
+                            "bookTitle": "Scrapy网络爬虫实战", "bookIsbn": "9787301320228", "bookVersion": "2",
+                            "bookCover": "/cover/default.png",
+                            "bookCatalog": "第1章 Scrapy简介 1\n1.1 概述 1\n第2章 实践 10",
+                        }}, request=request)
+                if path.startswith("/filestore/"):
+                    return httpx.Response(200, content=valid_png, headers={"Content-Type": "image/png"}, request=request)
+            if host == "www.cip.com.cn":
+                if path == "/api/portal/books/9787122367495":
+                    return httpx.Response(200, json={"Success": True, "Data": {
+                        "BookName": "图解交互设计", "IsbnCode": "9787122367495", "IsbnSerialCode": "978-7-122-36749-5",
+                        "InitBookCode": "Q367490", "Catalog": "第1章 交互设计 1\n1.1 基础 3\n第2章 实践 12",
+                    }}, request=request)
+                if path == "/res/image":
+                    return httpx.Response(200, content=valid_png, headers={"Content-Type": "image/png"}, request=request)
+            if host == "www.ptpress.com.cn":
+                if path == "/api/app-api/ws/bookInfo/getAppBookInfoList":
+                    kw = request.url.params.get("keyword")
+                    if kw == "978-7-115-52420-1":
+                        return httpx.Response(200, json={"code": 0, "data": {"list": [{"code": "pt-code-1"}]}}, request=request)
+                    return httpx.Response(200, json={"code": 0, "data": {"list": []}}, request=request)
+                if path == "/api/app-api/ws/bookInfo/getAppBookInfo":
+                    return httpx.Response(200, json={"code": 0, "data": {
+                        "name": "Excel数据处理与分析", "isbn": "978-7-115-52420-1", "edition": "中文版",
+                        "logoUrl": "https://cdn.ptpress.cn/52420.jpg",
+                        "bookDirectory": "第1章 导入数据 1\n1.1 文本导入 2\n第2章 录入数据 15",
+                    }}, request=request)
+            if host == "cdn.ptpress.cn":
+                return httpx.Response(200, content=valid_png, headers={"Content-Type": "image/png"}, request=request)
+            if host == "www.ryjiaoyu.com":
+                if path == "/search":
+                    return httpx.Response(200, text="<a href='/book/details/1001'>Excel</a>", request=request)
+                if path == "/book/details/1001":
+                    return httpx.Response(200, text="<html><h1>Excel数据处理与分析</h1><p>ISBN: 978-7-115-52420-1</p></html>", request=request)
+            if host == "www.crup.com.cn":
+                if path == "/Book/BindCourseList":
+                    return httpx.Response(200, json={"model": [{"ID": "crup-1", "ISBN": "978-7-300-29210-6"}]}, request=request)
+                if path == "/Book/TextDetail":
+                    return httpx.Response(200, text="""
+                        <html><body>
+                          <h2>more 相关图书</h2>
+                          <div class="book-detail">
+                            <div class="book-title"><span>Python商业数据分析</span></div>
+                            <ul><li>ISBN：978-7-300-29210-6</li></ul>
+                          </div>
+                          <img src="/ShowPic/Show?vpath=/fzfm/xiao/52818.jpg&vtag=1&ptype=0"/>
+                          <div class="dir-con" data-index="1">目录<br/>第1章 引言 / 1<br/>第2章 Python简介 / 7<br/>2.1 发展历程 / 7</div>
+                        </body></html>
+                    """, request=request)
+                if path == "/ShowPic/Show":
+                    return httpx.Response(200, content=valid_png, headers={"Content-Type": "image/png"}, request=request)
+            return httpx.Response(404, request=request)
+
+        with tempfile.TemporaryDirectory() as temporary, patch.object(adapters.time, "sleep"):
+            out = Path(temporary)
+            client = adapters.CachedClient(out, 2.5)
+            client.client.close()
+            client.client = httpx.Client(transport=httpx.MockTransport(respond))
+
+            # 1. PUP: edition conflict rejected; matching edition accepted; default.png placeholder rejected
+            pup_conflict = {"row": 1, "publisher": "北京大学出版社", "isbn": "9787301320228", "isbn_raw": "978-7-301-32022-8", "title": "Scrapy网络爬虫实战 第1版"}
+            res_conflict = adapters.collect(client, pup_conflict, "publisher", out, {})
+            self.assertEqual(res_conflict["status"], "version_unverified")
+
+            pup_ok = {"row": 2, "publisher": "北京大学出版社", "isbn": "9787301320228", "isbn_raw": "978-7-301-32022-8", "title": "Scrapy网络爬虫实战 第2版"}
+            res_pup = adapters.collect(client, pup_ok, "publisher", out, {})
+            self.assertEqual(res_pup["status"], "matched")
+            self.assertIsNone(res_pup["cover"])
+            self.assertIn("第1章 Scrapy简介 1", res_pup["toc"]["text"])
+
+            # 2. CIP: BookCode -> /res/image + Catalog
+            cip_book = {"row": 3, "publisher": "化学工业出版社", "isbn": "9787122367495", "isbn_raw": "978-7-122-36749-5", "title": "图解交互设计"}
+            res_cip = adapters.collect(client, cip_book, "publisher", out, {})
+            self.assertEqual(res_cip["status"], "matched")
+            self.assertIsNotNone(res_cip["cover"])
+            self.assertIn("第1章 交互设计 1", res_cip["toc"]["text"])
+
+            # 3. PTPRESS fallback when ryjiaoyu known_detail lacks TOC
+            ry_prev = {**adapters.empty_result("matched"), "detail_url": "https://www.ryjiaoyu.com/book/details/1001", "cover": {"path": "covers/publisher/prev.jpg"}}
+            pt_book = {"row": 4, "publisher": "人民邮电出版社", "isbn": "9787115524201", "isbn_raw": "978-7-115-52420-1", "title": "Excel数据处理与分析"}
+            res_pt = adapters.collect(client, pt_book, "publisher", out, {}, previous=ry_prev, needs={"toc"})
+            self.assertEqual(res_pt["status"], "matched")
+            self.assertEqual(res_pt["cover"]["path"], "covers/publisher/prev.jpg")
+            self.assertIn("第1章 导入数据 1", res_pt["toc"]["text"])
+
+            # 4. CRUP: .book-title > span + .book-detail + div.dir-con + /ShowPic/Show
+            crup_book = {"row": 5, "publisher": "中国人民大学出版社", "isbn": "9787300292106", "isbn_raw": "978-7-300-29210-6", "title": "Python商业数据分析"}
+            res_crup = adapters.collect(client, crup_book, "publisher", out, {})
+            self.assertEqual(res_crup["status"], "matched")
+            self.assertIsNotNone(res_crup["cover"])
+            self.assertIn("第1章 引言 / 1", res_crup["toc"]["text"])
+            client.close()
+
+    def test_reopen_phase5_idempotent_and_preserves_complete_and_restricted(self):
+        books = [
+            {"row": 2, "catalog_id": "0", "title": "CompletePUP", "publisher": "北京大学出版社",
+             "year": "2021", "volume": "", "isbn": "9787301000001", "isbn10": None,
+             "isbn_raw": "978-7-301-00000-1", "isbn_invalid": None, "author": None},
+            {"row": 3, "catalog_id": "1", "title": "MissingPUP", "publisher": "北京大学出版社",
+             "year": "2021", "volume": "", "isbn": "9787301000002", "isbn10": None,
+             "isbn_raw": "978-7-301-00000-2", "isbn_invalid": None, "author": None},
+            {"row": 4, "catalog_id": "2", "title": "MissingCIP", "publisher": "化学工业出版社",
+             "year": "2021", "volume": "", "isbn": "9787122000003", "isbn10": None,
+             "isbn_raw": "978-7-122-00000-3", "isbn_invalid": None, "author": None},
+            {"row": 5, "catalog_id": "3", "title": "MatchedPHEINoToc", "publisher": "电子工业出版社",
+             "year": "2021", "volume": "", "isbn": "9787121000004", "isbn10": None,
+             "isbn_raw": "978-7-121-00000-4", "isbn_invalid": None, "author": None},
+            {"row": 6, "catalog_id": "4", "title": "OtherWater", "publisher": "中国水利水电出版社",
+             "year": "2021", "volume": "", "isbn": "9787517000005", "isbn10": None,
+             "isbn_raw": "978-7-5170-0000-5", "isbn_invalid": None, "author": None},
+        ]
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary); workbook = root / "fixture.xlsx"; workbook.write_bytes(b"fixture")
+            output = root / "output"; output.mkdir()
+            fp = full.digest(workbook)
+            adapters.write_json(output / "input-manifest.json", {
+                "path": str(workbook.resolve()), "sha256": fp, "size_bytes": 7, "count": 5,
+                "started_at": "2026-12-01T00:00:00+00:00", "started_epoch": time.time(),
+            })
+            adapters.write_json(output / "client-state.json", {
+                "network": {},
+                "stopped_hosts": {
+                    "www.tenlong.com.tw": ["access_restricted", "HTTP 403"],
+                    "www.sinobook.com.cn": ["access_restricted", "HTTP 403"],
+                    "www.phei.com.cn": ["request_error", "robots request failed"],
+                },
+                "source_stops": {"dangdang": "HTTP 405", "publisher:电子工业出版社": "timeout"},
+                "source_failures": {"dangdang": 3, "publisher:电子工业出版社": 3},
+            })
+            for idx, book in enumerate(books):
+                cov = {"path": "covers/publisher/ok.jpg", "url": "https://ex/ok.jpg", "sha256": "abc"} if idx in (0, 3) else None
+                toc = {"text": "第1章 a\n1.1 b\n第2章 c", "url": "https://ex/b", "level": "detailed", "completeness": "unchecked"} if idx == 0 else None
+                for s in adapters.SOURCES:
+                    res = adapters.empty_result("not_found")
+                    if s == "publisher":
+                        if idx == 0:
+                            res = {"status": "matched", "detail_url": "https://ex/b", "cover": cov, "toc": toc, "errors": []}
+                        elif idx == 1:
+                            res = adapters.empty_result("access_restricted")
+                        elif idx == 2:
+                            res = adapters.empty_result("no_official_url")
+                        elif idx == 3:
+                            res = {"status": "matched", "detail_url": "https://ex/phei", "cover": cov, "toc": None, "errors": []}
+                    elif s == "dangdang" and idx != 0:
+                        res = adapters.empty_result("source_suspended")
+                    elif s == "tenlong":
+                        res = adapters.empty_result("access_restricted")
+                    full.append_event(output / "progress.jsonl", {
+                        "event": "source", "key": [book["row"], book["isbn"]], "input_sha256": fp, "source": s, "result": res,
+                    })
+                full.append_event(output / "progress.jsonl", {"event": "complete", "key": [book["row"], book["isbn"]], "input_sha256": fp})
+
+            args = SimpleNamespace(workbook=workbook, output=output, sources=",".join(adapters.SOURCES),
+                                   seed=1, resume=True, validate_only=False, sample_only=False,
+                                   reuse_from=[], interval=2.5, urls=None, workers=1, reopen_phase5=True)
+            calls = []
+
+            def fake_collect(client, book, source, *a, **kw):
+                calls.append((book["row"], source))
+                return adapters.empty_result("not_found")
+
+            with patch.object(full, "WORKBOOK", workbook), patch.object(full, "OUTPUT", output), \
+                 patch.object(full, "EXPECTED", 5), patch.object(adapters, "read_sample", return_value=(5, books)), \
+                 patch.object(adapters, "collect", side_effect=fake_collect), \
+                 patch.object(adapters, "validate_assets", return_value={"verified_cover_files": 0}), \
+                 contextlib.redirect_stdout(io.StringIO()):
+                full.run_full(args, adapters)
+                self.assertEqual(sorted(calls), [(3, "publisher"), (4, "publisher"), (5, "publisher")])
+                calls.clear()
+                full.run_full(args, adapters)
+                self.assertEqual(calls, [])
+            state = json.loads((output / "client-state.json").read_text(encoding="utf-8"))
+            self.assertIn("www.tenlong.com.tw", state["stopped_hosts"])
+            self.assertIn("www.sinobook.com.cn", state["stopped_hosts"])
+            self.assertNotIn("www.phei.com.cn", state["stopped_hosts"])
+            self.assertEqual(state["source_stops"], {"dangdang": "HTTP 405"})
+
+    def test_resume_migrates_manifest_sha256_only_when_catalog_core_identical(self):
+        books = [
+            {"row": 2, "catalog_id": "0", "title": "BookA", "publisher": "清华大学出版社",
+             "year": "2021", "volume": "", "isbn": "9787302000001", "isbn10": None,
+             "isbn_raw": "978-7-302-00000-1", "isbn_invalid": None, "author": None},
+            {"row": 3, "catalog_id": "1", "title": "BookB", "publisher": "化学工业出版社",
+             "year": "2022", "volume": "", "isbn": "9787122000002", "isbn10": None,
+             "isbn_raw": "978-7-122-00000-2", "isbn_invalid": None, "author": None},
+        ]
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            workbook = root / "fixture.xlsx"
+            workbook.write_bytes(b"v1-workbook")
+            old_fp = full.digest(workbook)
+            output = root / "output"
+            output.mkdir()
+            adapters.write_json(output / "input-manifest.json", {
+                "path": str(workbook.resolve()), "sha256": old_fp, "size_bytes": 11, "count": 2,
+                "started_at": "2026-11-30T00:00:00+00:00", "started_epoch": time.time(),
+            })
+            adapters.write_json(output / "input.json", books)
+            for idx, book in enumerate(books):
+                cov = {"path": "covers/publisher/ok.jpg", "url": "https://ex/ok.jpg", "sha256": "abc"}
+                toc = {"text": "第1章 a\n1.1 b\n第2章 c", "url": "https://ex/b", "level": "detailed", "completeness": "unchecked"}
+                for s in adapters.SOURCES:
+                    res = (
+                        {"status": "matched", "detail_url": "https://ex/b", "cover": cov, "toc": toc, "errors": []}
+                        if (s == "publisher" and idx == 0)
+                        else adapters.empty_result("not_found")
+                    )
+                    full.append_event(output / "progress.jsonl", {
+                        "event": "source", "key": [book["row"], book["isbn"]], "input_sha256": old_fp, "source": s, "result": res,
+                    })
+                if idx == 0:
+                    full.append_event(output / "progress.jsonl", {"event": "import", "key": [book["row"], book["isbn"]], "input_sha256": old_fp, "record": {"record_id": f"{old_fp[:16]}:excel:2"}})
+                full.append_event(output / "progress.jsonl", {"event": "complete", "key": [book["row"], book["isbn"]], "input_sha256": old_fp})
+
+            # Scenario 1: workbook bytes changed (e.g. new column), core book fields identical -> migrate safely
+            workbook.write_bytes(b"v2-workbook-with-extra-column")
+            new_fp = full.digest(workbook)
+            args = SimpleNamespace(workbook=workbook, output=output, sources=",".join(adapters.SOURCES),
+                                   seed=1, resume=True, validate_only=False, sample_only=False,
+                                   reuse_from=[], interval=2.5, urls=None, workers=1, reopen_phase5=True)
+            calls = []
+
+            def fake_collect(client, book, source, *a, **kw):
+                calls.append((book["row"], source))
+                return adapters.empty_result("not_found")
+
+            with patch.object(full, "WORKBOOK", workbook), patch.object(full, "OUTPUT", output), \
+                 patch.object(full, "EXPECTED", 2), patch.object(adapters, "read_sample", return_value=(2, books)), \
+                 patch.object(adapters, "collect", side_effect=fake_collect), \
+                 patch.object(adapters, "validate_assets", return_value={"verified_cover_files": 0}), \
+                 contextlib.redirect_stdout(io.StringIO()):
+                full.run_full(args, adapters)
+                self.assertEqual(calls, [(3, "publisher")])
+            migrated = json.loads((output / "input-manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual(migrated["sha256"], new_fp)
+            self.assertEqual(migrated["historical_sha256s"], [old_fp])
+            persisted = full.read_jsonl(output / "metadata.jsonl")
+            self.assertTrue(all(r["record_id"].startswith(new_fp[:16]) for r in persisted))
+
+            # Scenario 2: workbook bytes changed AND a core title changed -> reject!
+            workbook.write_bytes(b"v3-workbook-changed-title")
+            altered_books = [dict(books[0], title="BookA-Modified"), books[1]]
+            with patch.object(full, "WORKBOOK", workbook), patch.object(full, "OUTPUT", output), \
+                 patch.object(full, "EXPECTED", 2), patch.object(adapters, "read_sample", return_value=(2, altered_books)):
+                with self.assertRaisesRegex(ValueError, "Checkpoint belongs to a different input file"):
+                    full.run_full(args, adapters)
 
 
 if __name__ == "__main__":

@@ -39,6 +39,8 @@ uploads/
 /outputs/book-metadata-pilot-*/metadata.jsonl
 /outputs/book-metadata-pilot-*/results.csv
 /outputs/book-metadata-pilot-*/*.log
+/outputs/book-metadata-phase5-pilot-*/
+/outputs/book-metadata-phase6-pilot-*/
 
 # Full catalog artifacts remain local; keep summary.json reviewable.
 /outputs/book-metadata-full-*/covers/
@@ -56,6 +58,7 @@ uploads/
 /outputs/book-metadata-full-*/audit-*.json
 /outputs/book-metadata-backfill-pilot-*/
 /outputs/book-metadata-full-*-backup-*/
+/outputs/trae-pending-review-*/
 
 # Recommendation evaluation artifacts stay local; keep the final report reviewable.
 /output/recommendation-evaluation/*/*
