@@ -8,6 +8,11 @@ from sqlalchemy import desc, select
 
 from app.db.models import DataVersion, DataVersionStatus
 from app.db.session import SessionLocal
+from app.pipelines.book_metadata import (
+    DEFAULT_MAX_WIDTH,
+    DEFAULT_QUALITY,
+    backfill_book_metadata,
+)
 from app.pipelines.book_purposes import backfill_book_purposes
 from app.pipelines.content_orientation import backfill_content_orientation
 from app.pipelines.import_excel import ExcelLibraryImporter, report_as_dict
@@ -60,6 +65,19 @@ def build_parser() -> argparse.ArgumentParser:
     purpose_parser.add_argument(
         "--version", type=UUID, help="data version UUID; defaults to latest published"
     )
+    metadata_parser = subparsers.add_parser(
+        "backfill-book-metadata",
+        help="backfill book covers and tables of contents from collected metadata directory",
+    )
+    metadata_parser.add_argument("source_dir", type=Path)
+    metadata_parser.add_argument(
+        "--version", type=UUID, help="data version UUID; defaults to latest published"
+    )
+    metadata_parser.add_argument("--cover-dir", type=Path)
+    metadata_parser.add_argument("--max-width", type=int, default=DEFAULT_MAX_WIDTH)
+    metadata_parser.add_argument("--quality", type=int, default=DEFAULT_QUALITY)
+    metadata_parser.add_argument("--dry-run", action="store_true")
+    metadata_parser.add_argument("--reindex", action="store_true")
     demo_parser = subparsers.add_parser("seed-demo", help="create two idempotent demo students")
     demo_parser.add_argument("--password-env", default="BOOKPATH_DEMO_PASSWORD")
     subparsers.add_parser(
@@ -131,6 +149,28 @@ def main() -> int:
             except ValueError as exc:
                 raise SystemExit(str(exc)) from exc
         print(json.dumps({"data_version_id": str(version_id), **report}, ensure_ascii=False))
+        return 0
+    if args.command == "backfill-book-metadata":
+        with SessionLocal() as session:
+            version_id = resolve_data_version(session, args.version)
+            try:
+                report = backfill_book_metadata(
+                    session,
+                    version_id,
+                    args.source_dir,
+                    cover_dir=args.cover_dir,
+                    max_width=args.max_width,
+                    quality=args.quality,
+                    dry_run=args.dry_run,
+                )
+            except (ValueError, RuntimeError) as exc:
+                raise SystemExit(str(exc)) from exc
+            if args.reindex:
+                if args.dry_run:
+                    report["reindex_skipped"] = True
+                else:
+                    report["indexed"] = BookIndexService(session).build(version_id)
+        print(json.dumps(report, ensure_ascii=False, indent=2))
         return 0
     if args.command == "seed-demo":
         password = os.getenv(args.password_env)
