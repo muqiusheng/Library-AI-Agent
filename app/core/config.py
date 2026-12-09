@@ -35,6 +35,7 @@ class Settings(BaseSettings):
     chroma_collection_prefix: str = "bookpath"
     embedding_model: str = "BAAI/bge-small-zh-v1.5"
     import_upload_directory: Path = Path("data/uploads")
+    book_cover_directory: Path = Path("data/uploads/covers")
     import_max_bytes: int = 64 * 1024 * 1024
 
     jwt_secret: str = Field(default="change-me-before-deployment-32chars", min_length=32)

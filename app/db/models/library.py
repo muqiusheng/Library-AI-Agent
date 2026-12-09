@@ -63,6 +63,7 @@ class Book(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     publisher: Mapped[str | None] = mapped_column(String(255))
     publication_year: Mapped[int | None] = mapped_column(Integer)
     description: Mapped[str | None] = mapped_column(Text)
+    toc: Mapped[str | None] = mapped_column(Text)
     content_orientation: Mapped[str | None] = mapped_column(String(16))
     purpose_tags: Mapped[list[str] | None] = mapped_column(JSONB)
     pages: Mapped[int | None] = mapped_column(Integer)

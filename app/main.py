@@ -21,6 +21,7 @@ from app.api.v1.engagement import router as engagement_router
 from app.api.v1.evaluations import router as evaluations_router
 from app.api.v1.health import router as health_router
 from app.api.v1.learning_paths import router as learning_paths_router
+from app.api.v1.media import router as media_router
 from app.api.v1.profile import router as profile_router
 from app.api.v1.reading_interest import router as reading_interest_router
 from app.api.v1.recommendations import router as recommendations_router
@@ -38,6 +39,7 @@ async def lifespan(_: FastAPI):
     settings = get_settings()
     Path(settings.chroma_persist_directory).mkdir(parents=True, exist_ok=True)
     Path(settings.import_upload_directory).mkdir(parents=True, exist_ok=True)
+    Path(settings.book_cover_directory).mkdir(parents=True, exist_ok=True)
     with SessionLocal() as session:
         bootstrap_admin(session, settings)
         SystemConfigService(session).get_ai_provider_status()
@@ -105,6 +107,7 @@ def create_app() -> FastAPI:
     application.include_router(reservations_router)
     application.include_router(admin_system_router)
     application.include_router(evaluations_router)
+    application.include_router(media_router)
     return application
 
 

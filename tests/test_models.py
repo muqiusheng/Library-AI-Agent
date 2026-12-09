@@ -1,7 +1,8 @@
+from sqlalchemy import Text
 from sqlalchemy.orm import configure_mappers
 
 from app.db.base import Base
-from app.db.models import User
+from app.db.models import Book, User
 
 EXPECTED_TABLES = {
     "reading_interests",
@@ -45,3 +46,11 @@ def test_user_role_is_persisted_as_contract_value() -> None:
 def test_user_relationships_delete_owned_profile_data() -> None:
     assert "delete-orphan" in User.profile.property.cascade
     assert "delete-orphan" in User.memories.property.cascade
+
+
+def test_book_has_cover_url_and_toc_columns() -> None:
+    columns = Book.__table__.c
+    for name in ("cover_url", "toc"):
+        assert name in columns
+        assert columns[name].nullable is True
+        assert isinstance(columns[name].type, Text)
