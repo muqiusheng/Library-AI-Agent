@@ -20,6 +20,7 @@ class CatalogBook(BaseModel):
     isbn: str | None
     publisher: str | None
     publication_year: int | None
+    cover_url: str | None = None
     holdings_count: int
     available_count: int
 

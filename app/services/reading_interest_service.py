@@ -86,6 +86,7 @@ class ReadingInterestService:
             "title": book.title,
             "responsible_person": book.responsible_person,
             "isbn": book.isbn13 or book.isbn10,
+            "cover_url": book.cover_url,
             "holdings_count": len(book.holdings),
             "available_count": sum(
                 h.book_status == "available" and h.circulation_status == "lendable"

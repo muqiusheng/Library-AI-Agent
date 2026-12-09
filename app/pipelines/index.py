@@ -3,6 +3,7 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
+from app.core.book_toc import summarize_toc
 from app.core.content_orientation import ORIENTATION_LABELS
 from app.db.models import Book
 from app.integrations.embeddings.bge import BGEEmbeddingProvider
@@ -59,15 +60,17 @@ class BookIndexService:
         for tag in book.tags:
             grouped.setdefault(tag.tag_type, []).append(tag.tag_value)
         difficulty_stage = grouped.get("difficulty", []) + grouped.get("learning_stage", [])
-        return "\n".join(
-            (
-                f"题名：{book.title}",
-                f"责任者：{book.responsible_person or ''}",
-                f"出版社与年份：{book.publisher or ''} {book.publication_year or ''}",
-                f"简介：{book.description or ''}",
-                f"内容取向：{ORIENTATION_LABELS.get(book.content_orientation, '未标注')}",
-                f"主题：{'、'.join(grouped.get('topic', []))}",
-                f"难度与阶段：{'、'.join(difficulty_stage)}",
-                f"内容风格：{'、'.join(grouped.get('content_style', []))}",
-            )
-        )
+        lines = [
+            f"题名：{book.title}",
+            f"责任者：{book.responsible_person or ''}",
+            f"出版社与年份：{book.publisher or ''} {book.publication_year or ''}",
+            f"简介：{book.description or ''}",
+            f"内容取向：{ORIENTATION_LABELS.get(book.content_orientation, '未标注')}",
+            f"主题：{'、'.join(grouped.get('topic', []))}",
+            f"难度与阶段：{'、'.join(difficulty_stage)}",
+            f"内容风格：{'、'.join(grouped.get('content_style', []))}",
+        ]
+        toc_summary = summarize_toc(book.toc, max_chars=300)
+        if toc_summary:
+            lines.append(f"目录摘要：{toc_summary}")
+        return "\n".join(lines)

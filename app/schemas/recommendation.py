@@ -34,6 +34,7 @@ class RecommendationCard(BaseModel):
     publisher: str | None
     publication_year: int | None
     description: str | None
+    cover_url: str | None = None
     content_orientation: ContentOrientation | None = None
     topics: list[str]
     difficulty: str

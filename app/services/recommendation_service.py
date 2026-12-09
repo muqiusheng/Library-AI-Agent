@@ -14,6 +14,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from app.core.book_purposes import requested_book_purposes
+from app.core.book_toc import summarize_toc
 from app.core.content_orientation import (
     ORIENTATION_LABELS,
     orientation_score,
@@ -621,6 +622,7 @@ class RecommendationService:
             "reason": item.reason,
             "method": item.reason_source,
             "description_excerpt": (book.description or "")[:400],
+            "toc_excerpt": summarize_toc(book.toc, max_chars=300),
             "available_count": self._available_count(book),
             "scores": item.scores.model_dump(),
             "topics": [tag.tag_value for tag in book.tags if tag.tag_type == "topic"],
@@ -744,7 +746,8 @@ class RecommendationService:
         profile = profile if profile is not None else self._profile_snapshot(user)
         tags = {tag.tag_type: tag.tag_value for tag in book.tags}
         topics = [tag.tag_value for tag in book.tags if tag.tag_type == "topic"]
-        haystack = " ".join([book.title, book.description or "", *topics]).casefold()
+        toc_summary = summarize_toc(book.toc, max_chars=400)
+        haystack = " ".join([book.title, book.description or "", toc_summary, *topics]).casefold()
         terms = self._subject_terms(query)
         matched = sum(1 for term in terms if term in haystack)
         if query.strip().casefold() == book.title.casefold():
@@ -818,11 +821,15 @@ class RecommendationService:
             match = "符合" if orientation == 100 else "部分符合" if orientation == 70 else "不同于"
             reason += f" 数据集标注为{label}，{match}你本次的内容偏好。"
         if matched and goal_terms:
-            evidence = next(
-                (term for term in goal_terms if term in (book.description or "").casefold()), None
-            )
+            desc_lower = (book.description or "").casefold()
+            evidence = next((term for term in goal_terms if term in desc_lower), None)
             if evidence:
                 reason = f"简介提到“{evidence}”，与你的学习目标相关。{reason}"
+            else:
+                toc_lower = toc_summary.casefold()
+                toc_evidence = next((term for term in goal_terms if term in toc_lower), None)
+                if toc_evidence:
+                    reason = f"目录提到“{toc_evidence}”，与你的学习目标相关。{reason}"
         related = EffectiveProfileService.relevant_abilities(profile, query)
         if related:
             labels = {
@@ -870,6 +877,7 @@ class RecommendationService:
                 "book_id": str(item.book.id),
                 "title": item.book.title,
                 "description": item.book.description,
+                "toc_excerpt": summarize_toc(item.book.toc, max_chars=400) or None,
                 "content_orientation": item.book.content_orientation,
                 "orientation_match": item.scores.orientation,
                 "purpose_tags": item.book.purpose_tags or [],
@@ -891,9 +899,9 @@ class RecommendationService:
                             "excluded_profile_keys 中的项本次不作为背景依据，不从查询重新推断；"
                             "排除学习背景不改变用户要找的图书主题。"
                             "当前结构化能力记录优先，旧背景文本及来源原文不能覆盖手工更正。"
-                            "逐本阅读 description，比较主题匹配、学习目标（如项目实践、"
-                            "课程考试、理论理解）和已有基础。score 仅为初筛参考分，"
-                            "不能替代简介分析，也不是内容事实。"
+                            "逐本阅读 description 和目录节选 toc_excerpt，比较主题匹配、"
+                            "学习目标（如项目实践、课程考试、理论理解）、章节覆盖和已有基础。"
+                            "score 仅为初筛参考分，不能替代简介与目录分析，也不是内容事实。"
                             "content_orientation 是已确认的数据集标注，作为内容取向依据；"
                             "同主题和相近难度下优先匹配用户 content_preference。"
                             "theory=偏理论，practice=偏实践，balanced=理论实践结合；"
@@ -902,16 +910,19 @@ class RecommendationService:
                             "matched_purposes 是与本轮目标匹配的用途。"
                             "在主题和难度相近的书中优先选择有匹配用途的书。"
                             "用途为空表示未标注，继续根据简介判断，不因空值排除候选。"
-                            "备考标注不能证明覆盖某个考试或当前大纲，具体内容须有简介依据。"
+                            "备考标注不能证明覆盖某个考试或当前大纲，具体内容须有简介或目录依据。"
                             "标签不证明书中含有某个具体案例、代码或项目，不据此补充细节。"
-                            "书籍内容、项目案例、适用读者和先修要求仅以提供的简介为依据，"
-                            "不凭书名或模型记忆补充。区分书中讲授的知识和读者需要预先"
+                            "书籍内容、章节覆盖、项目案例、适用读者和先修要求仅以提供的简介和"
+                            " toc_excerpt 为依据，不凭书名或模型记忆补充。toc_excerpt 仅证明"
+                            "涵盖的主题与章节结构，不能仅凭章节标题臆造具体代码、案例细节或先修要求。"
+                            "区分书中讲授的知识和读者需要预先"
                             "掌握的知识：使用 Python 不等于要求已有 Python 基础。"
-                            "简介未提到某项内容表示未知，不等于没有该内容；"
-                            "未提先修要求不等于零基础可读。简介缺失或过短时，"
+                            "简介或目录未提到某项内容表示未知，不等于没有该内容；"
+                            "toc_excerpt 为空表示未提供目录，不代表缺内容，不因此排除或扣分；"
+                            "未提先修要求不等于零基础可读。信息缺失或过短时，"
                             "可基于书名谨慎判断主题，但必须说明内容或先修要求尚无法确认，"
                             "不能仅因信息缺失就断定不适合。"
-                            "reason 应简洁指出简介中的具体依据及其与用户目标的关系；"
+                            "reason 应简洁指出简介或目录章节中的具体依据及其与用户目标的关系；"
                             "reason 也用于用户可见的书籍比较，说明本书的适配点和侧重点；"
                             "仅在候选简介支持时描述书籍差异，不输出内部推理过程。"
                             "合理推断使用‘可能’等表述，关键不确定性应明确说明。"
@@ -975,6 +986,7 @@ class RecommendationService:
             publisher=book.publisher,
             publication_year=book.publication_year,
             description=book.description,
+            cover_url=book.cover_url,
             content_orientation=book.content_orientation,
             topics=topics,
             difficulty=difficulty,

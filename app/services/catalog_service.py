@@ -92,6 +92,7 @@ class CatalogService:
                     isbn=book.isbn13 or book.isbn10,
                     publisher=book.publisher,
                     publication_year=book.publication_year,
+                    cover_url=book.cover_url,
                     holdings_count=holdings,
                     available_count=available_copies,
                 )

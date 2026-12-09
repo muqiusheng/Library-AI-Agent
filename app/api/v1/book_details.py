@@ -52,6 +52,8 @@ def get_book_detail(
         "publisher": book.publisher,
         "publication_year": book.publication_year,
         "description": book.description,
+        "cover_url": book.cover_url,
+        "toc": book.toc,
         "content_orientation": book.content_orientation,
         "pages": book.pages,
         "holdings": [

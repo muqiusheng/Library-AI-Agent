@@ -66,11 +66,16 @@ class LocalLibraryAdapter:
         tokens = self._tokens(f"{topic} {query}")[:8]
         title_hits = [Book.title.icontains(token, autoescape=True) for token in tokens]
         description_hits = [Book.description.icontains(token, autoescape=True) for token in tokens]
+        toc_hits = [Book.toc.icontains(token, autoescape=True) for token in tokens]
         title_score = sum((case((hit, 1), else_=0) for hit in title_hits), literal(0))
+        description_score = sum((case((hit, 1), else_=0) for hit in description_hits), literal(0))
         statement = (
             select(Book.id, exact.label("exact"))
-            .where(Book.data_version_id == version_id, or_(exact, *title_hits, *description_hits))
-            .order_by(exact.desc(), title_score.desc(), Book.id)
+            .where(
+                Book.data_version_id == version_id,
+                or_(exact, *title_hits, *description_hits, *toc_hits),
+            )
+            .order_by(exact.desc(), title_score.desc(), description_score.desc(), Book.id)
             .limit(limit)
         )
         lexical = self.session.execute(statement).all()
