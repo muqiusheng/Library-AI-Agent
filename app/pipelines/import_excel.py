@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 
 from app.core.book_purposes import PURPOSE_COLUMNS, combine_book_purposes, parse_book_purposes
 from app.core.content_orientation import ORIENTATION_LABELS, parse_orientation
+from app.core.exam_subjects import EXAM_COLUMN, parse_exam_subjects, validate_exam_labels
 from app.db.models import (
     DataVersion,
     DataVersionStatus,
@@ -49,6 +50,7 @@ BOOK_COLUMNS = (
     "description",
     "content_orientation",
     "purpose_tags",
+    "exam_subjects",
     "pages",
     "price",
     "volume_issue",
@@ -203,6 +205,12 @@ class ExcelLibraryImporter:
         batch.stage = "cleaning"
 
         workbook = load_workbook(path, read_only=True, data_only=True)
+        try:
+            return self._load_workbook(workbook, batch, version, publish=publish)
+        finally:
+            workbook.close()
+
+    def _load_workbook(self, workbook, batch, version, *, publish: bool) -> ImportReport:
         sheet = workbook[workbook.sheetnames[0]]
         rows = sheet.iter_rows(values_only=True)
         raw_headers = next(rows)
@@ -212,6 +220,12 @@ class ExcelLibraryImporter:
         missing = REQUIRED_COLUMNS - set(headers)
         if missing:
             raise ValueError(f"missing required columns: {', '.join(sorted(missing))}")
+        strict = EXAM_COLUMN in headers
+        if strict and (
+            headers.count(EXAM_COLUMN) != 1 or sum(headers.count(c) for c in PURPOSE_COLUMNS) != 1
+        ):
+            raise ValueError("考研科目与用途必须各有一列")
+        first_rows: dict[str, int] = {}
 
         book_rows: dict[str, dict[str, Any]] = {}
         holding_rows: list[dict[str, Any]] = []
@@ -260,8 +274,13 @@ class ExcelLibraryImporter:
             raw_purpose = _purpose_value(row)
             try:
                 purposes = parse_book_purposes(raw_purpose)
+                subjects = parse_exam_subjects(row.get(EXAM_COLUMN))
+                validate_exam_labels(purposes, subjects)
             except ValueError as exc:
+                if strict:
+                    raise ValueError(f"第 {excel_row_no} 行：{exc}") from exc
                 purposes = []
+                subjects = []
                 self._issue(
                     issue_rows,
                     batch.id,
@@ -300,7 +319,8 @@ class ExcelLibraryImporter:
                     "publication_year": publication_year,
                     "description": row.get("简介"),
                     "content_orientation": orientation,
-                    "purpose_tags": None,
+                    "purpose_tags": purposes or None,
+                    "exam_subjects": subjects or None,
                     "pages": parse_pages(row.get("页码")),
                     "price": parse_decimal(row.get("价格")),
                     "volume_issue": row.get("卷期"),
@@ -324,7 +344,14 @@ class ExcelLibraryImporter:
                     )
                 else:
                     book_rows[key]["content_orientation"] = orientation
-            if purposes:
+            if strict:
+                first = first_rows.setdefault(key, excel_row_no)
+                book = book_rows[key]
+                if (book["purpose_tags"] or []) != purposes or (
+                    book["exam_subjects"] or []
+                ) != subjects:
+                    raise ValueError(f"第 {first}、{excel_row_no} 行同一图书的用途或考研科目不一致")
+            elif purposes:
                 book = book_rows[key]
                 book["purpose_tags"] = combine_book_purposes(book["purpose_tags"] or [], purposes)
             book_status = map_book_status(row.get("书刊状态"), row.get("流通状态"))
@@ -354,8 +381,6 @@ class ExcelLibraryImporter:
             valid_count += 1
             if raw_count % 20_000 == 0:
                 print(f"cleaned {raw_count}/{sheet.max_row - 1} rows", file=sys.stderr, flush=True)
-        workbook.close()
-
         batch.stage = "deduplicating"
         print(f"copying {len(book_rows)} books", file=sys.stderr, flush=True)
         self._copy_rows("books", BOOK_COLUMNS, list(book_rows.values()))

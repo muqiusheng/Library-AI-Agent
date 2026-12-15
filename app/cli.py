@@ -2,7 +2,7 @@ import argparse
 import json
 import os
 from pathlib import Path
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from sqlalchemy import desc, select
 
@@ -13,10 +13,10 @@ from app.pipelines.book_metadata import (
     DEFAULT_QUALITY,
     backfill_book_metadata,
 )
-from app.pipelines.book_purposes import backfill_book_purposes
+from app.pipelines.book_purposes import backfill_book_purposes, restore_book_purposes
 from app.pipelines.content_orientation import backfill_content_orientation
 from app.pipelines.import_excel import ExcelLibraryImporter, report_as_dict
-from app.pipelines.index import BookIndexService
+from app.pipelines.index import BookIndexService, IndexBatchError
 from app.pipelines.tag import RuleTaggingService
 from app.services.admin_seed import seed_admin
 from app.services.demo_seed import reset_demo_activity, seed_demo_accounts
@@ -53,6 +53,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--version", type=UUID, help="data version UUID; defaults to latest published"
     )
     index_parser.add_argument("--limit", type=int)
+    index_parser.add_argument("--legacy-template", action="store_true")
     orientation_parser = subparsers.add_parser(
         "backfill-content-orientation", help="restore dataset orientation from stored holdings"
     )
@@ -65,6 +66,16 @@ def build_parser() -> argparse.ArgumentParser:
     purpose_parser.add_argument(
         "--version", type=UUID, help="data version UUID; defaults to latest published"
     )
+    options = purpose_parser.add_mutually_exclusive_group()
+    options.add_argument("--dry-run", action="store_true")
+    options.add_argument("--reindex", action="store_true")
+    purpose_parser.add_argument("--report", type=Path, help="new JSON file with old/new values")
+    purpose_parser.add_argument("--snapshot", type=Path, help="new rollback file (auto by default)")
+    purpose_parser.add_argument("--expect-plan", help="verify the digest from --dry-run")
+    restore = subparsers.add_parser("restore-book-purposes", help="restore a backfill snapshot")
+    restore.add_argument("file", type=Path)
+    restore.add_argument("--version", type=UUID, required=True)
+    restore.add_argument("--reindex", action="store_true")
     metadata_parser = subparsers.add_parser(
         "backfill-book-metadata",
         help="backfill book covers and tables of contents from collected metadata directory",
@@ -128,7 +139,9 @@ def main() -> int:
             if args.command == "tag-books":
                 count = RuleTaggingService(session).run(version_id, limit=args.limit)
             else:
-                count = BookIndexService(session).build(version_id, limit=args.limit)
+                count = BookIndexService(session).build(
+                    version_id, limit=args.limit, include_labels=not args.legacy_template
+                )
         print(
             json.dumps({"data_version_id": str(version_id), "processed": count}, ensure_ascii=False)
         )
@@ -141,13 +154,44 @@ def main() -> int:
                 report["indexed"] = BookIndexService(session).build(version_id)
         print(json.dumps(report, ensure_ascii=False))
         return 0
-    if args.command == "backfill-book-purposes":
+    if args.command in {"backfill-book-purposes", "restore-book-purposes"}:
         with SessionLocal() as session:
             version_id = resolve_data_version(session, args.version)
             try:
-                report = backfill_book_purposes(session, version_id, args.file)
-            except ValueError as exc:
+                if args.command == "restore-book-purposes":
+                    report = {"restored": restore_book_purposes(session, version_id, args.file)}
+                else:
+                    snapshot = args.snapshot or (
+                        Path("data/backups") / f"book-labels-{version_id}-{uuid4().hex}.json"
+                    )
+                    report = backfill_book_purposes(
+                        session,
+                        version_id,
+                        args.file,
+                        dry_run=args.dry_run,
+                        snapshot=snapshot,
+                        expected_plan=args.expect_plan,
+                        report_path=args.report,
+                        detailed=True,
+                    )
+            except (ValueError, OSError) as exc:
                 raise SystemExit(str(exc)) from exc
+            if args.reindex:
+                try:
+                    report["indexed"] = BookIndexService(session).build(version_id)
+                except Exception as exc:
+                    if isinstance(exc, IndexBatchError):
+                        report["failed_batch"] = {"offset": exc.start, "size": exc.count}
+                    print(
+                        json.dumps(
+                            {"data_version_id": str(version_id), **report, "reindex_pending": True},
+                            ensure_ascii=False,
+                        )
+                    )
+                    raise SystemExit(
+                        f"数据库已提交，索引待恢复。请重试 build-index --version {version_id}。"
+                        f"错误类型 {type(exc).__name__}"
+                    ) from exc
         print(json.dumps({"data_version_id": str(version_id), **report}, ensure_ascii=False))
         return 0
     if args.command == "backfill-book-metadata":
