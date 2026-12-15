@@ -44,11 +44,16 @@ _ALIASES = {
     "python": ("Python", ("python", "python编程", "python语言", "py语言")),
     "java": ("Java", ("java", "java编程", "java语言")),
     "javascript": ("JavaScript", ("javascript", "js", "javascript编程")),
+    "c": ("C语言", ("c语言", "c", "c编程")),
+    "computer_organization": ("计算机组成原理", ("计算机组成原理", "计组")),
+    "operating_systems": ("操作系统", ("操作系统", "os")),
+    "computer_networks": ("计算机网络", ("计算机网络", "计网")),
+    "exam408": ("计算机考研408", ("计算机考研408", "408", "考研408", "计算机统考408")),
     "cpp": ("C++", ("c++", "cpp", "c++编程")),
     "machine_learning": ("机器学习", ("机器学习", "machinelearning", "ml")),
     "deep_learning": ("深度学习", ("深度学习", "deeplearning")),
     "database": ("数据库", ("数据库", "数据库基础", "database", "databases")),
-    "data_structures": ("数据结构", ("数据结构", "datastructures")),
+    "data_structures": ("数据结构", ("数据结构", "datastructures", "ds")),
     "langchain": ("LangChain", ("langchain", "langchain框架")),
 }
 _LABELS = {
@@ -98,7 +103,7 @@ def explicit_foundation(text: str) -> list[dict]:
             level = "basic"
         if level:
             for _, (label, _) in _ALIASES.items():
-                if _has_topic(label, clause):
+                if label != "计算机考研408" and _has_topic(label, clause):
                     facts.append({"topic": label, "level": level, "basis": "self_report"})
     return facts
 
@@ -124,7 +129,7 @@ def _has_topic(topic: str, text: str) -> bool:
             .replace("machinelearning", r"machine\s*learning")
             .replace("deeplearning", r"deep\s*learning")
             .replace("datastructures", r"data\s*structures")
-            + r"(?![a-z0-9])",
+            + (r"(?![a-z0-9+#])" if alias == "c" else r"(?![a-z0-9])"),
             compact,
         )
         for alias in aliases
@@ -149,6 +154,33 @@ def _question_supports(topic: str, history: list[dict[str, str]]) -> bool:
     ):
         return False
     return supported
+
+
+def exam_goal(text: str) -> ExtractedMemory | None:
+    from app.core.config import get_settings
+    from app.core.exam_intent import UNRELATED
+
+    if not get_settings().exam408_enabled or re.search(UNRELATED, text, re.I):
+        return None
+    if (
+        _OTHER.search(text)
+        or _HYPOTHESIS.search(text)
+        or _TEMPORARY.search(text)
+        or re.search("吗|？|[?]", text)
+    ):
+        return None
+    if re.search(
+        r"我(?:已经|决定)?(?:不(?:再|打算|准备)?考研|放弃考研|不考\s*408|放弃\s*408)", text
+    ):
+        op = "remove"
+    elif re.search(
+        r"(?:我|本人)(?:的目标是|计划|准备|决定|要|正在|打算|备考)\s*(?:参加|备考|报考|考|学)?(?:计算机)?(?:考研|统考)?\s*408(?!\d)",
+        text,
+    ):
+        op = "add"
+    else:
+        return None
+    return ExtractedMemory("learning_goals", "learning_goals", ["计算机考研408"], 1.0, op)
 
 
 def validate_fact(
@@ -178,7 +210,7 @@ def validate_fact(
         if not isinstance(topic, str) or not topic.strip():
             return None
         key, label = normalize_topic(topic)
-        if not key or len(key) > 94:
+        if not key or key == "exam408" or len(key) > 94:
             return None
         try:
             foundation = FoundationValue.model_validate(value)
@@ -237,8 +269,16 @@ def validate_fact(
             r"喜欢|感兴趣|爱好|兴趣|like|interest", clause, re.I
         ):
             return None
+        if fact.category == "learning_goals" and exam_goal(text):
+            value = ["计算机考研408" if "408" in item else item for item in value]
         for item in value:
             topic = re.sub(r"^(?:希望学习|学习|想学|准备|计划)", "", item.strip())
+            if (
+                topic == "计算机考研408"
+                and fact.category == "learning_goals"
+                and not exam_goal(text)
+            ):
+                return None
             if not topic or not _has_topic(topic, clause):
                 return None
         if fact.category == "learning_goals" and not re.search(

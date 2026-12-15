@@ -1,11 +1,10 @@
 import re
+import threading
 from dataclasses import dataclass
 from pathlib import Path
 from uuid import UUID
 
 import chromadb
-
-import threading
 
 from app.core.config import get_settings
 from app.integrations.embeddings.base import EmbeddingProvider
@@ -22,14 +21,18 @@ class VectorHit:
 
 class ChromaVectorStore:
     def __init__(
-        self, embedding_provider: EmbeddingProvider, persist_directory: Path | None = None
+        self,
+        embedding_provider: EmbeddingProvider,
+        persist_directory: Path | None = None,
+        *,
+        prefix: str | None = None,
     ) -> None:
         global _shared_client
         settings = get_settings()
         self.embedding_provider = embedding_provider
         self.persist_directory = persist_directory or settings.chroma_persist_directory
-        self.prefix = settings.chroma_collection_prefix
-        
+        self.prefix = prefix or settings.chroma_collection_prefix
+
         with _chroma_lock:
             if _shared_client is None:
                 self.persist_directory.mkdir(parents=True, exist_ok=True)

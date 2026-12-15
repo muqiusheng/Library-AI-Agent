@@ -21,6 +21,7 @@ from app.services.effective_profile_service import (
 from app.services.profile_fact_extractor import (
     ExtractedMemory,
     ProfileExtraction,
+    exam_goal,
     explicit_foundation,
     validate_fact,
 )
@@ -88,7 +89,9 @@ class ProfileMemoryService:
 
     async def extract_from_message(self, user: User, message: Message) -> list[ProfileMemory]:
         self.conflicts = []
-        if message.role != MessageRole.USER or not self.provider.available:
+        if message.role != MessageRole.USER or (
+            not self.provider.available and not exam_goal(message.content)
+        ):
             return []
         history = [
             {"role": item.role.value, "content": item.content}
@@ -348,8 +351,10 @@ class ProfileMemoryService:
     async def _extract_async(
         self, text: str, *, history: list[dict[str, str]] | None = None
     ) -> list[ExtractedMemory]:
+        goal = exam_goal(text)
+        fallback = [goal] if goal else []
         if not self.provider.available:
-            return []
+            return fallback
 
         history = history or []
         system_prompt = (
@@ -404,7 +409,26 @@ class ProfileMemoryService:
                     else:
                         positions[identity] = len(extracted)
                         extracted.append(value)
+            if goal:
+                remaining = []
+                for fact in extracted:
+                    if fact.category == "learning_goals":
+                        goals = [
+                            item for item in fact.value if "408" not in item and item != "考研"
+                        ]
+                        if not goals:
+                            continue
+                        fact = ExtractedMemory(
+                            fact.category, fact.key, goals, fact.confidence, fact.operation
+                        )
+                    remaining.append(fact)
+                extracted = [*remaining, goal]
             return extracted
         except Exception:
-            logger.warning("Profile fact extraction failed; no facts written", exc_info=True)
-            return []
+            logger.warning(
+                "Profile fact extraction failed; using local goal rules"
+                if fallback
+                else "Profile fact extraction failed; no facts written",
+                exc_info=True,
+            )
+            return fallback

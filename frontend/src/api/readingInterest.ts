@@ -29,6 +29,10 @@ export interface CatalogDetail extends InterestBook {
   content_orientation?: ContentOrientation | null
   publisher: string | null
   publication_year: number | null
+  purpose_tags?: string[]
+  exam_subjects?: string[]
+  exam_year?: number | null
+  edition_no?: number | null
   description: string | null
   toc?: string | null
   holdings: HoldingCard[]

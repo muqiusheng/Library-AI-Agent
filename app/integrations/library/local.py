@@ -1,3 +1,4 @@
+import logging
 import re
 from uuid import UUID
 
@@ -14,6 +15,7 @@ from app.integrations.vector.chroma import ChromaVectorStore
 class LocalLibraryAdapter:
     def __init__(self, session: Session, vector_store: ChromaVectorStore | None = None) -> None:
         self.session = session
+        self.exam_store = vector_store
         self.vector_store = vector_store or ChromaVectorStore(BGEEmbeddingProvider())
 
     def published_version_id(self) -> UUID:
@@ -55,9 +57,26 @@ class LocalLibraryAdapter:
         topic: str = "",
         semantic_scores: dict[UUID, float] | None = None,
         requested_purposes: tuple[str, ...] = (),
+        exam_subjects: tuple[str, ...] = (),
     ) -> list[Book]:
         version_id = self.published_version_id()
-        hits = self.vector_store.query(data_version_id=version_id, text=query, limit=limit)
+        store = self.vector_store
+        if exam_subjects:
+            if self.exam_store is None and hasattr(store, "prefix"):
+                self.exam_store = ChromaVectorStore(
+                    store.embedding_provider, prefix=store.prefix + "_408"
+                )
+            store = self.exam_store or store
+        try:
+            hits = store.query(data_version_id=version_id, text=query, limit=limit)
+        except Exception:
+            if not exam_subjects:
+                raise
+
+            logging.getLogger(__name__).warning(
+                "408 vector search failed; using catalog fields", exc_info=True
+            )
+            hits = []
         if semantic_scores is not None:
             semantic_scores.update((hit.book_id, hit.score) for hit in hits)
 
@@ -108,24 +127,42 @@ class LocalLibraryAdapter:
                     ),
                     literal(0),
                 )
+                if self.session.get_bind().dialect.name == "postgresql":
+                    purpose_match = or_(
+                        *(Book.purpose_tags.contains([tag]) for tag in requested_purposes)
+                    )
+                else:
+                    purpose_match = or_(
+                        *(
+                            Book.purpose_tags[i].as_string().in_(requested_purposes)
+                            for i in range(len(PURPOSE_LABELS))
+                        )
+                    )
                 purpose_query = (
                     select(Book.id)
                     .where(
                         Book.data_version_id == version_id,
                         Book.id.not_in(selected),
                         subject_match > 0,
-                        or_(
-                            *(
-                                Book.purpose_tags[i].as_string().in_(requested_purposes)
-                                for i in range(len(PURPOSE_LABELS))
-                            )
-                        ),
+                        purpose_match,
                     )
                     .order_by(exact.desc(), subject_match.desc(), title_match.desc(), Book.id)
                     .limit(min(15, limit))
                 )
                 selected.extend(self.session.scalars(purpose_query))
-        return self.get_books(selected)
+        if exam_subjects:
+            # This channel is independent of the vector/lexical limit, even at low similarity.
+            direct = select(Book.id, Book.exam_subjects).where(Book.data_version_id == version_id)
+            if self.session.get_bind().dialect.name == "postgresql":
+                direct = direct.where(
+                    or_(*(Book.exam_subjects.contains([s]) for s in exam_subjects))
+                )
+            selected.extend(
+                row.id
+                for row in self.session.execute(direct.order_by(Book.id))
+                if set(exam_subjects).intersection(row.exam_subjects or ())
+            )
+        return self.get_books(list(dict.fromkeys(selected)))
 
     @staticmethod
     def _tokens(query: str) -> list[str]:

@@ -1,7 +1,7 @@
 from datetime import datetime
 from uuid import UUID
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.core.content_orientation import ContentOrientation
 
@@ -29,6 +29,13 @@ class ScoreBreakdown(BaseModel):
 class RecommendationCard(BaseModel):
     book_id: UUID
     title: str
+    purpose_tags: list[str] = Field(default_factory=list)
+    exam_subjects: list[str] = Field(default_factory=list)
+    matched_exam_subjects: list[str] = Field(default_factory=list)
+    matched_purposes: list[str] = Field(default_factory=list)
+    exam_year: int | None = None
+    edition_no: int | None = None
+    target_exam_year: int | None = None
     responsible_person: str | None
     isbn: str | None
     publisher: str | None

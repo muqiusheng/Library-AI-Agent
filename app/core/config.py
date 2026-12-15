@@ -33,6 +33,7 @@ class Settings(BaseSettings):
 
     chroma_persist_directory: Path = Path("data/chroma")
     chroma_collection_prefix: str = "bookpath"
+    exam408_enabled: bool = False
     embedding_model: str = "BAAI/bge-small-zh-v1.5"
     import_upload_directory: Path = Path("data/uploads")
     book_cover_directory: Path = Path("data/uploads/covers")

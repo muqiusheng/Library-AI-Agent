@@ -10,7 +10,7 @@
             <BookCover :src="detail.cover_url" :title="detail.title" size="lg" />
             <div class="min-w-0 flex-1">
               <p class="text-xs font-semibold uppercase tracking-[0.16em] text-sage">馆藏详情</p>
-              <h2 class="mt-2 text-2xl font-semibold text-navy">{{ detail.title }}</h2>
+              <h2 class="mt-2 break-words text-2xl font-semibold text-navy">{{ detail.title }}</h2>
               <p class="mt-2 text-sm text-black/45">{{ detail.responsible_person || '责任者未注明' }}</p>
             </div>
           </div>
@@ -26,6 +26,15 @@
         <p v-if="error" role="alert" class="mt-3 text-sm text-red-700">{{ error }}</p>
         <div class="mt-6 grid grid-cols-2 gap-3 rounded-2xl bg-paper p-4 text-sm"><div><p class="text-xs text-black/40">ISBN</p><p class="mt-1 font-medium">{{ detail.isbn || '未提供' }}</p></div><div><p class="text-xs text-black/40">出版社 / 年份</p><p class="mt-1 font-medium">{{ detail.publisher || '未提供' }} {{ detail.publication_year || '' }}</p></div></div>
         <p class="mt-3 text-sm text-black/55">内容取向 <span class="ml-2 inline-block rounded-full bg-paper px-3 py-1 text-xs text-navy">{{ contentOrientationLabel(detail.content_orientation) }}</span></p>
+        <dl v-if="detail.purpose_tags?.length || detail.exam_subjects?.length" class="mt-3 space-y-2 text-sm">
+          <div v-if="detail.purpose_tags?.length" class="flex flex-wrap gap-2">
+            <dt class="text-black/55">用途</dt><dd class="break-words text-navy">{{ detail.purpose_tags.join('、') }}</dd>
+          </div>
+          <div v-if="detail.exam_subjects?.length" class="flex flex-wrap gap-2">
+            <dt class="text-black/55">考研科目</dt><dd class="break-words text-navy">{{ detail.exam_subjects.join('、') }}</dd>
+          </div>
+        </dl>
+        <p v-if="editionNotice" role="note" class="mt-3 rounded-xl bg-paper p-3 text-sm leading-6 text-navy">{{ editionNotice }}</p>
         <p v-if="detail.description" class="mt-6 text-sm leading-7 text-black/60">{{ detail.description }}</p>
         <section v-if="tocLines.length" class="mt-6 rounded-2xl border border-black/8 bg-paper/70 p-4">
           <button
@@ -94,6 +103,13 @@ const emit = defineEmits<{ close: [] }>()
 const dialog = ref<HTMLDialogElement | null>(null)
 const detail = ref<CatalogDetail | null>(null), loading = ref(false), error = ref('')
 const tocExpanded = ref(false)
+const editionNotice = computed(() => {
+  if (!detail.value?.purpose_tags?.includes('考研专项')) return ''
+  const year = detail.value.exam_year
+  const target = props.book?.target_exam_year
+  if (!year || !target) return '请核对资料版次，并对照目标年度考试大纲复习。'
+  return year < target ? `此书题名标示 ${year} 年，复习时请对照 ${target} 年考试大纲。` : ''
+})
 const tocLines = computed(() => splitTocLines(detail.value?.toc))
 const interest = useReadingInterestStore()
 const auth = useAuthStore()

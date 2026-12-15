@@ -15,11 +15,13 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.core.book_purposes import requested_book_purposes
 from app.core.book_toc import summarize_toc
+from app.core.config import get_settings
 from app.core.content_orientation import (
     ORIENTATION_LABELS,
     orientation_score,
     recommendation_weights,
 )
+from app.core.exam_intent import book_count, exam_intent, exam_topic
 from app.db.models import (
     Book,
     BookUserState,
@@ -39,6 +41,7 @@ from app.schemas.recommendation import (
     ScoreBreakdown,
 )
 from app.services.effective_profile_service import EffectiveProfileService
+from app.services.exam_selection import OTHER_NOTE, ExamSelection, metadata
 from app.services.recommendation_progress import exclude_profile_facts, profile_evidence
 from app.services.system_config_service import SystemConfigService
 
@@ -61,6 +64,10 @@ class ScoredBook:
     reason: str
     reason_source: str = "rule"
     matched_purposes: tuple[str, ...] = ()
+    matched_exam_subjects: tuple[str, ...] = ()
+    version_note: str = ""
+    foundation_supplement: bool = False
+    target_exam_year: int | None = None
 
 
 class RecommendationService:
@@ -108,6 +115,10 @@ class RecommendationService:
             return
 
         stored = self.session.get(RecommendationSet, recommendation_set.id)
+        if stored and (stored.constraints_snapshot or {}).get("exam_summary"):
+            # Reuse the verified coverage and edition facts, including after resume.
+            yield recommendation_set.summary
+            return
         snapshot = (
             stored.profile_snapshot
             if stored and stored.user_id == user.id
@@ -199,6 +210,26 @@ class RecommendationService:
             await notify(stage="retrieving", label="正在检索馆藏", detail=f"检索需求：{query}")
         constraint_values = {"only_available": only_available, **(constraints or {})}
         need = constraint_values.get("learning_need") or {}
+        exam = None
+        other_exam = False
+        if get_settings().exam408_enabled:
+            # The formatted query may contain prerequisite subjects from background answers.
+            # Resolve scope from the current goal when this turn already has a structured task.
+            current = (
+                need.get("learning_goal")
+                if query.startswith("请根据以下需求推荐真实馆藏图书。") and need.get("exam_type")
+                else query
+            )
+            intent = exam_intent(current or query, need)
+            if intent.get("exam_type") == "408":
+                need = {**need, **intent}
+                constraint_values["learning_need"] = need
+                exam = ExamSelection(need, current or query, self._available_count)
+                requested_count = requested_count or book_count(query)
+            elif (
+                intent.get("exam_type") == "kaoyan_other" or need.get("exam_type") == "kaoyan_other"
+            ):
+                other_exam = True
         required_orientation = (
             need.get("content_preference") if need.get("orientation_required") else None
         )
@@ -237,6 +268,10 @@ class RecommendationService:
         if not purpose and not need.get("topic"):
             purpose = search_text.replace(topic, "").strip()
         requested_purposes = requested_book_purposes(purpose)
+        if exam:
+            requested_purposes = ()
+        elif other_exam and "考试备考" not in requested_purposes:
+            requested_purposes += ("考试备考",)
         recent_ratings = self.session.execute(
             select(RecommendationFeedback, Book)
             .join(Book, Book.id == RecommendationFeedback.book_id)
@@ -283,6 +318,7 @@ class RecommendationService:
                     topic=topic,
                     semantic_scores=semantic_scores,
                     requested_purposes=requested_purposes,
+                    **({"exam_subjects": tuple(exam.subjects)} if exam else {}),
                 )
                 eligible, _ = self._filter_candidates(
                     candidates,
@@ -292,7 +328,12 @@ class RecommendationService:
                     only_available,
                     required_orientation=required_orientation,
                 )
-                if len(eligible) >= 50 or len(candidates) < limit or monotonic() - started >= 2:
+                if (
+                    exam
+                    or len(eligible) >= 50
+                    or len(candidates) < limit
+                    or monotonic() - started >= 2
+                ):
                     break
         else:
             candidates = self.library.get_books(resume_candidate_ids)
@@ -314,6 +355,7 @@ class RecommendationService:
             label="正在筛选候选",
             detail=f"检索到 {retrieved_count} 本候选，应用借阅条件、已读与排除记录。",
         )
+        retrieved = candidates
         candidates, filter_steps = self._filter_candidates(
             candidates,
             excluded_ids,
@@ -322,6 +364,19 @@ class RecommendationService:
             only_available,
             required_orientation=required_orientation,
         )
+        if exam:
+            before = len(candidates)
+            candidates = exam.deduplicate(candidates, retrieved)
+            filter_steps.append(
+                {
+                    "id": "exam",
+                    "label": "408 科目、资料要求与系列去重",
+                    "remaining": len(candidates),
+                    "applied": True,
+                    "before": before,
+                    "removed": before - len(candidates),
+                }
+            )
         stats = {
             "retrieved": retrieved_count,
             "steps": filter_steps,
@@ -333,7 +388,7 @@ class RecommendationService:
         await notify(filter_stats=stats, retry_stages=["retrieving", "comparing"])
 
         def score(book):
-            return self._score(
+            item = self._score(
                 book,
                 topic,
                 user,
@@ -347,12 +402,21 @@ class RecommendationService:
                 content_preference=need.get("content_preference"),
             )
 
+            return exam.apply(item) if exam else item
+
         scored = sorted(
-            (score(book) for book in (candidates if requested_purposes else candidates[:50])),
+            (
+                score(book)
+                for book in (candidates if exam or requested_purposes else candidates[:50])
+            ),
             key=lambda item: item.total,
             reverse=True,
         )
-        scored = [item for item in scored if item.scores.goal > 20 or item.scores.semantic >= 50]
+        scored = [
+            item
+            for item in scored
+            if item.matched_exam_subjects or item.scores.goal > 20 or item.scores.semantic >= 50
+        ]
         exact_title = topic.strip().casefold()
         # Preserve a direct title lookup even if the reader profile favors another book.
         title_terms = self._subject_terms(topic)
@@ -364,7 +428,11 @@ class RecommendationService:
             ),
             reverse=True,
         )
-        top = self._comparison_pool(scored) if self.llm.available else scored[:10]
+        top = (
+            exam.balance(scored, 10)
+            if exam
+            else (self._comparison_pool(scored) if self.llm.available else scored[:10])
+        )
         stats["compared"] = len(top)
         await notify(
             stage="comparing",
@@ -378,7 +446,12 @@ class RecommendationService:
         ordered = await self._rerank(
             query, top, profile=profile, content_preference=need.get("content_preference")
         )
-        if ordered is top:
+        if exam:
+            returned = {item.book.id for item in ordered}
+            ordered = exam.balance(
+                [*ordered, *(item for item in top if item.book.id not in returned)], 10
+            )
+        elif ordered is top:
             ordered = scored[:10]
         final = ordered[:top_k]
         retained_ids = []
@@ -388,6 +461,7 @@ class RecommendationService:
                 book.id: score(book)
                 for book in self.library.get_books(retained_ids)
                 if book.id not in excluded_ids
+                and (not exam or exam.accepts(book))
                 and book.id not in completed_ids
                 and (not only_available or self._available_count(book) > 0)
                 and not self._excluded_content(book, excluded_terms)
@@ -395,12 +469,26 @@ class RecommendationService:
                     required_orientation is None or book.content_orientation == required_orientation
                 )
             }
+            if exam:
+                ordered = exam.balance(ordered, 10, retained.values())
             alternatives = iter(item for item in ordered if item.book.id not in retained)
             final = []
             for book_id in replacement_slots:
                 item = retained.get(book_id) or next(alternatives, None)
                 if item is not None:
                     final.append(item)
+        if exam:
+            constraint_values["exam_summary"] = exam.describe(final, profile)
+            constraint_values["exam_matches"] = {
+                str(x.book.id): dict(
+                    matched_exam_subjects=list(x.matched_exam_subjects),
+                    matched_purposes=list(x.matched_purposes),
+                    target_exam_year=x.target_exam_year,
+                )
+                for x in final
+            }
+        elif other_exam:
+            constraint_values["exam_summary"] = f"本轮选出 {len(final)} 本图书。" + OTHER_NOTE
         ranks = {item.book.id: rank for rank, item in enumerate(final, start=1)}
         ordered_ids = {item.book.id for item in ordered}
         initial_ranks = {item.book.id: rank for rank, item in enumerate(scored, start=1)}
@@ -417,7 +505,8 @@ class RecommendationService:
             comparisons=comparisons,
             candidates=candidate_details,
             filter_stats=stats,
-            summary=(
+            summary=constraint_values.get("exam_summary")
+            or (
                 f"从 {retrieved_count} 本检索候选中，结合本次需求与参考画像选出 {len(final)} 本。"
                 if final
                 else "本轮候选中暂未找到符合条件的图书，可调整条件或补充学习目标。"
@@ -473,7 +562,7 @@ class RecommendationService:
         return RecommendationSetRead(
             id=recommendation_set.id,
             query=query,
-            summary=summary,
+            summary=constraint_values.get("exam_summary", summary),
             created_at=recommendation_set.created_at,
             items=cards,
         )
@@ -497,6 +586,13 @@ class RecommendationService:
         topic = re.sub(r"(?:的?(?:图书|书籍|书))?[。？?！!]*$", "", topic).strip() or positive
         if quoted:
             topic = quoted[1]
+        if (
+            need.get("exam_type") == "408"
+            and need.get("exam_subjects")
+            and get_settings().exam408_enabled
+        ):
+            topic = exam_topic(need)
+            return topic, " ".join([positive, topic, *(need.get("preferred_terms") or [])])
         if not need.get("topic"):
             return topic, positive.strip()
         parts = [topic, need.get("learning_goal"), *(need.get("preferred_terms") or [])]
@@ -609,6 +705,10 @@ class RecommendationService:
         return {
             "book_id": str(book.id),
             "title": book.title,
+            **metadata(book),
+            "matched_exam_subjects": list(item.matched_exam_subjects),
+            "foundation_supplement": item.foundation_supplement,
+            "matched_purposes": list(item.matched_purposes),
             "rank": ranks.get(book.id),
             "initial_rank": initial_ranks.get(book.id),
             "selected": selected,
@@ -701,8 +801,16 @@ class RecommendationService:
             book = books.get(item.book_id)
             if not book:
                 continue
+            match = (
+                (recommendation_set.constraints_snapshot or {})
+                .get("exam_matches", {})
+                .get(str(book.id), {})
+            )
             scored = ScoredBook(
                 book=book,
+                matched_exam_subjects=tuple(match.get("matched_exam_subjects", ())),
+                matched_purposes=tuple(match.get("matched_purposes", ())),
+                target_exam_year=match.get("target_exam_year"),
                 total=float(item.total_score),
                 reason=item.reason,
                 scores=ScoreBreakdown(
@@ -723,7 +831,8 @@ class RecommendationService:
         return RecommendationSetRead(
             id=recommendation_set.id,
             query=recommendation_set.query,
-            summary=f"当前推荐包含 {len(cards)} 本真实馆藏图书。",
+            summary=(recommendation_set.constraints_snapshot or {}).get("exam_summary")
+            or f"当前推荐包含 {len(cards)} 本真实馆藏图书。",
             created_at=recommendation_set.created_at,
             items=cards,
         )
@@ -882,6 +991,18 @@ class RecommendationService:
                 "orientation_match": item.scores.orientation,
                 "purpose_tags": item.book.purpose_tags or [],
                 "matched_purposes": item.matched_purposes,
+                **(
+                    {
+                        **metadata(item.book),
+                        "publication_year": item.book.publication_year,
+                        "matched_exam_subjects": item.matched_exam_subjects,
+                        "target_exam_year": item.target_exam_year,
+                        "version_note": item.version_note,
+                        "foundation_supplement": item.foundation_supplement,
+                    }
+                    if item.matched_exam_subjects
+                    else {}
+                ),
                 "score": item.total,
                 "tags": [(tag.tag_type, tag.tag_value) for tag in item.book.tags],
                 "available_count": self._available_count(item.book),
@@ -935,7 +1056,12 @@ class RecommendationService:
                     {
                         "role": "user",
                         "content": (
-                            f"学习需求：{query}\n"
+                            (
+                                "408：只用真实题名年份、版次和出版年，不得混淆或宣称最新，提醒核对目标年度大纲。"
+                                if candidates[0].matched_exam_subjects
+                                else ""
+                            )
+                            + f"学习需求：{query}\n"
                             f"有效画像：{json.dumps(profile or {}, ensure_ascii=False)}\n"
                             f"content_preference：{content_preference or 'any'}\n"
                             f"候选：{json.dumps(payload, ensure_ascii=False)}"
@@ -944,14 +1070,15 @@ class RecommendationService:
                 ],
                 RerankOutput,
             )
-        except DeepSeekError:
+        except (DeepSeekError, TimeoutError):
             return candidates
         ordered: list[ScoredBook] = []
         for reranked in sorted(result.items, key=lambda item: item.rank):
             if reranked.book_id in allowed:
                 value = allowed.pop(reranked.book_id)
-                value.reason = reranked.reason
-                value.reason_source = "llm"
+                if not value.matched_exam_subjects:
+                    value.reason = reranked.reason
+                    value.reason_source = "llm"
                 ordered.append(value)
         if result.items and not ordered:
             return candidates
@@ -981,6 +1108,10 @@ class RecommendationService:
         return RecommendationCard(
             book_id=book.id,
             title=book.title,
+            **metadata(book),
+            matched_exam_subjects=list(item.matched_exam_subjects),
+            matched_purposes=list(item.matched_purposes),
+            target_exam_year=item.target_exam_year,
             responsible_person=book.responsible_person,
             isbn=book.isbn13 or book.isbn10,
             publisher=book.publisher,
@@ -1022,6 +1153,12 @@ class RecommendationService:
 
     @classmethod
     def _subject_terms(cls, topic: str) -> list[str]:
+        if (
+            get_settings().exam408_enabled
+            and (intent := exam_intent(topic))
+            and intent.get("exam_type") == "408"
+        ):
+            return [s[4:] for s in intent["exam_subjects"]]
         cleaned = re.sub(r"推荐|我想|入门|进阶|零基础|图书|教材|只看可借|项目实践", " ", topic)
         return cls._terms(cleaned)
 

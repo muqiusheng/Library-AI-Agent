@@ -30,6 +30,11 @@ class NeedDecision:
 class NeedPolicyService:
     @staticmethod
     def scenario(state: LearningNeedState) -> NeedScenario:
+        if state.exam_type or any(
+            label in (state.learning_goal or "") or label in (state.topic or "")
+            for label in ("考研专项", "考研基础")
+        ):
+            return "exam"
         if state.scenario != "general":
             return state.scenario
         if not state.topic and not state.learning_goal:

@@ -66,5 +66,12 @@ export interface ConversationConstraints {
   only_available: boolean
   difficulty: string | null
   excluded_terms: string[]
-  learning_need?: { pending_form?: ClarificationFormData | null }
+  learning_need?: {
+    pending_form?: ClarificationFormData | null
+    exam_type?: '408' | 'kaoyan_other' | null
+    exam_subjects?: string[]
+    preparation_stage?: '准备' | '基础' | '强化' | '冲刺' | null
+    weak_subjects?: string[]
+    target_exam_year?: number | null
+  }
 }

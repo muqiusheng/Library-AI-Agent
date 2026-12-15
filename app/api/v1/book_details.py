@@ -12,6 +12,7 @@ from app.integrations.library.local import LocalLibraryAdapter
 from app.schemas.catalog import CatalogSearchField, CatalogSearchResult
 from app.schemas.common import ApiResponse, success_response
 from app.services.catalog_service import CatalogService
+from app.services.exam_selection import metadata
 from app.services.reading_interest_service import ReadingInterestService
 
 router = APIRouter(prefix="/api/v1/books", tags=["books"])
@@ -51,6 +52,7 @@ def get_book_detail(
         "isbn": book.isbn13 or book.isbn10,
         "publisher": book.publisher,
         "publication_year": book.publication_year,
+        **metadata(book),
         "description": book.description,
         "cover_url": book.cover_url,
         "toc": book.toc,

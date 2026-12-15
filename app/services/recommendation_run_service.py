@@ -223,16 +223,18 @@ class RecommendationRunService:
                             recommendation = data
             if recommendation is None:
                 raise RuntimeError("Recommendation result missing")
-            conditions = ConstraintRead.model_validate({
-                "only_available": parameters.get("only_available", False),
-                **parameters.get("constraints", {}),
-            })
+            conditions = ConstraintRead.model_validate(
+                {
+                    "only_available": parameters.get("only_available", False),
+                    **parameters.get("constraints", {}),
+                }
+            )
             decision = NeedPolicyService.after_recommendation(
                 conditions,
                 self.progress.extra.get("filter_stats", {}),
                 has_items=bool(recommendation.items),
             )
-            if decision.action == "relax":
+            if decision.action == "relax" and not conditions.learning_need.exam_type:
                 contexts = ConversationContextService(self.session)
                 context = contexts.build(self.conversation, self.user)
                 # Retrying an older result must not attach its proposal to a newer task.

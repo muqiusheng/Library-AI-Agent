@@ -35,6 +35,11 @@ class ConversationSummary(BaseModel):
 
 
 NeedField = Literal[
+    "exam_type",
+    "exam_subjects",
+    "preparation_stage",
+    "weak_subjects",
+    "target_exam_year",
     "topic",
     "learning_goal",
     "foundation",
@@ -46,6 +51,11 @@ NeedField = Literal[
 NeedScenario = Literal["general", "learning", "exam", "research", "interest"]
 NeedStatus = Literal["unset", "confirmed", "any", "unknown", "skipped", "not_applicable"]
 NEED_FIELDS: tuple[NeedField, ...] = (
+    "exam_type",
+    "exam_subjects",
+    "preparation_stage",
+    "weak_subjects",
+    "target_exam_year",
     "topic",
     "learning_goal",
     "foundation",
@@ -121,7 +131,19 @@ class NeedAnswer(BaseModel):
     status: NeedStatus = "confirmed"
 
 
-class LearningNeedState(BaseModel):
+class ExamState(BaseModel):
+    exam_type: Literal["408", "kaoyan_other"] | None = None
+    exam_subjects: list[
+        Literal["408-数据结构", "408-计算机组成原理", "408-操作系统", "408-计算机网络"]
+    ] = Field(default_factory=list)
+    preparation_stage: Literal["准备", "基础", "强化", "冲刺"] | None = None
+    weak_subjects: list[
+        Literal["408-数据结构", "408-计算机组成原理", "408-操作系统", "408-计算机网络"]
+    ] = Field(default_factory=list)
+    target_exam_year: int | None = Field(default=None, ge=2000, le=2099)
+
+
+class LearningNeedState(ExamState):
     preferred_terms: list[str] = Field(default_factory=list, max_length=12)
     scenario: NeedScenario = "general"
     field_status: dict[NeedField, NeedStatus] = Field(default_factory=dict)

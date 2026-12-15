@@ -27,6 +27,13 @@ export interface RecommendationCardData {
   isbn: string | null
   publisher: string | null
   publication_year: number | null
+  purpose_tags?: string[]
+  exam_subjects?: string[]
+  exam_year?: number | null
+  edition_no?: number | null
+  matched_exam_subjects?: string[]
+  matched_purposes?: string[]
+  target_exam_year?: number | null
   description: string | null
   cover_url?: string | null
   content_orientation?: ContentOrientation | null

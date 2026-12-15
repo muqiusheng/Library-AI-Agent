@@ -4,10 +4,13 @@
       <BookCover :src="book.cover_url" :title="book.title" :fallback-text="coverText" size="md" />
       <div class="min-w-0 flex-1">
         <div class="flex items-start justify-between gap-3">
-          <div><h4 class="text-base font-semibold leading-6 text-navy sm:text-lg">{{ book.title }}</h4><p class="mt-1 text-xs text-black/45">{{ book.responsible_person || '责任者未注明' }}<span v-if="book.publication_year"> · {{ book.publication_year }}</span></p></div>
+          <div class="min-w-0"><h4 class="break-words text-base font-semibold leading-6 text-navy sm:text-lg">{{ book.title }}</h4><p class="mt-1 text-xs text-black/45">{{ book.responsible_person || '责任者未注明' }}<span v-if="book.publication_year"> · {{ book.publication_year }}{{ badge ? ' 年出版' : '' }}</span></p></div>
           <button class="min-h-10 shrink-0 rounded-full bg-amber/15 px-3 py-1.5 text-xs font-medium text-navy focus-visible:outline focus-visible:outline-2 focus-visible:outline-navy" :aria-expanded="showScore" @click="showScore = !showScore">初筛分项</button>
         </div>
-        <div class="mt-3 flex flex-wrap gap-1.5"><span v-for="topic in book.topics.slice(0, 3)" :key="topic" class="rounded-full bg-sage/10 px-2.5 py-1 text-[11px] text-sage">{{ topic }}</span><span class="rounded-full bg-paper px-2.5 py-1 text-[11px] text-black/55">{{ difficultyLabel }}</span><span class="rounded-full bg-paper px-2.5 py-1 text-[11px] text-black/55">{{ book.learning_stage }}</span></div>
+        <div class="mt-3 flex flex-wrap gap-1.5"><template v-if="badge">
+          <span class="rounded-full bg-navy px-2.5 py-1 text-[11px] text-white" :aria-label="book.exam_subjects?.join('、')">{{ badge }}</span>
+          <span v-if="examPurpose" class="rounded-full bg-sage/10 px-2.5 py-1 text-[11px] text-sage">{{ examPurpose }}</span>
+        </template><span v-for="topic in book.topics.slice(0, badge ? 0 : 3)" :key="topic" class="rounded-full bg-sage/10 px-2.5 py-1 text-[11px] text-sage">{{ topic }}</span><span class="rounded-full bg-paper px-2.5 py-1 text-[11px] text-black/55">{{ difficultyLabel }}</span><span class="rounded-full bg-paper px-2.5 py-1 text-[11px] text-black/55">{{ book.learning_stage }}</span></div>
         <p v-if="book.content_orientation" class="mt-2 text-xs text-black/50">内容取向 · {{ contentOrientationLabel(book.content_orientation) }}</p>
         <p class="mt-3 line-clamp-3 text-sm leading-6 text-black/60">{{ book.reason }}</p>
       </div>
@@ -44,6 +47,14 @@ const showScore = ref(false)
 const interest = useReadingInterestStore()
 const selectedFeedback = ref<FeedbackType | null>(null); const notice = ref('')
 const feedbackOptions: { type: FeedbackType; label: string }[] = [{ type: 'like', label: '喜欢' }, { type: 'not_interested', label: '不感兴趣' }, { type: 'too_hard', label: '太难' }, { type: 'too_easy', label: '太简单' }]
+const examPurpose = computed(() => props.book.purpose_tags?.find(tag => ['考研基础', '考研专项'].includes(tag)))
+const badge = computed(() => {
+  const names: Record<string, string> = { '408-数据结构': '数据结构', '408-计算机组成原理': '计组', '408-操作系统': '操作系统', '408-计算机网络': '计网' }
+  const subjects = [...new Set(props.book.exam_subjects)].filter(s => names[s])
+  if (!subjects.length) return ''
+  if (subjects.length === 4) return '408全科'
+  return '408·' + names[subjects[0]] + (subjects.length > 1 ? ' +' + (subjects.length - 1) : '')
+})
 const coverText = computed(() => props.book.topics[0] || '馆藏图书')
 const difficultyLabel = computed(() => ({ beginner: '入门', intermediate: '中阶', advanced: '进阶', unknown: '未标注' }[props.book.difficulty] || props.book.difficulty))
 

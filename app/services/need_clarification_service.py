@@ -4,11 +4,20 @@ from dataclasses import dataclass
 from typing import Literal
 from uuid import uuid4
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import Field, model_validator
 from sqlalchemy.orm import Session
 
 from app.core.book_purposes import PURPOSE_LABELS, requested_book_purposes
+from app.core.config import get_settings
 from app.core.errors import AppError
+from app.core.exam_intent import (
+    EXAM_FIELDS,
+    NEGATIVE,
+    UNRELATED,
+    book_count,
+    exam_intent,
+    exam_topic,
+)
 from app.db.models import Conversation, User
 from app.integrations.llm.deepseek import (
     DeepSeekError,
@@ -23,6 +32,7 @@ from app.schemas.conversation import (
     ClarificationForm,
     ClarificationQuestion,
     ClarificationSubmission,
+    ExamState,
     LearningNeedState,
     NeedAnswer,
     NeedField,
@@ -36,7 +46,7 @@ from app.services.conversation_turn_service import ConversationTurnService
 from app.services.need_policy_service import GENERIC_TOPICS, NeedPolicyService
 
 
-class NeedExtraction(BaseModel):
+class NeedExtraction(ExamState):
     next_action: Literal["ask", "recommend"] | None = None
     questions: list[ClarificationQuestion] = Field(default_factory=list, max_length=3)
     decision_reason: str = Field(default="", max_length=500)
@@ -213,8 +223,15 @@ class NeedClarificationService:
                 action="cancel",
             )
 
-        # Explicit controls work even when the model is temporarily unavailable.
-        if (
+        current = (
+            "，".join([*submission.answers.values(), submission.additional_notes])
+            if submission
+            else normalized
+        )
+        exam_update = self._exam_update(state, current) if get_settings().exam408_enabled else None
+        if exam_update:
+            extracted = exam_update
+        elif (
             direct
             and submission
             and (
@@ -231,6 +248,11 @@ class NeedClarificationService:
             if extracted is None:
                 extracted = await self._extract(conversation, user, state, text)
 
+        if extracted and not exam_update:
+            # A model may propose exam fields without explicit user evidence.
+            extracted = NeedExtraction.model_validate(
+                extracted.model_dump(exclude=set(EXAM_FIELDS), exclude_unset=True)
+            )
         if extracted is None and not state.topic and not was_waiting:
             # A failed model call still leaves a usable direction form for a new task.
             extracted = NeedExtraction(topic=ConversationTurnService.explicit_topic(text))
@@ -384,6 +406,46 @@ class NeedClarificationService:
         )
 
     @staticmethod
+    def _exam_update(state, text):
+        if re.search(NEGATIVE + "|" + UNRELATED, text, re.I) or "《" in text:
+            return None
+        if "exam_type" in state.pending_fields and re.search("数学|政治|英语|数一|英一", text):
+            text = "考研" + text
+        intent = exam_intent(text, state.model_dump())
+        if intent:
+            if intent["exam_type"] == "408":
+                topic = exam_topic(intent)
+            else:
+                topic = re.sub("考研|推荐|书单|教材|真题|找书|的书", "", text).strip() or text
+            return NeedExtraction(
+                **intent,
+                topic=topic,
+                learning_goal=text or state.learning_goal,
+                scenario="exam",
+                next_action="recommend",
+                requested_count=book_count(text),
+                new_topic=bool(
+                    state.topic
+                    and state.exam_type != intent["exam_type"]
+                    and "exam_type" not in state.pending_fields
+                ),
+            )
+        if "考研" in text and not re.search("考研基础|考研专项", text):
+            return NeedExtraction(
+                scenario="exam",
+                topic="考研",
+                next_action="ask",
+                questions=[
+                    ClarificationQuestion(
+                        id="exam_type",
+                        label="准备哪项考试或科目？",
+                        placeholder="例如计算机统考 408、考研英语或院校自命题",
+                    )
+                ],
+            )
+        return None
+
+    @staticmethod
     def _progress_signature(state: LearningNeedState) -> tuple:
         return (
             *(getattr(state, name) for name in NEED_FIELDS),
@@ -419,7 +481,11 @@ class NeedClarificationService:
             if item.id in NEED_FIELDS:
                 if status != "confirmed":
                     state.field_status[item.id] = status
-                    setattr(state, item.id, None)
+                    setattr(
+                        state,
+                        item.id,
+                        [] if item.id in {"weak_subjects", "exam_subjects"} else None,
+                    )
                 elif item.id in {"topic", "foundation", "learning_goal"}:
                     setattr(state, item.id, value)
                     state.field_status[item.id] = "confirmed"
@@ -532,10 +598,18 @@ class NeedClarificationService:
                 dict.fromkeys(term.strip() for term in extracted.preferred_terms if term.strip())
             )
         for name in NEED_FIELDS:
+            if (
+                name in EXAM_FIELDS
+                and name not in extracted.model_fields_set
+                and name not in extracted.cleared_fields
+                and name not in extracted.field_status
+            ):
+                continue
+            empty = [] if name in {"weak_subjects", "exam_subjects"} else None
             value = getattr(extracted, name)
             status = extracted.field_status.get(name)
             if name in extracted.cleared_fields or value == "":
-                setattr(state, name, None)
+                setattr(state, name, empty)
                 state.field_status[name] = "unset"
             elif status in {"unknown", "skipped", "not_applicable", "any"}:
                 # An unknown level must never become a fabricated foundation.
@@ -543,7 +617,7 @@ class NeedClarificationService:
                     continue
                 if status == "not_applicable" and name in {"topic", "foundation"}:
                     continue
-                replacement = None
+                replacement = empty
                 if status == "any":
                     replacement = "any"
                 elif name == "language_preference" and status == "not_applicable":
@@ -551,7 +625,7 @@ class NeedClarificationService:
                 setattr(state, name, replacement)
                 state.field_status[name] = status
             elif value is not None:
-                setattr(state, name, value.strip())
+                setattr(state, name, value.strip() if isinstance(value, str) else value)
                 state.field_status[name] = "confirmed"
         if extracted.scenario is not None:
             state.scenario = extracted.scenario

@@ -177,7 +177,12 @@ class EffectiveProfileService:
     @staticmethod
     def relevant_abilities(profile: dict, query: str) -> list[dict]:
         # A small explicit prerequisite map; it does not rewrite the requested topic.
-        prerequisites = {"langchain": ["python"], "深度学习": ["machine_learning"]}
+        prerequisites = {
+            "langchain": ["python"],
+            "深度学习": ["machine_learning"],
+            "408": ["c"],
+            "数据结构": ["c"],
+        }
         related = set()
         for term, topics in prerequisites.items():
             if term in query.casefold():

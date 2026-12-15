@@ -1,6 +1,8 @@
 import logging
 import re
 
+from app.core.config import get_settings
+from app.core.exam_intent import NEGATIVE, UNRELATED, exam_intent, exam_topic, subjects_in
 from app.integrations.llm.deepseek import DeepSeekProvider
 from app.schemas.conversation import ConstraintRead, ConversationTask, TurnResolution
 from app.services.conversation_context_service import ConversationContext
@@ -43,12 +45,21 @@ class ConversationTurnService:
     async def resolve(self, context: ConversationContext, text: str) -> TurnResolution:
         if text.strip() in _STARTER_QUESTIONS:
             return TurnResolution(
-                action="clarify", new_topic=True,
+                action="clarify",
+                new_topic=True,
                 clarification=_STARTER_QUESTIONS[text.strip()],
                 clarify_need=True,
             )
         result = self.fallback(context, text)
-        if self.provider.available:
+        if self.provider.available and not (
+            get_settings().exam408_enabled
+            and (
+                result.topic.startswith("408 ")
+                or result.topic == "考研"
+                or exam_intent(text)
+                or (context.constraints.learning_need.exam_type and re.search(NEGATIVE, text))
+            )
+        ):
             try:
                 result = await self.provider.structured(
                     [
@@ -147,6 +158,12 @@ class ConversationTurnService:
         quoted = re.search(r"《([^》]+)》", text)
         if quoted:
             return quoted[1]
+        if (
+            get_settings().exam408_enabled
+            and (intent := exam_intent(text))
+            and intent["exam_type"] == "408"
+        ):
+            return exam_topic(intent)
         positive = re.sub(r"(?:排除|不要|不想看|最好)[^，；。]+", "", text)
         # Background in a preceding clause is not the requested subject.
         clauses = re.split(r"[，,；;。]", positive)
@@ -157,7 +174,8 @@ class ConversationTurnService:
         positive = re.sub(r"(?:我(?:已|有|会|学过)|已有)[^，；。]*?基础", "", positive)
         topics = re.findall(
             r"javascript|java|python|langchain|agent|数据分析|数据库|算法|机器学习|人工智能|"
-            r"考研数学|操作系统|计算机网络",
+            r"考研数学|操作系统|计算机网络"
+            + ("|数据结构|计组|计网" if get_settings().exam408_enabled else ""),
             positive,
             re.IGNORECASE,
         )
@@ -167,7 +185,9 @@ class ConversationTurnService:
     def fallback(context: ConversationContext, text: str) -> TurnResolution:
         if text.strip() in _STARTER_QUESTIONS:
             return TurnResolution(
-                action="clarify", new_topic=True, clarification=_STARTER_QUESTIONS[text.strip()],
+                action="clarify",
+                new_topic=True,
+                clarification=_STARTER_QUESTIONS[text.strip()],
                 clarify_need=True,
             )
         action = "chat"
@@ -237,9 +257,54 @@ class ConversationTurnService:
         ):
             action = "recommend"
         topic = ConversationTurnService.explicit_topic(text)
+        state = context.constraints.learning_need
+        if (
+            get_settings().exam408_enabled
+            and action not in {"availability", "explain"}
+            and rank is None
+        ):
+            follow = state.exam_type == "408" and (
+                subjects_in(text)
+                or re.search(
+                    r"全科|四科|一轮|二轮|备考|强化|基础|冲刺|专项|真题|薄弱|不会\s*C|\d{4}年",
+                    text,
+                    re.I,
+                )
+            )
+            intent = exam_intent(text, state.model_dump() if follow else None)
+            if state.exam_type and re.search(NEGATIVE, text):
+                return TurnResolution(
+                    action="recommend" if action in {"recommend", "refine"} or topic else "chat",
+                    topic=topic,
+                    standalone_query=text,
+                    new_topic=True,
+                )
+            if intent or (
+                "考研" in text
+                and not re.search(NEGATIVE + "|" + UNRELATED, text, re.I)
+                and "《" not in text
+            ):
+                same = bool(intent and state.exam_type == "408" and intent["exam_type"] == "408")
+                return TurnResolution(
+                    action="refine" if same else "recommend",
+                    topic=exam_topic(intent)
+                    if intent.get("exam_type") == "408"
+                    else topic or "考研",
+                    standalone_query=text,
+                    new_topic=not same,
+                    need_changed=True,
+                )
+            if action == "chat" and re.search("书单|真题|^(数据结构|计组|计网|操作系统)$", text):
+                action = "recommend"
         new_topic = bool(
             topic and context.task.topic and topic.casefold() not in context.task.topic.casefold()
         )
+        if (
+            state.exam_type
+            and action in {"recommend", "refine"}
+            and (re.search(NEGATIVE, text) or (action == "recommend" and not topic))
+        ):
+            new_topic = True
         if new_topic and action in {"recommend", "refine"}:
             action = "recommend"
         if not context.task.request and text.strip().casefold() in {
@@ -261,9 +326,22 @@ class ConversationTurnService:
             action=action,
             topic=topic,
             new_topic=new_topic,
-            need_changed=action == "refine" and any(
-                word in text for word in ("用于", "用来", "论文", "项目", "练习", "案例",
-                                          "理论", "我会", "学过", "可以不用", "最好")
+            need_changed=action == "refine"
+            and any(
+                word in text
+                for word in (
+                    "用于",
+                    "用来",
+                    "论文",
+                    "项目",
+                    "练习",
+                    "案例",
+                    "理论",
+                    "我会",
+                    "学过",
+                    "可以不用",
+                    "最好",
+                )
             ),
             target_rank=rank,
             keep_constraints="其他要求不变" in text,
@@ -274,6 +352,13 @@ class ConversationTurnService:
 
     @staticmethod
     def apply(context: ConversationContext, result: TurnResolution, text: str) -> str:
+        if (
+            result.action == "chat"
+            and result.new_topic
+            and context.constraints.learning_need.exam_type
+        ):
+            context.constraints = ConstraintRead()
+            context.task = ConversationTask()
         if result.action == "clarify":
             if text.strip() in _STARTER_QUESTIONS:
                 context.task = ConversationTask()
@@ -289,6 +374,8 @@ class ConversationTurnService:
         if result.new_topic:
             if not result.keep_constraints:
                 context.constraints = ConstraintRead()
+            elif context.constraints.learning_need.exam_type:
+                context.constraints.learning_need = ConstraintRead().learning_need
             context.task = ConversationTask()
         if result.topic:
             context.task.topic = result.topic
@@ -303,7 +390,9 @@ class ConversationTurnService:
             context.task.excluded_book_ids = []
         if result.constraints.only_available is False:
             context.task.request = re.sub(
-                r"只看可借|仅在馆可借|必须可借", "", context.task.request,
+                r"只看可借|仅在馆可借|必须可借",
+                "",
+                context.task.request,
             )
         if any(word in text for word in ("取消", "不限", "不必只看可借")):
             context.task.request = re.sub(
