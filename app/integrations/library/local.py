@@ -6,17 +6,27 @@ from sqlalchemy import case, func, literal, or_, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.core.book_purposes import PURPOSE_LABELS
+from app.core.config import get_settings
 from app.core.errors import AppError
 from app.db.models import Book, DataVersion, DataVersionStatus
 from app.integrations.embeddings.bge import BGEEmbeddingProvider
 from app.integrations.vector.chroma import ChromaVectorStore
+from app.integrations.vector.pgvector import PgVectorStore
 
 
 class LocalLibraryAdapter:
     def __init__(self, session: Session, vector_store: ChromaVectorStore | None = None) -> None:
         self.session = session
         self.exam_store = vector_store
-        self.vector_store = vector_store or ChromaVectorStore(BGEEmbeddingProvider())
+        self.vector_store = vector_store or self._make_store()
+
+    def _make_store(self, prefix: str | None = None) -> ChromaVectorStore | PgVectorStore:
+        provider = BGEEmbeddingProvider()
+        if get_settings().vector_backend == "pgvector":
+            return PgVectorStore(provider, session=self.session, prefix=prefix)
+        if prefix:
+            return ChromaVectorStore(provider, prefix=prefix)
+        return ChromaVectorStore(provider)
 
     def published_version_id(self) -> UUID:
         value = self.session.scalar(
@@ -63,9 +73,7 @@ class LocalLibraryAdapter:
         store = self.vector_store
         if exam_subjects:
             if self.exam_store is None and hasattr(store, "prefix"):
-                self.exam_store = ChromaVectorStore(
-                    store.embedding_provider, prefix=store.prefix + "_408"
-                )
+                self.exam_store = self._make_store(store.prefix + "_408")
             store = self.exam_store or store
         try:
             hits = store.query(data_version_id=version_id, text=query, limit=limit)

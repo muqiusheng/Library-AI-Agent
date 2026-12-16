@@ -25,8 +25,12 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    env_file: .env.instabox
+    env_file:
+      - .env.instabox
+      - path: .env.instabox.storage
+        required: false
     volumes:
+      - ./.supabase-certs:/run/bookpath-certs:ro
       - chroma_data:/app/data/chroma
       - uploads_data:/app/data/uploads
     depends_on:

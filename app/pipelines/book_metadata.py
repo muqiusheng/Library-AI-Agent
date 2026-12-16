@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session, selectinload
 from app.core.book_toc import clean_toc
 from app.core.config import get_settings
 from app.db.models import Book
+from app.integrations import storage
 from app.pipelines.clean import normalize_for_match, normalize_isbn
 
 COVER_URL_PREFIX = "/api/v1/media/covers"
@@ -204,6 +205,7 @@ def backfill_book_metadata(
     cover_error_count = 0
     cover_errors: list[dict[str, str]] = []
     processed_files: dict[str, bool] = {}
+    uploaded: set[str] = set()
 
     for merged in merged_by_book_id.values():
         book = merged.book
@@ -248,6 +250,10 @@ def backfill_book_metadata(
                                 "error": str(exc),
                             }
                         )
+
+            if not dry_run and new_cover_url and storage.enabled() and filename not in uploaded:
+                storage.upload(f"covers/{filename}", dest.read_bytes(), "image/webp")
+                uploaded.add(filename)
 
         if new_cover_url is not None and book.cover_url != new_cover_url:
             covers_updated += 1

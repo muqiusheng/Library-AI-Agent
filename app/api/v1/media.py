@@ -1,11 +1,12 @@
 import re
 from pathlib import Path
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Response
 from fastapi.responses import FileResponse
 
 from app.core.config import get_settings
 from app.core.errors import AppError
+from app.integrations import storage
 
 router = APIRouter(prefix="/api/v1/media", tags=["media"])
 
@@ -27,8 +28,8 @@ def _cover_not_found() -> AppError:
 
 
 @router.get("/covers/{filename}")
-def get_cover_image(filename: str) -> FileResponse:
-    """只读返回本地托管的图书封面图片，禁止目录遍历与非图片后缀访问。"""
+def get_cover_image(filename: str) -> Response:
+    """按已校验的文件名读取封面。"""
     if ".." in filename or not _SAFE_FILENAME_RE.fullmatch(filename):
         raise _cover_not_found()
 
@@ -36,6 +37,13 @@ def get_cover_image(filename: str) -> FileResponse:
     media_type = _ALLOWED_MEDIA_TYPES.get(suffix)
     if media_type is None:
         raise _cover_not_found()
+
+    if storage.enabled():
+        try:
+            content = storage.download(f"covers/{filename}")
+        except FileNotFoundError as exc:
+            raise _cover_not_found() from exc
+        return Response(content, media_type=media_type, headers=_COVER_RESPONSE_HEADERS)
 
     base_dir = Path(get_settings().book_cover_directory).resolve()
     target = (base_dir / filename).resolve()

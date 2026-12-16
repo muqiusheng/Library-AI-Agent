@@ -1,20 +1,18 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "bookpath-instabox-keepalive",
+  "name": "bookpath",
   "main": "worker.mjs",
   "compatibility_date": "2026-11-24",
-  "workers_dev": false,
+  "workers_dev": true,
   "preview_urls": false,
   "triggers": {
-    "crons": [
-      "*/10 * * * *"
-    ]
+    "crons": []
   },
   "vars": {
-    "TARGET_URL": "https://8180-agrazil7kddepuxpn3avhjqu6q.instabox.tech/health"
+    "PRIMARY_ORIGIN": "https://8180-agrazil7kddepuxpn3avhjqu6q.instabox.tech"
   },
   "observability": {
-    "enabled": true
+    "enabled": false
   },
   "account_id": "a6ed6e1c599d60c239aeb1f8c5937fa7"
 }

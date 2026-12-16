@@ -33,6 +33,10 @@ class Settings(BaseSettings):
 
     chroma_persist_directory: Path = Path("data/chroma")
     chroma_collection_prefix: str = "bookpath"
+    vector_backend: Literal["chroma", "pgvector"] = "chroma"
+    supabase_storage_url: str = ""
+    supabase_storage_key: SecretStr | None = None
+    supabase_storage_bucket: str = "bookpath-uploads"
     exam408_enabled: bool = False
     embedding_model: str = "BAAI/bge-small-zh-v1.5"
     import_upload_directory: Path = Path("data/uploads")
@@ -71,6 +75,10 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def validate_production_security(self) -> "Settings":
+        if bool(self.supabase_storage_url) != bool(self.supabase_storage_key):
+            raise ValueError("Supabase Storage requires both a project URL and a server key")
+        if self.supabase_storage_url and not self.supabase_storage_url.startswith("https://"):
+            raise ValueError("Supabase Storage requires HTTPS")
         if self.app_env != "production":
             return self
         if self.jwt_secret == "change-me-before-deployment-32chars" or "__" in self.jwt_secret:

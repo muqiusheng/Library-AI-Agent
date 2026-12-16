@@ -21,6 +21,7 @@ from app.db.models import (
     ImportBatch,
     ImportStatus,
 )
+from app.integrations import storage
 from app.pipelines.clean import (
     clean_text,
     map_book_status,
@@ -177,6 +178,11 @@ class ExcelLibraryImporter:
             statistics={},
         )
         if existing is None:
+            if storage.enabled():
+                # The admin upload already has a batch. CLI imports need a shared object too.
+                key = f"{uuid4().hex}.xlsx"
+                storage.save_import(Path(key), path.read_bytes())
+                batch.stored_path = key
             self.session.add(batch)
         batch.status = ImportStatus.RUNNING
         batch.started_at = datetime.now(UTC)

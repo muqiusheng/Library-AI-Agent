@@ -1,6 +1,7 @@
 import hashlib
 from datetime import UTC, datetime
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from uuid import UUID, uuid4
 
 from sqlalchemy import desc, select
@@ -16,6 +17,7 @@ from app.db.models import (
     ImportStatus,
 )
 from app.db.session import SessionLocal
+from app.integrations import storage
 from app.pipelines.import_excel import ExcelLibraryImporter
 from app.pipelines.index import BookIndexService
 from app.pipelines.tag import RuleTaggingService
@@ -43,9 +45,8 @@ class AdminPipelineService:
         if existing is not None:
             return existing, True
         directory = Path(self.settings.import_upload_directory).resolve()
-        directory.mkdir(parents=True, exist_ok=True)
         stored_path = directory / f"{uuid4().hex}.xlsx"
-        stored_path.write_bytes(content)
+        storage.save_import(stored_path, content)
         batch = ImportBatch(
             file_name=safe_name,
             file_hash=file_hash,
@@ -109,10 +110,25 @@ class AdminPipelineService:
             if batch is None:
                 return
             try:
-                ExcelLibraryImporter(session).import_file(batch.stored_path, publish=False)
-            except Exception:
-                # Importer persists a stable failure summary on the batch.
-                return
+                importer = ExcelLibraryImporter(session)
+                if not get_settings().supabase_storage_url:
+                    importer.import_file(batch.stored_path, publish=False)
+                    return
+                filename = Path(batch.stored_path).name
+                content = storage.download(filename)
+                if hashlib.sha256(content).hexdigest() != batch.file_hash:
+                    raise ValueError("Import file checksum mismatch")
+                with TemporaryDirectory() as directory:
+                    path = Path(directory) / filename
+                    path.write_bytes(content)
+                    importer.import_file(path, publish=False)
+            except Exception as exc:
+                session.rollback()
+                if batch.status == ImportStatus.PENDING:
+                    batch.status = ImportStatus.FAILED
+                    batch.error_summary = f"读取导入文件失败 ({type(exc).__name__})"
+                    batch.finished_at = datetime.now(UTC)
+                    session.commit()
 
     @staticmethod
     def run_publish(batch_id: UUID) -> None:

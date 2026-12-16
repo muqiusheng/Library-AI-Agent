@@ -6,6 +6,8 @@ from sqlalchemy import text
 
 from app.core.config import get_settings
 from app.db.session import engine
+from app.integrations import storage
+from app.integrations.vector.pgvector import collection_prefix
 
 router = APIRouter(tags=["system"])
 
@@ -19,6 +21,7 @@ class HealthData(BaseModel):
     status: Literal["ok", "degraded"]
     database: DependencyHealth
     vector_store: DependencyHealth
+    file_storage: DependencyHealth
 
 
 class HealthResponse(BaseModel):
@@ -38,12 +41,26 @@ def _database_health() -> DependencyHealth:
 
 def _vector_health() -> DependencyHealth:
     try:
-        path = get_settings().chroma_persist_directory
+        settings = get_settings()
+        if settings.vector_backend == "pgvector":
+            with engine.connect() as connection:
+                ready = connection.scalar(text("""
+                    SELECT EXISTS (
+                        SELECT 1 FROM bookpath_search.embeddings e
+                        JOIN bookpath_search.collections c ON c.name = e.collection_name
+                        JOIN data_versions v ON v.id = c.data_version_id
+                        WHERE v.status = 'published' AND c.name =
+                            :prefix || '_' || replace(v.id::text, '-', '')
+                        AND c.distance = 'l2' AND extensions.vector_dims(e.embedding) = 384
+                    )
+                """), {"prefix": collection_prefix(settings.chroma_collection_prefix)})
+            return DependencyHealth(status="ok" if ready else "unavailable")
+        path = settings.chroma_persist_directory
         path.mkdir(parents=True, exist_ok=True)
         probe = path / ".healthcheck"
         probe.touch(exist_ok=True)
         return DependencyHealth(status="ok")
-    except OSError as exc:
+    except Exception as exc:
         return DependencyHealth(status="unavailable", detail=exc.__class__.__name__)
 
 
@@ -51,8 +68,15 @@ def _vector_health() -> DependencyHealth:
 def health(request: Request) -> HealthResponse:
     database = _database_health()
     vector_store = _vector_health()
-    status = "ok" if database.status == vector_store.status == "ok" else "degraded"
+    try:
+        storage.check_bucket()
+        files = DependencyHealth(status="ok")
+    except Exception as exc:
+        files = DependencyHealth(status="unavailable", detail=exc.__class__.__name__)
+    status = "ok" if database.status == vector_store.status == files.status == "ok" else "degraded"
     return HealthResponse(
-        data=HealthData(status=status, database=database, vector_store=vector_store),
+        data=HealthData(
+            status=status, database=database, vector_store=vector_store, file_storage=files
+        ),
         request_id=request.state.request_id,
     )

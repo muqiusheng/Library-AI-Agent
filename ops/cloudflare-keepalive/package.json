@@ -5,7 +5,8 @@
   "scripts": {
     "deploy": "wrangler deploy",
     "check": "wrangler deploy --dry-run",
-    "dev": "wrangler dev --test-scheduled"
+    "dev": "wrangler dev",
+    "test": "node --test worker.test.mjs"
   },
   "devDependencies": {
     "wrangler": "4.167.0"

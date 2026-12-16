@@ -4,10 +4,12 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from app.core.book_toc import summarize_toc
+from app.core.config import get_settings
 from app.core.content_orientation import ORIENTATION_LABELS
 from app.db.models import Book
 from app.integrations.embeddings.bge import BGEEmbeddingProvider
 from app.integrations.vector.chroma import ChromaVectorStore
+from app.integrations.vector.pgvector import PgVectorStore
 
 
 class IndexBatchError(RuntimeError):
@@ -24,7 +26,11 @@ class BookIndexService:
         store: ChromaVectorStore | None = None,
     ) -> None:
         self.session = session
-        self.store = store or ChromaVectorStore(BGEEmbeddingProvider())
+        self.store = store or (
+            PgVectorStore(BGEEmbeddingProvider(), session=session)
+            if get_settings().vector_backend == "pgvector"
+            else ChromaVectorStore(BGEEmbeddingProvider())
+        )
 
     def build(
         self,
