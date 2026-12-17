@@ -7,6 +7,7 @@ from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.core.errors import AppError
 from app.db.models import MemorySource, Message, MessageRole, ProfileMemory, User
 from app.integrations.llm.deepseek import DeepSeekProvider
@@ -35,6 +36,10 @@ class ProfileMemoryService:
         self.repository = ProfileRepository(session)
         self.provider = provider or DeepSeekProvider()
         self.conflicts: list[dict] = []
+
+    @staticmethod
+    def conversation_writes_paused(user: User) -> bool:
+        return user.student_no in get_settings().conversation_memory_paused_student_nos
 
     def correct_fact(self, user: User, key: str, value: Any, expected: Any) -> None:
         self._lock(user.id)
@@ -89,6 +94,9 @@ class ProfileMemoryService:
 
     async def extract_from_message(self, user: User, message: Message) -> list[ProfileMemory]:
         self.conflicts = []
+        # Skip both the model and the 408 fallback before either can replace an active fact.
+        if self.conversation_writes_paused(user):
+            return []
         if message.role != MessageRole.USER or (
             not self.provider.available and not exam_goal(message.content)
         ):
@@ -249,6 +257,9 @@ class ProfileMemoryService:
         return str(value)
 
     def confirm_conflicts(self, user: User, proposals: list[dict]) -> bool:
+        # The pending proposal may predate the pause.
+        if self.conversation_writes_paused(user):
+            return False
         self._lock(user.id)
         winners = EffectiveProfileService(self.session).winners(user.id)
         for proposal in proposals:

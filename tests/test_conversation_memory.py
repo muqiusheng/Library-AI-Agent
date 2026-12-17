@@ -1,5 +1,6 @@
 import json
 import re
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 from uuid import uuid4
@@ -11,6 +12,7 @@ from sqlalchemy.ext.compiler import compiles, deregister
 from sqlalchemy.orm import Session
 
 from app.api.v1.conversations import stream_message
+from app.core.config import Settings, get_settings
 from app.core.errors import AppError
 from app.db.base import Base
 from app.db.models import (
@@ -20,6 +22,7 @@ from app.db.models import (
     DataVersionStatus,
     Holding,
     Message,
+    ProfileMemory,
     RecommendationSet,
     User,
     UserProfile,
@@ -29,7 +32,9 @@ from app.schemas.conversation import ConstraintUpdate, MessageCreate, TurnResolu
 from app.services.conversation_constraint_service import ConversationConstraintService
 from app.services.conversation_context_service import ConversationContextService
 from app.services.conversation_turn_service import ConversationTurnService
+from app.services.effective_profile_service import EffectiveProfileService
 from app.services.need_clarification_service import NeedExtraction
+from app.services.profile_memory_service import ProfileMemoryService
 
 
 class OfflineProvider:
@@ -427,7 +432,6 @@ async def test_profile_extraction_uses_prior_owned_messages_and_preserves_manual
 
 @pytest.mark.asyncio
 async def test_stream_entry_extracts_short_answer_with_history(memory_session, monkeypatch):
-    from app.db.models import ProfileMemory
     from app.services.conversation_service import ConversationService
     from app.services.profile_fact_extractor import ProfileExtraction, ProfileFact
 
@@ -457,3 +461,124 @@ async def test_stream_entry_extracts_short_answer_with_history(memory_session, m
     assert len(memories) == 1
     assert memories[0].value_json["level"] == "none"
     assert provider.structured.call_count == 1
+
+
+def test_conversation_pause_configuration(monkeypatch):
+    from pydantic import ValidationError
+
+    key = "CONVERSATION_MEMORY_PAUSED_STUDENT_NOS"
+    monkeypatch.delenv(key, raising=False)
+    assert not Settings(_env_file=None).conversation_memory_paused_student_nos
+    monkeypatch.setenv(key, '["01234567","20241801"]')
+    settings = Settings(_env_file=None)
+    assert settings.conversation_memory_paused_student_nos == {"01234567", "20241801"}
+    monkeypatch.setenv(key, '["202418*"]')
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None)
+
+
+@pytest.mark.asyncio
+async def test_pause_is_scoped_and_reversible(memory_session, monkeypatch):
+    session, user, _ = memory_session
+    people = json.loads(
+        (Path(__file__).parent / "fixtures/recommendation_personas.json")
+        .read_text(encoding="utf-8-sig")
+    )["personas"]
+    numbers = frozenset(p["student_no"] for p in people)
+    settings = get_settings()
+    monkeypatch.setattr(settings, "exam408_enabled", True)
+    monkeypatch.setattr(settings, "conversation_memory_paused_student_nos", numbers)
+    service = ProfileMemoryService(session)
+    profiles = EffectiveProfileService(session)
+    # A normal account in the same session still gets the offline 408 goal.
+    user.student_no = "20241807"
+    session.commit()
+    await send(memory_session, "我要考研408")
+    assert "计算机考研408" in profiles.build(user)["learning_goals"]
+
+    fixtures = []
+    for person in people:
+        target = User(student_no=person["student_no"], password_hash="unused")
+        target.profile = UserProfile(**person["profile_payload"])
+        session.add(target)
+        session.flush()
+        scoped = Conversation(user_id=target.id, title="测试")
+        session.add(scoped)
+        session.commit()
+        fixtures.append((session, target, scoped))
+        initial = profiles.build(target)
+        await send(fixtures[-1], "我要考研408")
+        assert profiles.build(target) == initial
+        assert session.scalar(
+            select(ProfileMemory).where(ProfileMemory.user_id == target.id)
+        ) is None
+
+    fixture = fixtures[0]
+    _, target, _ = fixture
+    service.correct_fact(target, "interests", ["数据结构"], [])
+    initial = profiles.build(target)
+    initial_rows = set(session.scalars(select(ProfileMemory.id)))
+    await send(fixture, "我要考研408")
+    assert profiles.build(target) == initial
+    assert set(session.scalars(select(ProfileMemory.id))) == initial_rows
+    assert "数据结构" in initial["interests"]
+
+    # An explicit manual action remains possible even while conversation writes are paused.
+    service.correct_fact(target, "interests", ["算法"], ["数据结构"])
+    assert profiles.build(target)["interests"] == ["算法"]
+    monkeypatch.setattr(settings, "conversation_memory_paused_student_nos", frozenset())
+    await send(fixture, "我要考研408")
+    assert "计算机考研408" in profiles.build(target)["learning_goals"]
+
+
+@pytest.mark.asyncio
+async def test_paused_conversation_keeps_context_and_skips_extraction(memory_session, monkeypatch):
+    session, user, conversation = memory_session
+    user.student_no = "20241801"
+    session.commit()
+    monkeypatch.setattr(
+        get_settings(), "conversation_memory_paused_student_nos", frozenset({user.student_no})
+    )
+    provider = SimpleNamespace(available=True, structured=AsyncMock())
+    monkeypatch.setattr("app.services.profile_memory_service.DeepSeekProvider", lambda: provider)
+    initial = EffectiveProfileService(session).build(user)
+    await send(memory_session, "推荐 Java 图书")
+    second = recommendation(await send(memory_session, "再简单一点，只看可借"))
+    assert second["items"]
+    context = ConversationContextService(session).build(conversation, user)
+    assert context.profile == initial
+    assert context.constraints.only_available and context.constraints.difficulty == "beginner"
+    assert context.task.topic.lower() == "java"
+    provider.structured.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_pause_blocks_prior_pending_confirmation(memory_session, monkeypatch):
+    from app.services.conversation_service import ConversationService
+
+    session, user, conversation = memory_session
+    user.student_no = "20241801"
+    service = ProfileMemoryService(session)
+    service.correct_fact(user, "interests", ["数据结构"], [])
+    protected = session.scalar(select(ProfileMemory))
+    contexts = ConversationContextService(session)
+    context = contexts.build(conversation, user)
+    context.task.pending_profile_updates = [
+        {
+            "category": "interests",
+            "key": "interests",
+            "value_json": ["算法"],
+            "protected_memory_id": str(protected.id),
+            "previous_value": ["数据结构"],
+        }
+    ]
+    context.task.pending_profile_request = "我喜欢算法"
+    contexts.save(conversation, context)
+    ConversationService(session).add_assistant_message(conversation, "是否更新画像？")
+    monkeypatch.setattr(
+        get_settings(), "conversation_memory_paused_student_nos", frozenset({user.student_no})
+    )
+    assert "已暂停" in answer(await send(memory_session, "确认更新"))
+    assert not contexts.build(conversation, user).task.pending_profile_updates
+    assert EffectiveProfileService(session).build(user)["interests"] == ["数据结构"]
+    assert list(session.scalars(select(ProfileMemory))) == [protected]

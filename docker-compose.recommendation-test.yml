@@ -1,0 +1,5 @@
+# Optional override. Use only for the six synthetic recommendation-test accounts.
+services:
+  backend:
+    environment:
+      CONVERSATION_MEMORY_PAUSED_STUDENT_NOS: '["20241801","20241802","20241803","20241804","20241805","20241806"]'

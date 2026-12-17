@@ -1,6 +1,6 @@
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -38,6 +38,9 @@ class Settings(BaseSettings):
     supabase_storage_key: SecretStr | None = None
     supabase_storage_bucket: str = "bookpath-uploads"
     exam408_enabled: bool = False
+    conversation_memory_paused_student_nos: frozenset[
+        Annotated[str, Field(pattern=r"^[0-9]{8}$")]
+    ] = frozenset()
     embedding_model: str = "BAAI/bge-small-zh-v1.5"
     import_upload_directory: Path = Path("data/uploads")
     book_cover_directory: Path = Path("data/uploads/covers")

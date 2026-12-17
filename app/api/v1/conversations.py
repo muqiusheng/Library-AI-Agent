@@ -283,15 +283,14 @@ async def stream_message(
                     else False
                 )
 
-                answer = (
-                    "已更新画像。"
-                    if updated
-                    else (
-                        "画像已发生变化，请重新说明要更新的能力。"
-                        if accepted
-                        else "已保留原画像。"
-                    )
-                )
+                if updated:
+                    answer = "已更新画像。"
+                elif not accepted:
+                    answer = "已保留原画像。"
+                elif profiles.conversation_writes_paused(current_user):
+                    answer = "当前账号已暂停通过对话更新长期记忆，已保留原画像。"
+                else:
+                    answer = "画像已发生变化，请重新说明要更新的能力。"
 
                 context.task.pending_profile_updates = []
                 context.task.pending_profile_request = ""
