@@ -64,3 +64,11 @@ uploads/
 # Recommendation evaluation artifacts stay local; keep the final report reviewable.
 /output/recommendation-evaluation/*/*
 !/output/recommendation-evaluation/*/六用户图书推荐测试报告.docx
+
+# Local recommendation test materials and evidence
+/outputs/01a27f0c-cccb-79a1-8a09-9f499f6af3bf/
+
+# Microsoft Office lock files
+~$*.docx
+~$*.xlsx
+~$*.pptx
