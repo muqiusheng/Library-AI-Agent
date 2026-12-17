@@ -68,6 +68,11 @@ uploads/
 # Local recommendation test materials and evidence
 /outputs/01a27f0c-cccb-79a1-8a09-9f499f6af3bf/
 
+# 数据结构图书推荐测试：本地执行过程与成员交付材料
+/outputs/.A1217/
+/outputs/成员[A-C]测试结果/
+/outputs/成员[A-C]测试结果.zip
+
 # Microsoft Office lock files
 ~$*.docx
 ~$*.xlsx
